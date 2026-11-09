@@ -6,6 +6,8 @@ from src.services.admin_upload import sync_inputs,input_key
 from src.ui.admin import layout as ui
 from src.ui.shared.formatters import number, rupiah
 from src.etl.validate_active import ACTIVE_COLUMNS
+from src.ui.shared.assets import asset_text
+from src.ui.shared.paths import ASSETS
 
 
 
@@ -23,12 +25,13 @@ def back(stage):
 def render():
     flow=st.session_state.setdefault("admin_workflow",dict(stage=1))
     draft=st.session_state.setdefault("admin_draft",{})
-    with st.container(key='admin_page'):
+    with st.container(key='admin_page'), st.container(key='admin_upload_redesign'):
+        st.html('<style>'+asset_text(ASSETS/'css/admin_modern_shell.css')+asset_text(ASSETS/'css/admin_upload_redesign.css')+'</style>')
         ui.header();ui.stepper(flow['stage'])
         if flow['stage']==1:
             with st.container(key='admin_metadata'):
                 ui.section_heading('1. Informasi Laporan & Metadata','tune')
-                st.html('<div class="adm-kind-grid"><article class="adm-kind selected"><strong>◉ Pembiayaan Aktif</strong><p>Pemantauan portofolio berjalan, kolektibilitas, NPF, dan pemeriksaan pembiayaan.</p></article><article class="adm-kind"><strong>Pembiayaan Historis Selesai</strong><p>Alur unggah historis pada halaman ini belum tersedia.</p><small>Belum tersedia · gunakan alur historis terpisah</small></article></div>')
+                st.html('<div class="adm-kind-grid"><article class="adm-kind selected"><strong>Pembiayaan Aktif</strong><p>Kolektibilitas, outstanding dan pemeriksaan portofolio.</p><small>Jenis unggahan yang tersedia</small></article><article class="adm-kind" aria-disabled="true"><strong>Pembiayaan Historis Selesai</strong><p>Belum tersedia pada alur ini.</p></article></div>')
                 name=st.text_input('Nama Laporan Pengenal *',value=draft.get('report_name',''),max_chars=255,key='admin_report_name',placeholder='Nama laporan pembiayaan aktif')
                 st.caption('Nama pengenal untuk versi laporan ini. Tidak menetapkan tanggal posisi.')
                 export,position=st.columns(2,gap='medium')
@@ -75,7 +78,7 @@ def render():
                     back(1);st.rerun()
             blocking=sum(f.severity=='blocking' for f in findings);warnings=sum(f.severity=='warning' for f in findings)
             with st.container(key='admin_totals'):
-                st.html('<div class="adm-stats"><div><small>Baris tervalidasi</small><strong>'+number(candidate.summary['rows'] if candidate else None)+'</strong></div><div class="good"><small>Masalah penghambat</small><strong>'+number(blocking)+'</strong></div><div class="warning"><small>Catatan / warning</small><strong>'+number(warnings)+'</strong></div></div>')
+                st.html('<div class="adm-stats"><div><small>Baris tervalidasi</small><strong>'+number(candidate.summary['rows'] if candidate else None)+'</strong></div><div class="'+('blocking' if blocking else 'good')+'"><small>Masalah penghambat</small><strong>'+number(blocking)+'</strong></div><div class="warning"><small>Catatan / warning</small><strong>'+number(warnings)+'</strong></div></div>')
                 if candidate:st.caption(f"Rekening unik: {number(candidate.summary['unique_accounts'])}. Nominal awal: {rupiah(candidate.summary['totals']['jml_pinjaman'])}; outstanding: {rupiah(candidate.summary['totals']['saldo_nominatif'])}; tunggakan pokok: {rupiah(candidate.summary['totals']['tunggakan_pokok'])}.")
             with st.container(key='admin_checks'):
                 results,preview=st.tabs(['Hasil Pemeriksaan','Pratinjau Data'],key='admin_checks_tab',on_change='rerun')
@@ -88,10 +91,11 @@ def render():
                 if warnings:
                     ui.note('Warning tetap disimpan bersama lineage. Tanggal atau atribut anomali tidak menghapus nominal kontrak valid; fungsi yang terdampak dibatasi.')
                     st.checkbox('Saya telah meninjau warning dan memahami batas penggunaan data.',key='admin_warning_ack')
-            with st.expander('Pemetaan Kolom & Verifikasi Field Sistem',icon=':material/tune:'):
-                st.write('Pemetaan aktif tetap, memakai nama kolom sumber berikut:')
-                st.code(', '.join(sorted(ACTIVE_COLUMNS)),language=None)
-                st.caption('Marketing/sektor dipetakan melalui kode_group1/2 dari kamus terkonfigurasi. Tidak menggabungkan baris kontrak kedua berkas.')
+            with st.expander('Pemetaan Kolom & Verifikasi Field Sistem',icon=':material/tune:',key='admin_mapping',on_change='rerun') as mapping:
+                if mapping.open:
+                    st.write('Pemetaan aktif tetap, memakai nama kolom sumber berikut:')
+                    st.code(', '.join(sorted(ACTIVE_COLUMNS)),language=None)
+                    st.caption('Marketing/sektor dipetakan melalui kode_group1/2 dari kamus terkonfigurasi. Tidak menggabungkan baris kontrak kedua berkas.')
             back_col,next_col=st.columns([1,2],vertical_alignment='center')
             with back_col:
                 if st.button('Kembali ke Tahap 1',key='admin_back_upload'):
@@ -120,8 +124,14 @@ def render():
             with st.container(key='admin_publish_checks'):
                 ui.section_heading('Ringkasan Hasil Pemeriksaan','check')
                 st.write(f"{len(preview['blockers'])} masalah penghambat · {len(preview['warnings'])} warning tersimpan.")
+                reconciliation=preview.get('reconciliation')
+                if reconciliation:
+                    st.caption('Rekonsiliasi sumber–database lulus: '+number(reconciliation['rows'])+' baris; '+number(reconciliation['unique_accounts'])+' rekening unik. Outstanding '+rupiah(reconciliation['totals']['saldo_nominatif'])+'; tunggakan pokok '+rupiah(reconciliation['totals']['tunggakan_pokok'])+'.')
                 if candidate.position_date is None:ui.note('Tanggal posisi belum diketahui. BI statis tersedia; tren posisi dan perhitungan yang memerlukan tanggal posisi belum tersedia.')
                 for blocker in preview['blockers']:st.error(blocker['message'])
+                with st.expander('Warning dan dampak penggunaan',key='admin_publish_warnings',on_change='rerun') as warnings_detail:
+                    if warnings_detail.open:
+                        ui.findings_table([f for f in candidate.findings if f.severity=='warning'])
                 if st.button('Lihat hasil pemeriksaan',key='admin_return_checks'):
                     back(2);st.rerun()
             with st.container(key='admin_publish_impact'):

@@ -1,0 +1,61 @@
+/* Unggah & Validasi only. Referensi desain UI: isi tiga tahap, shell putih–teal. */
+.st-key-admin_upload_redesign {gap:20px;min-width:0;container-type:inline-size;container-name:admin-upload;}
+.st-key-admin_upload_redesign .adm-header h1 {font-size:28px!important;line-height:36px;letter-spacing:-1px;}
+.st-key-admin_upload_redesign .adm-header p {font-size:13px;}
+.st-key-admin_upload_redesign .adm-stepper {gap:0;padding:0;border-bottom:1px solid var(--adm-border);background:transparent;}
+.st-key-admin_upload_redesign .adm-step {gap:10px;padding:12px 12px 14px 0;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;background:transparent;color:var(--adm-muted);}
+.st-key-admin_upload_redesign .adm-step.active {background:transparent;border-bottom-color:var(--adm-green);color:var(--adm-text);}
+.st-key-admin_upload_redesign .adm-step small {color:var(--adm-muted);font-size:11px;}
+.st-key-admin_upload_redesign .adm-step-number {width:27px;height:27px;background:#edf1ef;color:var(--adm-muted);font-size:11px;}
+.st-key-admin_upload_redesign .adm-step.active .adm-step-number {background:var(--adm-green);color:#fff;}
+.st-key-admin_upload_redesign .adm-step.done .adm-step-number {background:#e4f1ed;color:#166156;}
+.st-key-admin_upload_redesign :is(.st-key-admin_metadata,.st-key-admin_files,.st-key-admin_checks,.st-key-admin_file_summary,.st-key-admin_totals,.st-key-admin_report,.st-key-admin_publish_checks,.st-key-admin_publish_impact) {padding:20px!important;gap:16px;border-radius:10px;box-shadow:none;border-color:var(--adm-border);}
+.st-key-admin_upload_redesign .adm-section-title {padding-bottom:12px;}
+.st-key-admin_upload_redesign .adm-section-title > div > img {display:none;}
+.st-key-admin_upload_redesign .adm-section-title h2 {font-size:16px;line-height:24px;letter-spacing:-.3px;}
+.st-key-admin_upload_redesign .adm-kind-grid {gap:12px;}
+.st-key-admin_upload_redesign .adm-kind {padding:12px 14px;border-radius:7px;background:#fafbfa;}
+.st-key-admin_upload_redesign .adm-kind.selected {border:1px solid #73a99f;background:#f4faf8;}
+.st-key-admin_upload_redesign .adm-kind strong {font-size:13px;}
+.st-key-admin_upload_redesign .adm-kind p {margin-top:3px;}
+.st-key-admin_upload_redesign .adm-kind small {color:#166156;}
+.st-key-admin_upload_redesign :is(.st-key-admin_dates_export,.st-key-admin_dates_position) {padding:14px;border-radius:7px;background:#fafbfa;gap:12px;}
+.st-key-admin_upload_redesign [data-testid="stTextInputRootElement"],.st-key-admin_upload_redesign textarea,.st-key-admin_upload_redesign .react-aria-ComboBox [role="group"] {background:#fff;border-color:var(--adm-border);border-radius:6px;}
+.st-key-admin_upload_redesign :is(button,input,[role="combobox"]) {min-height:34px;}
+.st-key-admin_upload_redesign button {padding:6px 12px;font-weight:500;border-radius:6px;box-shadow:none;}
+.st-key-admin_upload_redesign button[kind="primary"] {background:#16776b;border-color:#16776b;color:#fff;}
+.st-key-admin_upload_redesign button[kind="primary"]:hover {background:#126357;border-color:#126357;}
+.st-key-admin_upload_redesign :is(button,input,textarea,[role="tab"],[role="combobox"]):focus-visible {outline:2px solid #16776b!important;outline-offset:3px;}
+.st-key-admin_upload_redesign :is([data-testid="stTextInputRootElement"],.react-aria-ComboBox [role="group"]):focus-within {border-color:#16776b;box-shadow:0 0 0 1px #16776b;}
+.st-key-admin_upload_redesign [data-testid="stFileUploaderDropzone"] {min-height:112px;border:1px dashed #a9bcb6;padding:18px;background:#fafcfb;border-radius:7px;}
+.st-key-admin_upload_redesign :is([data-testid="stFileChip"],[data-testid="stFileChip"] div,[data-testid="stFileUploaderDropzoneInstructions"] small,[data-testid="stFileUploader"] [data-testid="stBaseButton-borderlessIcon"]) {color:var(--adm-text);}
+.st-key-admin_upload_redesign .adm-note {padding:12px 14px;font-size:12px;line-height:19px;border-radius:7px;}
+.st-key-admin_upload_redesign .adm-stats {gap:20px;}
+.st-key-admin_upload_redesign .adm-stats strong {font-size:27px;font-weight:600;line-height:35px;font-variant-numeric:tabular-nums;}
+.st-key-admin_upload_redesign .adm-stats .good strong {color:#166156;}
+.st-key-admin_upload_redesign .adm-stats .blocking strong {color:#b91c1c;}
+.st-key-admin_upload_redesign .adm-stats .warning strong {color:#92400e;}
+.st-key-admin_upload_redesign .adm-report-grid {gap:12px 24px;}
+.st-key-admin_upload_redesign .adm-report-grid > div {flex-direction:column;gap:3px;}
+.st-key-admin_upload_redesign .adm-report-grid dd {text-align:left;overflow-wrap:anywhere;}
+@container admin-upload (min-width:900px) {
+ .st-key-admin_upload_redesign .adm-report-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+.st-key-admin_upload_redesign .adm-table th {background:#f6f8f7;font-size:11px;color:var(--adm-muted);letter-spacing:.25px;padding:12px;}
+.st-key-admin_upload_redesign .adm-table td {padding:14px 12px;line-height:20px;}
+.st-key-admin_upload_redesign .adm-table {font-size:12px;}
+.st-key-admin_upload_redesign .adm-status {font-weight:500;}
+.st-key-admin_upload_redesign .adm-comparison {gap:14px;}
+.st-key-admin_upload_redesign .adm-comparison article {padding:16px;border-radius:7px;}
+.st-key-admin_upload_redesign .adm-comparison article:last-child {border-color:#a7c9bf;background:#f5faf8;}
+.st-key-admin_upload_redesign .adm-comparison small {color:var(--adm-muted);font-size:10px;letter-spacing:.3px;}
+.st-key-admin_upload_redesign .adm-footer {text-align:left;padding:4px 0 12px;font-size:10px;}
+/* Native keyed containers preserve DOM on ordinary reruns; no extra JS controller. */
+.st-key-admin_upload_redesign :is(.st-key-admin_metadata,.st-key-admin_file_summary,.st-key-admin_report) {animation:admin-upload-enter 260ms ease-out both;}
+@keyframes admin-upload-enter {from {opacity:.65;translate:0 4px;}to {opacity:1;translate:0 0;}}
+@media(max-width:992px) {
+ .st-key-admin_upload_redesign .adm-step {gap:7px;padding-right:8px;}
+ .st-key-admin_upload_redesign .adm-step strong {font-size:11px;}
+ .st-key-admin_upload_redesign .adm-step small {font-size:10px;line-height:15px;}
+}
+@media(prefers-reduced-motion:reduce) {.st-key-admin_upload_redesign * {animation:none!important;transition:none!important;}}

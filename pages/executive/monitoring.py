@@ -1,17 +1,16 @@
-from src.ui.shared.assets import asset_text
 import streamlit as st
 from src.auth.ui import page_guard,protected_action
 from src.auth.actions import read_monitoring
-from src.ui.executive.layout import load_styles, header
+from src.ui.executive.layout import header
 from src.ui.shared.paths import ROOT
-from src.ui.executive.monitoring import initialize,request_args,controls,render_list,detail_dialog,reset_monitor
+from src.ui.executive.monitoring import initialize,request_args,controls,render_list,detail_dialog,reset_monitor,load_monitor_styles
 
 principal=page_guard('executive')
 initialize()
-with st.container(key='executive_home'),st.container(key='executive_monitoring'):
-    st.html('<style>'+asset_text(ROOT/'assets/css/monitoring.css')+'</style>')
+load_monitor_styles()
+with st.container(key='executive_home'),st.container(key='executive_monitoring'),st.container(key='monitor_redesign',gap=None):
     result=protected_action(read_monitoring,**request_args())
-    header(principal,result,title='Pemantauan & Prioritas',description='Tinjau kondisi pembiayaan dan tentukan kebutuhan pemeriksaan lebih lanjut.')
+    header(principal,result,title='Pemantauan & Prioritas',description='')
     if result['publication'] is None:
         st.info('Belum ada publikasi aktif. Daftar tersedia setelah data diterbitkan administrator.')
     elif result['status']=='stale_scope':

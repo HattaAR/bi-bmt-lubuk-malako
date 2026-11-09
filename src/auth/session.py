@@ -1,10 +1,11 @@
 """Per-Streamlit-session context; every guard revalidates database access."""
 
-from dataclasses import dataclass, replace
+from dataclasses import replace
 import secrets
 import time
 
 from src.auth.service import AuthenticationUnavailable, Principal, read_principal
+from bmt_server.sessions import AuthSession,REGISTRY
 
 
 SESSION_KEY = "_bmt_authenticated_session"
@@ -20,16 +21,8 @@ class AccessDenied(PermissionError):
     pass
 
 
-@dataclass(frozen=True)
-class AuthSession:
-    user_id: int
-    nonce: str
-    issued_at: float
-    last_activity: float
-    roles_snapshot: frozenset[str]  # Change detection only; never authorization.
-
-
 def logout(state):
+    REGISTRY.revoke(state.get(SESSION_KEY))
     state.clear()
 
 
@@ -60,6 +53,7 @@ def require_session(state, *, now=None, touch=True, principal_loader=read_princi
         logout(state)  # Also clear any role-specific navigation/data/widget context.
     state[SESSION_KEY] = replace(context,roles_snapshot=principal.roles,
                                  last_activity=now if touch else context.last_activity)
+    REGISTRY.sync(state[SESSION_KEY])
     return principal
 
 

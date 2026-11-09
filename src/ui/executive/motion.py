@@ -1,4 +1,5 @@
 """Presentation-only metadata and a small shared browser animation controller."""
+from decimal import Decimal
 import hashlib
 from html import escape
 import json
@@ -7,6 +8,17 @@ import streamlit as st
 from src.ui.shared.assets import asset_text
 
 from src.ui.shared.paths import ASSETS
+
+
+def number_markup(value,final,*,scale=Decimal(1),prefix='',suffix='',places=2,tag='span'):
+    """Browser presentation only; final Decimal-formatted text is authoritative."""
+    if value is None:return escape(final)
+    if tag not in ('span','data'):raise ValueError('Unsupported presentation element')
+    return (f'<{tag} data-bmt-count="{escape(str(Decimal(value)/scale))}" '
+            f'data-bmt-final="{escape(final,quote=True)}" data-bmt-places="{places}" '
+            f'data-bmt-prefix="{escape(prefix,quote=True)}" data-bmt-suffix="{escape(suffix,quote=True)}">'
+            f'<span class="bmt-motion-sr">{escape(final)}</span>'
+            f'<{tag} aria-hidden="true">{escape(final)}</{tag}></{tag}>')
 
 
 def percent_markup(value,final):

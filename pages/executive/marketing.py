@@ -3,15 +3,15 @@ import streamlit as st
 from src.auth.ui import page_guard,protected_action
 from src.auth.actions import read_marketing_portfolio
 from src.ui.shared.paths import ROOT
-from src.ui.executive.layout import FILTER_KEYS, load_styles, header, dimension_filter
+from src.ui.executive.layout import FILTER_KEYS, modern_shell_css, header, dimension_filter
 from src.ui.executive.marketing import initialize,reset_marketing,render_marketing
 
 principal=page_guard('executive')
 initialize()
-with st.container(key='executive_home'),st.container(key='executive_marketing_page'):
-    st.html('<style>'+asset_text(ROOT/'assets/css/marketing.css')+'</style>')
+with st.container(key='executive_home'),st.container(key='executive_marketing_page'),st.container(key='marketing_redesign'):
+    st.html('<style>'+modern_shell_css()+asset_text(ROOT/'assets/css/marketing.css')+'</style>')
     result=protected_action(read_marketing_portfolio,marketing_id=st.session_state.get(FILTER_KEYS[0]),sector_id=st.session_state.get(FILTER_KEYS[1]))
-    header(principal,result,title='Portofolio Marketing',description='Tinjau kualitas pembiayaan dan kebutuhan pemantauan pada setiap portofolio marketing.')
+    header(principal,result,title='Portofolio Marketing',description='')
     if result['publication'] is None:
         st.info('Belum ada publikasi aktif. Portofolio marketing tersedia setelah data diterbitkan administrator.')
     else:

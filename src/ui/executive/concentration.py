@@ -1,5 +1,6 @@
 """Concentration components following the paired referensi desain UI."""
 from collections import Counter
+from decimal import Decimal
 from html import escape
 import streamlit as st
 from src.auth.ui import page_guard
@@ -7,11 +8,11 @@ from src.ui.shared.paths import ROOT
 from src.ui.executive.layout import FILTER_KEYS, dimension_filter, reset_filters
 from src.ui.shared.formatters import number, rupiah, compact_rupiah, percent
 from src.ui.executive.treemap import treemap_rectangles
-from src.ui.executive.motion import percent_markup,scope_attributes
+from src.ui.executive.motion import motion_scope,scope_attributes,number_markup,percent_markup
 
 GROUPS={'sector':'Sektor','marketing':'Marketing'}
 METRICS={'outstanding':'Outstanding','contracts':'Jumlah Kontrak'}
-COLORS=('#2d5a1e','#1f6f68','#4a6b82','#738b6d','#52796f','#7b744b','#426a7c','#597d54')
+COLORS=('#194f43','#16776b','#436679','#4c6554','#3e6560','#6c643b','#365769','#4b6946')
 NPF_REASONS={'unknown_collectibility':'NPF belum lengkap: kolektibilitas tidak dikenali.',
              'zero_outstanding':'NPF tidak tersedia: outstanding nol.',
              'empty_selection':'Tidak ada kontrak pada cakupan ini.'}
@@ -60,14 +61,19 @@ def concentration_html(result):
     canonical=sorted(groups,key=lambda row:(-row['kpis']['outstanding_principal'],row['id']))
     colors={row['id']:(COLORS[i%len(COLORS)] if row['mapping_status']=='mapped' else '#64748b') for i,row in enumerate(canonical)}
     largest=[g for g in groups if g['id'] in result['largest']]
+    summary_value=compact_rupiah(total[key]) if metric=='outstanding' else number(total[key])+' kontrak'
     if largest:
         names=' / '.join(labels[g['id']] for g in largest)
-        value=largest[0]['kpis'][key]
-        subtitle=(compact_rupiah(value)+' dari total '+compact_rupiah(total[key])) if metric=='outstanding' else f'{number(value)} dari {number(total[key])} kontrak'
-        largest_label='outstanding' if metric=='outstanding' else 'jumlah kontrak'
-        hero=f'<div><span class="cn-eyebrow">Kelompok dengan {largest_label} terbesar</span><h2>{escape(names)}</h2><p>{escape(subtitle)}</p></div><div class="cn-share"><strong>{percent_markup(largest[0]["share_percent"],percent(largest[0]["share_percent"]))}</strong><span>porsi {measure}</span><p>{number(total["active_contracts"])} kontrak dalam cakupan data</p></div>'
+        hero=f'<div class="cn-largest">Porsi {measure} terbesar<strong>{escape(names)} <b>{percent_markup(largest[0]["share_percent"],percent(largest[0]["share_percent"]))}</b></strong></div>'
     else:
-        hero='<div><span class="cn-eyebrow">Kelompok terbesar</span><h2>Belum dapat ditentukan</h2><p>Porsi memerlukan total positif dan bobot yang valid.</p></div>'
+        hero='<div class="cn-largest">Kelompok terbesar<strong>Belum dapat ditentukan</strong></div>'
+    if metric=='outstanding':
+        scale,suffix=next(((Decimal(s),' '+label) for s,label in
+            (('1000000000000','triliun'),('1000000000','miliar'),('1000000','juta'))
+            if abs(total[key])>=Decimal(s)),(Decimal(1),''))
+        summary_number=number_markup(total[key],summary_value,scale=scale,prefix='Rp',suffix=suffix,tag='data')
+    else:summary_number=number_markup(total[key],summary_value,places=0,suffix=' kontrak',tag='data')
+    summary=f'<div class="cn-summary-total"><strong title="{rupiah(total["outstanding_principal"])}">{summary_number}</strong><span>{number(total["active_contracts"])} kontrak dalam cakupan filter</span></div>'
     tiles=[]
     if result['metric_available']:
         by_id={g['id']:g for g in groups}
@@ -76,15 +82,15 @@ def concentration_html(result):
             row=by_id[rect['id']];identifier=row['id'];name=labels[identifier]
             tooltip=f'{name}: {number(row["kpis"]["active_contracts"])} kontrak; {rupiah(row["kpis"]["outstanding_principal"])} outstanding; porsi {measure} {percent(row["share_percent"])}'
             geometry=';'.join(f'{prop}:{rect[field]*100}%' for prop,field in (('left','x'),('top','y'),('width','width'),('height','height')))
-            tiles.append(f'<button type="button" class="cn-tile" data-pick="{identifier}" data-weight="{row["kpis"][key]}" aria-pressed="false" aria-label="{escape(tooltip)}" title="{escape(tooltip)}" style="{geometry};background:{colors[identifier]}"><span class="cn-tile-name">{escape(name)}</span><span class="cn-tile-info">{escape(compact_rupiah(row["kpis"]["outstanding_principal"]))} · {number(row["kpis"]["active_contracts"])} kontrak</span><strong>{percent(row["share_percent"])}</strong><small>porsi {measure}</small></button>')
+            tiles.append(f'<button type="button" class="cn-tile" data-pick="{identifier}" data-weight="{row["kpis"][key]}" aria-pressed="false" aria-label="{escape(tooltip)}" title="{escape(tooltip)}" style="{geometry};background:{colors[identifier]}"><span class="cn-tile-name">{escape(name)}</span><span class="cn-tile-info">{escape(compact_rupiah(row["kpis"]["outstanding_principal"]))} · {number(row["kpis"]["active_contracts"])} kontrak</span><strong>{percent_markup(row["share_percent"],percent(row["share_percent"]))}</strong><small>porsi {measure}</small></button>')
     legends=[];body=[]
     for row in groups:
         identifier=row['id'];name=labels[identifier];k=row['kpis']
         dot=f'<i style="background:{colors[identifier]}" aria-hidden="true"></i>'
         legend_value=compact_rupiah(k['outstanding_principal']) if metric=='outstanding' else number(k['active_contracts'])+' kontrak'
         legends.append(f'<button type="button" class="cn-legend-item" data-pick="{identifier}" aria-pressed="false">{dot}<span><strong>{escape(name)}</strong><small>{escape(legend_value)} · {percent(row["share_percent"])} {measure}</small></span></button>')
-        values=(dot+escape(name),number(k['active_contracts']),f'<span title="{rupiah(k["outstanding_principal"])}">{compact_rupiah(k["outstanding_principal"])}</span>',
-                percent(row['share_percent']),compact_rupiah(k['overdue_principal']),compact_rupiah(k['npf_outstanding']),
+        values=(dot+escape(name),number(k['active_contracts']),f'<span title="{rupiah(k["outstanding_principal"])}">{rupiah(k["outstanding_principal"])}</span>',
+                percent(row['share_percent']),rupiah(k['overdue_principal']),rupiah(k['npf_outstanding']),
                 f'<span title="{escape(NPF_REASONS.get(row["npf_reason"], "Outstanding KL/D/M kelompok ÷ outstanding kelompok × 100%"))}">{percent(k["npf_percent"])}</span>',
                 f'<button type="button" data-open="{identifier}">Lihat Pembiayaan →</button>')
         body.append(f'<tr data-group="{identifier}">'+''.join('<td>'+str(value)+'</td>' for value in values)+'</tr>')
@@ -93,14 +99,15 @@ def concentration_html(result):
     switches=''.join(f'<button type="button" data-metric="{m}" aria-pressed="{str(metric==m).lower()}">{label}</button>' for m,label in METRICS.items())
     available=bool(tiles)
     chart=''.join(tiles) if available else '<div class="cn-no-chart">Porsi '+measure+' belum tersedia untuk digambar.</div>'
-    return f'''<div class="cn-root" {scope_attributes(result,'Konsentrasi Portofolio')} data-metric="{metric}"><section class="cn-hero">{hero}</section>
+    context=motion_scope(dict(result,metric=None,group_by=None))
+    return f'''<div class="cn-root" data-bmt-motion="concentration" data-bmt-context="{context}" data-group-by="{result["group_by"]}" {scope_attributes(result,'Konsentrasi Portofolio')} data-metric="{metric}"><section class="cn-summary" aria-label="Ringkasan cakupan">{summary}{hero}</section>
 <section class="cn-panel cn-distribution"><header><div><h2>Sebaran Pembiayaan per {GROUPS[result['group_by']]}</h2><p>Luas bidang menunjukkan porsi {measure} dalam cakupan data. Peringkat mengikuti ukuran yang dipilih.</p></div><div class="cn-switch" role="group" aria-label="Ukuran treemap">{switches}</div></header>
-<button type="button" class="cn-clear" hidden>Hapus sorotan</button><div class="cn-treemap" aria-label="Treemap {measure}">{chart}</div><div class="cn-legend">{''.join(legends)}</div>
+<div class="cn-chart-wrap"><button type="button" class="cn-clear" hidden>Hapus sorotan</button><div class="cn-treemap" aria-label="Treemap {measure}">{chart}</div></div><div class="cn-legend">{''.join(legends)}</div>
 <footer><span>Total {number(total['active_contracts'])} kontrak dan {rupiah(total['outstanding_principal'])} saldo pokok. Luas bidang proporsional.</span><span>Klik kelompok untuk menyorot rincian pada tabel.</span></footer></section>
 <section class="cn-panel cn-details"><header><div><h2>Rincian Konsentrasi dan Kualitas</h2><p>Porsi {measure}, tunggakan pokok, dan NPF masing-masing kelompok.</p></div></header>
-<div class="cn-table-scroll" tabindex="0" role="region" aria-label="Rincian Konsentrasi dan Kualitas"><table><thead><tr>{''.join('<th scope="col">'+h+'</th>' for h in headings)}</tr></thead><tbody>{''.join(body)}</tbody><tfoot><tr><th>Total</th><td>{number(total['active_contracts'])}</td><td>{compact_rupiah(total['outstanding_principal'])}</td><td>{'100,00%' if result['metric_available'] else '—'}</td><td>{compact_rupiah(total['overdue_principal'])}</td><td>{compact_rupiah(total['npf_outstanding'])}</td><td>{percent(total['npf_percent'])}</td><td>—</td></tr></tfoot></table></div>
+<div class="cn-table-scroll" tabindex="0" role="region" aria-label="Rincian Konsentrasi dan Kualitas"><table><thead><tr>{''.join('<th scope="col">'+h+'</th>' for h in headings)}</tr></thead><tbody>{''.join(body)}</tbody><tfoot><tr><th>Total</th><td>{number(total['active_contracts'])}</td><td>{rupiah(total['outstanding_principal'])}</td><td>{'100,00%' if result['metric_available'] else '—'}</td><td>{rupiah(total['overdue_principal'])}</td><td>{rupiah(total['npf_outstanding'])}</td><td>{percent(total['npf_percent'])}</td><td>—</td></tr></tfoot></table></div>
 <footer>Porsi {measure} = {measure} kelompok ÷ total {measure} cakupan. NPF kelompok = outstanding KL/D/M kelompok ÷ outstanding kelompok. NPF total dihitung dari total nominal, bukan rata-rata rasio kelompok.</footer></section>
-<footer class="cn-note">ⓘ Pengelompokan bersifat deskriptif. Konsentrasi tidak sama dengan prediksi risiko. Metodologi belum tersedia.</footer></div>'''
+<footer class="cn-note">ⓘ Pengelompokan bersifat deskriptif. Konsentrasi tidak sama dengan prediksi risiko.</footer></div>'''
 
 
 def render_concentration(result):

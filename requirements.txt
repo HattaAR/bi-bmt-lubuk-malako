@@ -8,3 +8,4 @@ joblib
 argon2-cffi==25.1.0
 PyMySQL[rsa]
 python-dotenv
+-r requirements/model-local-delta.txt

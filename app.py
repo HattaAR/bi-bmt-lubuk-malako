@@ -1,4 +1,5 @@
 import streamlit as st
+import os
 from pathlib import Path
 
 from src.auth.ui import entry_principal
@@ -10,31 +11,33 @@ def main():
     # The public shell is styled before authentication I/O or sidebar markup.
     from src.ui.executive.layout import load_styles
     load_styles()
+    if (os.getenv('BI_BMT_DEMO_MODE')=='1' and
+            os.getenv('DB_NAME','').startswith('bi_bmt_demo_admin_')):
+        st.html('<span role="status" class="bmt-demo-marker" style="position:fixed;top:8px;right:24px;z-index:1002;padding:5px 10px;border:1px solid #99d6cb;border-radius:6px;background:#ecfdf5;color:#14564b;font:600 12px/1.4 sans-serif;pointer-events:none">Data Demo · seluruh data fiktif</span>')
     principal = entry_principal()
     if principal is None:
         return
+    from src.ui.shared.routes import ROUTES
     pages = {}
-    if "admin" in principal.roles:
-        pages["Admin"] = [
-            st.Page(PAGES / "admin/upload.py", title="Unggah & validasi", url_path="admin-validasi", default=True),
-            st.Page(PAGES / "admin/history.py", title="Riwayat unggahan", url_path="admin-riwayat"),
-        ]
-    if "executive" in principal.roles:
-        pages["Pimpinan"] = [st.Page(PAGES / "executive/home.py", title="Beranda",
-                                     url_path="pimpinan", default="admin" not in principal.roles),
-                               st.Page(PAGES / "executive/quality.py", title="Kualitas Portofolio",
-                                       url_path="kualitas-portofolio"),
-                               st.Page(PAGES / "executive/monitoring.py", title="Pemantauan & Prioritas",
-                                       url_path="pemantauan"),
-                               st.Page(PAGES / "executive/concentration.py", title="Konsentrasi Portofolio",
-                                       url_path="konsentrasi"),
-                               st.Page(PAGES / "executive/marketing.py", title="Portofolio Marketing",
-                                       url_path="portofolio-marketing"),
-                               st.Page(PAGES / "executive/historical.py",title="Analisis Historis",url_path="analisis-historis"),
-                               st.Page(PAGES / "executive/simulation.py",title="Simulasi Jadwal",url_path="simulasi-jadwal"),
-                               st.Page(PAGES / "executive/history_trends.py",title="Riwayat & Tren",url_path="riwayat-tren"),
-                               st.Page(PAGES / "executive/methodology.py",title="Model & Metodologi",url_path="model-metodologi")]
+    for role,label in (('admin','Admin'),('executive','Pimpinan')):
+        if role in principal.roles:
+            pages[label]=[
+                st.Page(PAGES/source,title=title,url_path=url,
+                        default=index==0 and (role=='admin' or 'admin' not in principal.roles))
+                for index,(source,title,url) in enumerate(ROUTES[role])
+            ]
+    def denied():
+        st.error('Anda tidak memiliki akses ke halaman ini.')
+    denied_routes=[st.Page(denied,title=title,url_path=url) for role,group in ROUTES.items()
+                   if role not in principal.roles for _,title,url in group]
+    if denied_routes:pages['Akses']=denied_routes
     navigation = st.navigation(pages, position="hidden")
+    if st.session_state.pop('_bmt_login_routing',False):
+        allowed=[page for group,pages_for_role in pages.items() if group!='Akses' for page in pages_for_role]
+        if navigation not in allowed:
+            # A different role must leave the prior user's URL after setup.
+            # Refresh/direct access still uses the usual guards; no role bypass.
+            st.switch_page(allowed[0])
     if "executive" in principal.roles:
         from src.ui.executive.layout import executive_sidebar
         from src.auth.ui import _logout

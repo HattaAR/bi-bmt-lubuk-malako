@@ -40,6 +40,8 @@ def login_form():
                 feedback.html('<div aria-hidden="true"></div>')
                 if message:
                     feedback.error(message)
+                if st.session_state.get('_browser_reload_available'):
+                    feedback.html('<a href="/" target="_self">Muat ulang formulir masuk</a>')
             st.html('<footer class="bmt-login-panel-footer">'
                     '<span>© 2026 BMT Lubuk Malako</span>'
                     '<span>Sistem Internal</span></footer>')
@@ -55,6 +57,9 @@ def login_form():
             st.session_state["_login_form_epoch"] = secrets.token_hex(16)
         else:
             establish_session(st.session_state, principal)
+            from src.auth.browser_ui import prepare
+            prepare(st.session_state)
+            st.session_state['_bmt_login_routing']=True
             st.query_params.clear()
         finally:
             password = None
@@ -62,18 +67,26 @@ def login_form():
 
 
 def entry_principal():
+    from src.auth.browser_ui import restore,finish
+    from src.ui.shared.routes import ROUTES
+    restore(st.session_state)
+    def anonymous():
+        pages=[st.Page(login_form,title='Masuk',default=True)]
+        pages.extend(st.Page(login_form,title=title,url_path=url) for group in ROUTES.values() for _,title,url in group)
+        st.navigation(pages,position='hidden').run()
     # An anonymous form rerun is not an expired authenticated session: clearing
     # widget state here would discard the submit trigger before reading it.
     if SESSION_KEY not in st.session_state:
-        st.navigation([st.Page(login_form, title="Masuk", default=True)], position="hidden").run()
+        anonymous()
         return None
     try:
         principal = require_session(st.session_state)
     except (AuthenticationRequired, AuthenticationUnavailable) as error:
         if isinstance(error, AuthenticationUnavailable):
             st.session_state["_login_message"] = str(error)
-        st.navigation([st.Page(login_form, title="Masuk", default=True)], position="hidden").run()
+        anonymous()
         return None
+    finish(st.session_state)
     return principal
 
 

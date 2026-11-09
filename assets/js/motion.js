@@ -17,19 +17,29 @@ function installMotion() {
   const rules = [
     ['card', '.bmt-kpi,.qp-npf,.cn-hero,.mk-summary,.hi-summary,.sm-result'],
     ['number', '[data-bmt-count]'],
-    ['horizontal', '.bmt-track>div,.mk-bar,.sm-relative i>b'],
+    ['horizontal', '.bmt-track>div,.mk-bar,.sm-relative i>b:not([data-bmt-static])'],
     ['vertical', '.hi-bar'],
     ['composition', '.qp-stacked:has(button)'],
+    ['composition', '[data-bmt-history-stack]'],
     ['treemap', '.cn-treemap:has(.cn-tile)'],
+    ['panel', '.cn-summary,.cn-distribution'],
     ['dot', '.mk-point>i'],
+    ['chart', '[data-bmt-marketing-plot]'],
     // Opt-in pilot targets share this controller; other pages keep their rules.
     ['vertical', '[data-bmt-home-bar]'],
     ['reveal', '[data-bmt-home-reveal]'],
+    ['reveal', '[data-bmt-simulation-step]'],
     ['panel', '.home-category-panel'],
     ['panel', '.home-plot'],
     ['horizontal', '[data-bmt-quality-bar]'],
     ['donut', '[data-bmt-quality-donut]'],
     ['panel', '.qp-composition'],
+    ['panel', '[data-bmt-monitor-enter]'],
+    ['detail', '[data-bmt-monitor-detail]'],
+    ['panel', '[data-bmt-history-enter]'],
+    ['detail', '[data-bmt-history-detail]'],
+    ['panel', '[data-bmt-methodology-enter]'],
+    ['detail', '[data-bmt-methodology-detail]'],
   ];
   try { CSS.registerProperty({name:'--bmt-composition-progress',syntax:'<percentage>',inherits:true,initialValue:'100%'}); } catch (_) {}
   try { CSS.registerProperty({name:'--bmt-donut-progress',syntax:'<angle>',inherits:true,initialValue:'360deg'}); } catch (_) {}
@@ -73,10 +83,16 @@ function installMotion() {
     };
     active.add(job);started++;
     const home=job.sourceRoot.dataset.bmtMotion==='home';
-    const quality=job.sourceRoot.dataset.bmtMotion==='quality',modern=home||quality;
-    const panel=kind==='card'||kind==='panel';
-    const runDuration=modern?(panel?300:760):duration;
-    const runDelay=modern?(panel?60*Math.min(job.index,2):60+60*Math.min(job.index,2)):0;
+    const monitor=job.sourceRoot.dataset.bmtMotion==='monitor';
+    const concentration=job.sourceRoot.dataset.bmtMotion==='concentration';
+    const marketing=job.sourceRoot.dataset.bmtMotion==='marketing';
+    const historical=job.sourceRoot.dataset.bmtMotion==='historical';
+    const simulation=job.sourceRoot.dataset.bmtMotion==='simulation';
+    const history=job.sourceRoot.dataset.bmtMotion==='history'||job.sourceRoot.dataset.bmtMotion==='methodology';
+    const quality=job.sourceRoot.dataset.bmtMotion==='quality',modern=home||quality||concentration||monitor||marketing||historical||simulation||history;
+    const panel=kind==='card'||kind==='panel'||kind==='detail';
+    const runDuration=history?240:simulation?(panel?240:440):historical?(panel?240:kind==='number'?620:600):marketing?(kind==='horizontal'?540:kind==='dot'?340:240):concentration?(panel?320:kind==='number'?760:560):monitor?(kind==='detail'?220:180):modern?(panel?300:760):duration;
+    const runDelay=history||simulation||historical||marketing||monitor?0:modern?(panel?60*Math.min(job.index,2):60+60*Math.min(job.index,2)):0;
     if (kind==='number') {
       const value=Number(el.dataset.bmtCount);
       if(!visual||!Number.isFinite(value)){job.finish();return;}
@@ -108,9 +124,12 @@ function installMotion() {
         frames={'--bmt-composition-progress':['0%','100%']};
       } else if(kind==='donut')frames={'--bmt-donut-progress':['0deg','360deg']};
       else if(kind==='reveal')frames={clipPath:['inset(0 92% 0 0)','inset(0 0% 0 0)']};
-      else if(modern&&panel)frames={opacity:[.86,1],transform:['translateY(6px)','translateY(0)']};
+      else if(kind==='chart')frames={opacity:[.86,1]};
+      else if(modern&&panel)frames={opacity:[.45,1],transform:['translateY(8px)','translateY(0)']};
+      else if(kind==='treemap')frames={opacity:[.55,1],transform:['translateY(5px)','translateY(0)']};
       else frames={opacity:(kind==='card'||kind==='treemap')?[0.85,1]:[0.12,1]};
-      animation=el.animate(frames,{duration:runDuration,easing,...(modern?{delay:runDelay,fill:'backwards'}:{})});
+      const target=kind==='detail'?(el.closest('.st-key-monitor_detail_body')||el):el;
+      animation=target.animate(frames,{duration:runDuration,easing,...(modern?{delay:runDelay,fill:'backwards'}:{})});
       animation.onfinish=()=>job.finish();animation.oncancel=()=>{if(!done)job.finish(true);};
     }
   }
@@ -124,7 +143,11 @@ function installMotion() {
     const nextScope=sourceRoot.dataset.bmtSnapshot;
     const rootKey=sourceRoot.dataset.bmtPage+'|'+sourceRoot.className+'|';
     const home=sourceRoot.dataset.bmtMotion==='home';
-    const modern=home||sourceRoot.dataset.bmtMotion==='quality';
+    const monitor=sourceRoot.dataset.bmtMotion==='monitor';
+    const historical=sourceRoot.dataset.bmtMotion==='historical';
+    const simulation=sourceRoot.dataset.bmtMotion==='simulation';
+    const history=sourceRoot.dataset.bmtMotion==='history'||sourceRoot.dataset.bmtMotion==='methodology';
+    const modern=home||sourceRoot.dataset.bmtMotion==='quality'||sourceRoot.dataset.bmtMotion==='concentration'||sourceRoot.dataset.bmtMotion==='marketing'||simulation||historical||monitor||history;
     let trigger=null;
     if(modern){
       const context=sourceRoot.dataset.bmtContext||nextScope,previous=homeStates.get(rootKey);
@@ -141,15 +164,20 @@ function installMotion() {
     seenNodes.add(el);
     const siblings=[...(sourceRoot.matches(selector)?[sourceRoot]:[]),...sourceRoot.querySelectorAll(selector)];
     const index=siblings.indexOf(el);
-    const key=rootKey+kind+':'+index;
-    const source=kind==='number'?el.dataset.bmtCount+'|'+el.dataset.bmtFinal:
+    const key=monitor&&kind==='panel'?'monitor-entry:'+visit:rootKey+kind+':'+(historical&&kind==='composition'?el.dataset.group:index);
+    const source=historical&&kind==='composition'?el.dataset.bmtGeometry:kind==='treemap'&&sourceRoot.dataset.bmtMotion==='concentration'?nextScope:kind==='number'?el.dataset.bmtCount+'|'+el.dataset.bmtFinal:
       el.getAttribute('style')+'|'+el.textContent+'|'+(kind==='composition'||kind==='treemap'?el.innerHTML:'');
-    const signature=nextScope+'|'+hash(source);
+    const signature=monitor&&kind==='panel'?'entry':nextScope+'|'+hash(source);
     if(modern){
       // Only entry fades panels. Data/metric reruns animate current data, not the shell.
-      if((kind==='card'||kind==='panel')&&trigger!=='entry')return;
+      if((kind==='card'||kind==='panel')&&trigger!=='entry'&&!simulation)return;
       if(kind==='number'){
         if((trigger!=='metric'&&homeNumbers.get(key)===source)||Number(el.dataset.bmtCount)===0){homeNumbers.set(key,source);return;}
+      }
+      if(historical&&kind==='composition'){
+        const unchanged=homeNumbers.get(key)===source;
+        homeNumbers.set(key,source);
+        if(Number(el.dataset.denominator)===0||(trigger!=='entry'&&unchanged))return;
       }
     }
     const job={el,kind,key,signature,token:nextScope,sourceRoot,visit,index,trigger,
@@ -192,6 +220,12 @@ function installMotion() {
       if(!currentRoute(route))return;
       changePage(next);
       roots.add(main);scan();
+    },
+    present(root){
+      // st.dialog uses a body portal: only explicit, version-bound Monitoring
+      // detail roots may register outside the existing stMain observer.
+      if(page!=='Pemantauan & Prioritas'||!root?.matches('[data-bmt-monitor-detail]')||!root.isConnected)return;
+      roots.add(root);scan();
     },
     inspect(){return {instance,active:active.size,pending:pending.size,started,completed,cancelled,reduced:reduced.matches};},
     dispose(){cancelAll();observer.disconnect();stateObserver.disconnect();intersection.disconnect();cancelAnimationFrame(scheduled);reduced.removeEventListener('change',reduceChanged);}

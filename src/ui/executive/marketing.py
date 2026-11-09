@@ -7,7 +7,7 @@ from src.ui.shared.paths import ROOT
 from src.ui.executive.layout import FILTER_KEYS, reset_filters
 from src.ui.shared.formatters import number, rupiah, compact_rupiah, percent
 from src.ui.executive.monitoring import open_group_monitoring
-from src.ui.executive.motion import percent_markup,scope_attributes
+from src.ui.executive.motion import motion_scope,scope_attributes
 
 METRICS={'npf':'Rasio NPF','arrears':'Nominal Tunggakan Pokok'}
 REASONS={'unknown_collectibility':'Kolektibilitas tidak dikenali; NPF belum lengkap.',
@@ -75,12 +75,15 @@ def marketing_html(result,metric='npf'):
     grid=''.join(f'<span style="left:{_position(t,low,high)}%"></span>' for t in ticks)
     axis_unit,tick_labels=axis_labels(ticks,metric)
     axis=''.join(f'<span title="{escape(display(t))}" style="left:{_position(t,low,high)}%">{escape(label)}</span>' for t,label in zip(ticks,tick_labels))
-    reference=(f'<div class="mk-reference" style="left:{_position(benchmark,low,high)}%"><span>NPF Gabungan ({percent(benchmark)})</span></div>' if benchmark is not None else '')
+    reference=(f'<div class="mk-reference" data-value="{benchmark}" style="left:{_position(benchmark,low,high)}%"><span>NPF Gabungan ({percent(benchmark)})</span></div>' if benchmark is not None else '')
     chart=[]
     for g in ordered:
         identifier=g['id'];value=g['kpis'][field];name=labels[identifier]
         reason=REASONS.get(g['npf_reason'],'NPF belum tersedia.') if metric=='npf' else ''
-        title=f'{name}: {display(value)}'+(f' · {reason}' if value is None else '')
+        k=g['kpis']
+        title=(f'{name}: {display(value)}; {number(k["active_contracts"])} kontrak; '
+               f'outstanding KL/D/M {rupiah(k["npf_outstanding"])}; total outstanding marketing {rupiah(k["outstanding_principal"])}; '
+               f'tunggakan pokok {rupiah(k["overdue_principal"])}'+(f' · {reason}' if value is None else ''))
         if value is None:
             mark=f'<span class="mk-unavailable">— · {escape(reason)}</span>'
         elif metric=='npf':
@@ -88,14 +91,14 @@ def marketing_html(result,metric='npf'):
         else:
             start=min(Decimal(0),value);width=abs(_position(value,low,high)-_position(0,low,high))
             mark=f'<span class="mk-bar" style="left:{_position(start,low,high)}%;width:{width}%"></span><strong class="mk-bar-value" style="left:{_position(max(Decimal(0),value),low,high)}%">{escape(display(value))}</strong>'
-        chart.append(f'<button type="button" class="mk-chart-row" data-pick="{identifier}" data-value="{value if value is not None else ""}" aria-pressed="false" title="{escape(title)}"><span class="mk-row-name"><i></i>{escape(name)}</span><span class="mk-track">{mark}</span></button>')
+        chart.append(f'<button type="button" class="mk-chart-row" data-pick="{identifier}" data-value="{value if value is not None else ""}" aria-pressed="false" title="{escape(title)}" aria-label="{escape(title)}"><span class="mk-row-name"><i></i>{escape(name)}</span><span class="mk-track">{mark}</span></button>')
     rows=[]
     for g in sorted(groups,key=lambda g:(labels[g['id']].casefold(),g['id'])):
         k=g['kpis'];identifier=g['id'];reason=REASONS.get(g['npf_reason'],'Outstanding KL/D/M marketing ÷ outstanding marketing × 100%.')
         values=(f'<i></i>{escape(labels[identifier])}',number(k['active_contracts']),
-                f'<span title="{rupiah(k["outstanding_principal"])}">{compact_rupiah(k["outstanding_principal"])}</span>',
-                f'<span title="{rupiah(k["overdue_principal"])}">{compact_rupiah(k["overdue_principal"])}</span>',
-                number(k['contracts_with_arrears']),f'<span title="{rupiah(k["npf_outstanding"])}">{compact_rupiah(k["npf_outstanding"])}</span>',
+                f'<span title="{rupiah(k["outstanding_principal"])}">{rupiah(k["outstanding_principal"])}</span>',
+                f'<span title="{rupiah(k["overdue_principal"])}">{rupiah(k["overdue_principal"])}</span>',
+                number(k['contracts_with_arrears']),f'<span title="{rupiah(k["npf_outstanding"])}">{rupiah(k["npf_outstanding"])}</span>',
                 f'<span title="{escape(reason)}">{percent(k["npf_percent"])}</span>',
                 f'<button type="button" data-open="{identifier}" aria-label="Lihat pembiayaan {escape(labels[identifier])}">Lihat Pembiayaan →</button>')
         rows.append(f'<tr data-marketing="{identifier}">'+''.join('<td>'+str(v)+'</td>' for v in values)+'</tr>')
@@ -104,12 +107,17 @@ def marketing_html(result,metric='npf'):
     heading='Rasio NPF per Marketing' if metric=='npf' else 'Tunggakan Pokok per Marketing'
     subtitle='Grafik titik membandingkan NPF marketing terhadap NPF gabungan cakupan filter.' if metric=='npf' else 'Grafik batang membandingkan nominal tunggakan pokok tercatat per marketing.'
     switches=''.join(f'<button type="button" data-metric="{key}" aria-pressed="{str(metric==key).lower()}">{name}</button>' for key,name in METRICS.items())
-    chart_body=f'<div class="mk-plot" style="--mk-rows-height:{max(220,len(groups)*44)}px"><div class="mk-grid">{grid}{reference}</div><div class="mk-rows">{"".join(chart)}</div><div class="mk-axis">{axis}</div>{f"<small class=mk-axis-unit>{axis_unit}</small>" if axis_unit else ""}</div>' if groups else empty
+    chart_body=f'<div class="mk-plot" data-bmt-marketing-plot data-low="{low}" data-high="{high}" style="--mk-rows-height:{max(200,len(groups)*58)}px"><div class="mk-grid">{grid}{reference}</div><div class="mk-rows">{"".join(chart)}</div><div class="mk-axis">{axis}</div>{f"<small class=mk-axis-unit>{axis_unit}</small>" if axis_unit else ""}</div>' if groups else empty
     benchmark_note='<p class="mk-benchmark-note">Garis NPF gabungan tidak tersedia: '+escape(REASONS.get(result['npf_reason'],'NPF belum tersedia.'))+'</p>' if metric=='npf' and benchmark is None and groups else ''
-    return f'''<div class="mk-root" {scope_attributes(dict(result,metric=metric),'Portofolio Marketing')} data-metric="{metric}"><section class="mk-summary"><div><i></i><div><strong>{len(groups)} marketing · {number(totals['active_contracts'])} kontrak aktif · {compact_rupiah(totals['outstanding_principal'])} outstanding</strong><p>Perbandingan mempertimbangkan rasio pembiayaan bermasalah, nominal tunggakan, dan ukuran portofolio.</p></div></div><div class="mk-summary-totals"><span>NPF Gabungan: <b>{percent_markup(totals['npf_percent'],percent(totals['npf_percent']))}</b></span><span>Total Tunggakan: <b>{compact_rupiah(totals['overdue_principal'])}</b></span></div></section>
-<section class="mk-panel mk-distribution"><header><div><h2>{heading}</h2><p>{subtitle}</p></div><div class="mk-switch" role="group" aria-label="Ukuran perbandingan marketing">{switches}</div></header><button type="button" class="mk-clear" hidden>Hapus sorotan</button>{benchmark_note}{chart_body}<footer><span>Setiap baris merepresentasikan satu marketing. Warna teal bersifat netral, tanpa pelabelan evaluatif.</span><span>Klik baris grafik untuk menyorot rincian pada tabel.</span></footer></section>
-<section class="mk-panel mk-details"><header><div><h2>Rincian Portofolio Marketing</h2><p>Jumlah kontrak aktif, outstanding, tunggakan pokok, kontrak menunggak, dan NPF per marketing.</p></div></header><div class="mk-table-scroll" tabindex="0" role="region" aria-label="Rincian Portofolio Marketing"><table><thead><tr>{''.join('<th scope="col">'+h+'</th>' for h in head)}</tr></thead><tbody>{''.join(rows) if rows else '<tr><td colspan="8">Tidak ada kontrak pada cakupan filter ini.</td></tr>'}</tbody><tfoot><tr><th>Total</th><td>{number(totals['active_contracts'])}</td><td>{compact_rupiah(totals['outstanding_principal'])}</td><td>{compact_rupiah(totals['overdue_principal'])}</td><td>{number(totals['contracts_with_arrears'])}</td><td>{compact_rupiah(totals['npf_outstanding'])}</td><td>{percent(totals['npf_percent'])}</td><td>—</td></tr></tfoot></table></div><footer>NPF marketing = outstanding KL/D/M marketing ÷ outstanding marketing × 100%. NPF total dihitung dari total nominal, bukan rata-rata rasio. Kontrak menunggak berarti tunggakan pokok &gt; 0, berbeda dari kontrak KL/D/M.</footer></section>
-<footer class="mk-note"><div><strong>ⓘ Catatan Analitik:</strong> Rasio dan nominal memberikan sudut pandang berbeda untuk menentukan kebutuhan peninjauan.<p>Kondisi portofolio perlu ditinjau bersama karakteristik pembiayaan dan pemeriksaan petugas sebelum menilai kinerja marketing.</p></div><span>Metodologi belum tersedia</span></footer></div>'''
+    context=motion_scope(dict(result,metric=None))
+    chart_note=('Garis NPF gabungan berasal dari total nominal cakupan, bukan rata-rata rasio.' if metric=='npf'
+                else 'Tunggakan pokok tercatat; bukan outstanding KL/D/M.')
+    return f'''<div class="mk-root" data-bmt-motion="marketing" data-bmt-context="{context}" {scope_attributes(dict(result,metric=metric),'Portofolio Marketing')} data-metric="{metric}">
+<section class="mk-summary" aria-label="Ringkasan cakupan"><strong>{len(groups)} marketing · {number(totals['active_contracts'])} kontrak · {compact_rupiah(totals['outstanding_principal'])} outstanding</strong><div class="mk-summary-totals"><span>NPF gabungan <b>{percent(totals['npf_percent'])}</b></span><span>Tunggakan pokok <b title="{rupiah(totals['overdue_principal'])}">{compact_rupiah(totals['overdue_principal'])}</b></span></div></section>
+<section class="mk-panel mk-distribution"><header><div><h2>{heading}</h2><p>{subtitle}</p></div><div class="mk-chart-tools"><button type="button" class="mk-clear" hidden>Hapus sorotan</button><div class="mk-switch" role="group" aria-label="Ukuran perbandingan marketing">{switches}</div></div></header>{benchmark_note}{chart_body}<footer><span>Sumbu dimulai dari nol. {chart_note}</span><span>Klik marketing untuk menyorot tabel.</span></footer></section>
+<section class="mk-panel mk-details"><header><div><h2>Rincian Portofolio Marketing</h2><p>Nilai lengkap dalam cakupan filter yang sama.</p></div></header><div class="mk-table-scroll" tabindex="0" role="region" aria-label="Rincian Portofolio Marketing"><table><thead><tr>{''.join('<th scope="col">'+h+'</th>' for h in head)}</tr></thead><tbody>{''.join(rows) if rows else '<tr><td colspan="8">Tidak ada kontrak pada cakupan filter ini.</td></tr>'}</tbody><tfoot><tr><th>Total</th><td>{number(totals['active_contracts'])}</td><td>{rupiah(totals['outstanding_principal'])}</td><td>{rupiah(totals['overdue_principal'])}</td><td>{number(totals['contracts_with_arrears'])}</td><td>{rupiah(totals['npf_outstanding'])}</td><td>{percent(totals['npf_percent'])}</td><td>—</td></tr></tfoot></table></div><footer>NPF marketing = outstanding KL/D/M marketing / outstanding marketing x 100%. NPF gabungan dihitung dari total nominal. Kontrak menunggak (tunggakan pokok &gt; 0) dan kontrak KL/D/M dapat tumpang tindih.</footer></section>
+<footer class="mk-note">Ukuran portofolio dan NPF bukan penilaian tunggal kinerja pegawai. Tinjau bersama karakteristik pembiayaan dan hasil pemeriksaan petugas.</footer></div>'''
+
 
 
 def render_marketing(result):

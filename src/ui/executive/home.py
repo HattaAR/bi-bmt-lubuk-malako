@@ -6,22 +6,11 @@ from src.ui.shared.assets import asset_text
 from src.ui.shared.paths import ASSETS
 from src.ui.shared.formatters import number,rupiah,compact_rupiah,percent
 from src.ui.executive.layout import CATEGORIES,modern_shell_css
-from src.ui.executive.motion import percent_markup,scope_attributes,motion_scope
+from src.ui.executive.motion import percent_markup,scope_attributes,motion_scope,number_markup
 
 
 def load_home_styles():
     st.html('<style>'+modern_shell_css()+asset_text(ASSETS/'css/home_redesign.css')+'</style>')
-
-
-def number_markup(value,final,*,scale=Decimal(1),prefix='',suffix='',places=2,tag='span'):
-    """Browser presentation only; final Decimal-formatted text is authoritative."""
-    if value is None:return escape(final)
-    if tag not in ('span','data'):raise ValueError('Unsupported presentation element')
-    return (f'<{tag} data-bmt-count="{escape(str(Decimal(value)/scale))}" '
-            f'data-bmt-final="{escape(final,quote=True)}" data-bmt-places="{places}" '
-            f'data-bmt-prefix="{escape(prefix,quote=True)}" data-bmt-suffix="{escape(suffix,quote=True)}">'
-            f'<span class="bmt-motion-sr">{escape(final)}</span>'
-            f'<{tag} aria-hidden="true">{escape(final)}</{tag}></{tag}>')
 
 
 def amount_markup(value,*,tag='span'):

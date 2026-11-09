@@ -46,4 +46,5 @@ class AttemptLimiter:
             self._buckets.pop(self._identity(username),None)
 
 
-DEFAULT_LIMITER = AttemptLimiter()
+from bmt_server.sessions import shared_limiter
+DEFAULT_LIMITER = shared_limiter(AttemptLimiter)

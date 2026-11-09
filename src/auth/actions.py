@@ -44,6 +44,27 @@ def read_monitoring(state, *, connection_factory=None, **filters):
     return result
 
 
+def analyze_monitoring_model(state,*,detail_code,expected_publication_id,connection_factory=None):
+    """Live guards and fresh pointer checks; no result is kept in session/cache."""
+    require_role(state,'executive')
+    from src.services import model_ui
+    if not model_ui.enabled():return dict(status='disabled',model=None)
+    from dataclasses import asdict
+    from src.database.model_input import read_model_record
+    args=dict(detail_code=detail_code,expected_publication_id=expected_publication_id,
+              connection_factory=connection_factory or get_connection)
+    record=read_model_record(**args)
+    require_role(state,'executive')
+    if record is None:return dict(status='stale_version',model=None)
+    result=model_ui.engine().predict([record])[0]
+    require_role(state,'executive')
+    latest=read_model_record(**args)  # fresh read transaction after inference
+    require_role(state,'executive')
+    if latest is None or latest!=record:return dict(status='stale_version',model=None)
+    return dict(status='available',publication_id=expected_publication_id,
+                financing_code=detail_code,model=asdict(result))
+
+
 def read_concentration(state, *, connection_factory=None, **filters):
     require_role(state,'executive')
     from src.database.concentration import get_concentration

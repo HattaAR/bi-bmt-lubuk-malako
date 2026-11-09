@@ -27,7 +27,7 @@ def get_history_trends(*,connection_factory=get_connection):
         with connection.cursor() as cursor:
             cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');cursor.execute('START TRANSACTION READ ONLY')
             current=current_active_publication(cursor)
-            cursor.execute('''SELECT d.dataset_version_id,d.status,d.created_at,d.position_date,d.position_date_status,
+            cursor.execute('''SELECT d.dataset_version_id,d.report_name,d.status,d.created_at,d.position_date,d.position_date_status,
                 d.export_date,d.export_period_text,d.schema_version,d.mapping_version,d.validation_rule_version,
                 p.publication_id,p.published_at,
                 (SELECT COUNT(*) FROM fact_pembiayaan_aktif f WHERE f.dataset_version_id=d.dataset_version_id) AS contracts

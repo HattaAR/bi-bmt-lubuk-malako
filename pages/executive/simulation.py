@@ -4,16 +4,16 @@ import streamlit as st
 from src.auth.ui import page_guard,protected_action
 from src.auth.actions import read_simulation_context
 from src.ui.shared.paths import ROOT
-from src.ui.executive.layout import load_styles
+from src.ui.executive.layout import modern_shell_css
 from src.ui.shared.formatters import rupiah, number
 from src.ui.executive.simulation import (initialize,invalidate,search_changed,contract_changed,months_changed,slider_changed,
-    reset_scenario,contract_html,result_html,comparison_html,schedule_html)
+    reset_scenario,contract_html,result_html,comparison_html,schedule_html,render_step_chart)
 from src.services.simulation import simulate_principal,compare_scenarios
 
 principal=page_guard('executive');initialize()
-with st.container(key='executive_home'),st.container(key='executive_simulation_page'):
+with st.container(key='executive_home'),st.container(key='executive_simulation_page'),st.container(key='simulation_redesign'):
     progress=f"{(st.session_state['sim_month_slider']-1)/35*100}%"
-    st.html('<style>'+asset_text(ROOT/'assets/css/simulation.css').replace('__SIM_PROGRESS__',progress)+'</style>')
+    st.html('<style>'+modern_shell_css()+asset_text(ROOT/'assets/css/simulation.css').replace('__SIM_PROGRESS__',progress)+'</style>')
     data=protected_action(read_simulation_context,code=st.session_state['sim_code'],search=st.session_state['sim_search'],expected_publication_id=st.session_state['sim_expected_publication'])
     st.html('<header class="bmt-page-header"><div><h1>Simulasi Jadwal</h1><p>Bandingkan estimasi pembayaran pokok berdasarkan jangka waktu yang dipilih.</p></div><span class="bmt-source-badge">Simulasi ilustratif</span></header><div class="sm-info">Simulasi tidak mengubah kontrak, kolektibilitas, NPF, daftar pemantauan, atau skor model.</div>')
     if not data['publication']:
@@ -38,7 +38,7 @@ with st.container(key='executive_home'),st.container(key='executive_simulation_p
     stored=st.session_state['sim_result']
     if stored and stored['signature']!=signature:invalidate();stored=None
     with st.container(key='simulation_workspace'):
-        left,right=st.columns([5,7],gap='medium',vertical_alignment='top')
+        left,right=st.columns([4,8],gap='medium',vertical_alignment='top')
         with left,st.container(key='simulation_assumptions',border=True):
             st.html('<h2>Asumsi Perhitungan</h2>')
             st.text_input('Pokok yang disimulasikan',value=rupiah(row['outstanding_principal']),disabled=True)
@@ -61,7 +61,8 @@ with st.container(key='executive_home'),st.container(key='executive_simulation_p
                 except ValueError as error:st.warning(str(error));invalidate();stored=None
         with right,st.container(key='simulation_results',border=True):
             if stored:
-                st.html(result_html(stored['result'],publication=publication))
+                st.html(result_html(stored['result'],publication=publication,code=row['financing_code']))
+                render_step_chart(stored['result'],publication=publication,code=row['financing_code'])
                 if stored['result']['status']=='zero_outstanding':st.info('Outstanding pokok nol; tidak ada pembayaran pokok yang perlu dibagi.')
             else:st.html('<h2>Hasil Skenario</h2><p class="sm-muted">Isi tanggal pembayaran pertama lalu pilih Hitung Simulasi.</p><div class="sm-warning">Belum mencakup margin, denda, dan biaya lain.</div>')
     if stored:

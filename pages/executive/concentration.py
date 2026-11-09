@@ -3,16 +3,16 @@ import streamlit as st
 from src.auth.ui import page_guard,protected_action
 from src.auth.actions import read_concentration
 from src.ui.shared.paths import ROOT
-from src.ui.executive.layout import FILTER_KEYS, load_styles, header
+from src.ui.executive.layout import FILTER_KEYS, modern_shell_css, header
 from src.ui.executive.concentration import initialize,controls,render_concentration
 
 principal=page_guard('executive')
 initialize()
-with st.container(key='executive_home'),st.container(key='executive_concentration'):
-    st.html('<style>'+asset_text(ROOT/'assets/css/concentration.css')+'</style>')
+with st.container(key='executive_home'),st.container(key='executive_concentration'),st.container(key='concentration_redesign'):
+    st.html('<style>'+modern_shell_css()+asset_text(ROOT/'assets/css/concentration.css')+'</style>')
     result=protected_action(read_concentration,marketing_id=st.session_state.get(FILTER_KEYS[0]),
         sector_id=st.session_state.get(FILTER_KEYS[1]),group_by=st.session_state['concentration_group'],metric=st.session_state['concentration_metric'])
-    header(principal,result,title='Konsentrasi Portofolio',description='Kenali kelompok yang menampung pembiayaan terbesar dan tinjau kualitasnya.')
+    header(principal,result,title='Konsentrasi Portofolio',description='')
     if result['publication'] is None:
         st.info('Belum ada publikasi aktif. Konsentrasi tersedia setelah data diterbitkan administrator.')
     else:

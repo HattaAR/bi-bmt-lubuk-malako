@@ -1,10 +1,5 @@
 /* Kualitas only. Referensi desain UI: approved modern Beranda visual language. */
 .st-key-quality_redesign {container-type:inline-size;container-name:quality-workspace;gap:18px;color:var(--home-ink);}
-.st-key-quality_redesign .bmt-page-header {min-height:54px;gap:20px;align-items:center;}
-.st-key-quality_redesign .bmt-page-header h1 {font:650 27px/34px var(--ws-font);letter-spacing:-.85px;margin:3px 0 0;padding:0;}
-.st-key-quality_redesign .bmt-breadcrumb {font-size:10px;color:var(--home-muted);}
-.st-key-quality_redesign .bmt-page-header p {font-size:11px;line-height:17px;color:var(--home-muted);margin-top:4px;}
-.st-key-quality_redesign .bmt-source-badge {font-size:10px;padding:0;border:0;background:transparent;box-shadow:none;}
 .st-key-quality_metric {justify-content:flex-end;gap:14px;min-height:30px;}
 .st-key-quality_metric [data-testid="stCaptionContainer"] p {font-size:9px!important;letter-spacing:.8px;color:var(--home-muted);}
 .st-key-quality_metric [data-testid="stButtonGroup"] {background:#f4f6f5;border:0;padding:3px;border-radius:6px;gap:2px;}

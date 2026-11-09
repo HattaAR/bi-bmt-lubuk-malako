@@ -13,7 +13,7 @@ with st.container(key='executive_home'), st.container(key='executive_quality'), 
                               marketing_id=st.session_state.get(FILTER_KEYS[0]),
                               sector_id=st.session_state.get(FILTER_KEYS[1]), include_context=True)
     header(principal, result, title='Kualitas Portofolio',
-           description='Komposisi kolektibilitas, outstanding, dan tunggakan pembiayaan aktif.')
+           description='')
     if result['publication'] is None:
         st.info('Belum ada publikasi aktif. Ringkasan tersedia setelah data diterbitkan administrator.')
     else:
