@@ -6,9 +6,11 @@ from src.services.methodology import (ALGORITHMS,METRICS,EVALUATIONS,ANALYSES,
 from src.auth.ui import protected_action
 from src.auth.actions import read_history_trends
 from src.ui.shared.assets import asset_text
+from src.ui.shared.design import scrollable_table
 from src.ui.shared.paths import ROOT
 from src.ui.executive.layout import modern_shell_css
 from src.ui.executive.history_trends import position_text,export_text
+from src.ui.shared.header import page_header
 from src.ui.executive.motion import scope_attributes
 
 TABS=(':material/verified_user: Penggunaan Skor',':material/analytics: Evaluasi Model',':material/dataset: Data & Definisi')
@@ -16,19 +18,21 @@ TABS=(':material/verified_user: Penggunaan Skor',':material/analytics: Evaluasi 
 
 def table(headers,rows,*,label,cls=''):
     body=''.join('<tr>'+''.join('<td>'+value+'</td>' for value in row)+'</tr>' for row in rows)
-    return '<div class="mm-table-scroll '+cls+'" role="region" tabindex="0" aria-label="'+escape(label)+'"><table><thead><tr>'+''.join('<th scope="col">'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+    heading=''.join('<th scope="col">'+escape(h)+'</th>' for h in headers)
+    markup='<table><thead><tr>'+heading+'</tr></thead><tbody>'+body+'</tbody></table>'
+    return scrollable_table(markup, css_class=f'mm-table-scroll {cls}'.strip(), label=label)
 
 
 def usage_html():
     rows=[[escape(value) for value in row] for row in ANALYSES]
-    return ('<h2>Panduan membaca dashboard</h2><p class="mm-muted">Mulai dari kondisi pembiayaan tercatat; pilih analisis sesuai pertanyaan yang ingin dijawab.</p>'+
+    return ('<h2>Panduan membaca dashboard</h2>'+
             table(('Analisis','Informasi yang Dibaca','Batas Penggunaan'),rows,label='Fungsi setiap analisis',cls='mm-guide-table')+
             '<ol class="mm-steps"><li><b>1</b><span>Pastikan sumber dan cakupan filter</span></li><li><b>2</b><span>Tinjau nominal serta kolektibilitas</span></li><li><b>3</b><span>Konfirmasikan kondisi sebelum tindak lanjut</span></li></ol>')
 
 
 def metadata_html(evidence):
     if evidence['status']=='verified':
-        operation='aktif hanya pada detail pembiayaan dalam konfigurasi ini' if evidence['scoring_enabled'] else 'nonaktif pada konfigurasi ini'
+        operation='tidak ditampilkan pada detail operasional; layanan penelitian dipertahankan'
         return ('<div class="mm-status-row"><div><h2>LightGBM enam fitur</h2><p class="mm-muted">Evaluasi historis terverifikasi. Integrasi operasional '+operation+'.</p></div><span class="mm-status">BI tetap fokus utama</span></div>'
                 '<p class="mm-limit">Skor model untuk keterlambatan penyelesaian belum dikalibrasi. Nilainya bukan label kelas atau persentase peluang terlambat yang sudah tervalidasi; tidak menentukan kolektibilitas atau daftar Perlu Ditinjau.</p>')
     status='Berkas ditemukan; belum diverifikasi' if evidence['status']=='unverified' else 'Bukti model belum tersedia'
@@ -82,7 +86,7 @@ def definitions_html(rows):
 
 
 def section_html(context,section,html,*,detail=False):
-    attributes=scope_attributes(dict(context,metric=section),'Model & Metodologi')+' data-bmt-motion="methodology"'
+    attributes=scope_attributes(dict(context,metric=section),'Panduan Membaca Dashboard')+' data-bmt-motion="methodology"'
     marker='data-bmt-methodology-detail' if detail else 'data-bmt-methodology-enter'
     return '<section class="mm-section mm-'+section+'" '+attributes+' '+marker+'>'+html+'</section>'
 
@@ -90,21 +94,20 @@ def section_html(context,section,html,*,detail=False):
 def render():
     with st.container(key='executive_home'),st.container(key='executive_methodology_page'),st.container(key='methodology_redesign'):
         st.html('<style>'+modern_shell_css()+asset_text(ROOT/'assets/css/methodology.css')+'</style>')
-        with st.container(key='methodology_header'):
-            title,download=st.columns([4,1],vertical_alignment='center')
-            with title:st.html('<header class="bmt-page-header"><div><div class="bmt-breadcrumb">Pimpinan / Model &amp; Metodologi</div><h1>Model &amp; Metodologi</h1><p>Panduan membaca analisis, memahami data, dan mengenali batas penggunaannya.</p></div></header>')
-            with download:st.download_button('Dokumentasi Model',public_documentation(),file_name='model-metodologi.md',mime='text/markdown',icon=':material/description:')
         context=protected_action(read_history_trends);current=context['current']
         report=next((r for r in context['reports'] if current and r['publication_id']==current['publication_id']),None)
+        with st.container(key='methodology_header'):
+            title,download=st.columns([4,1],vertical_alignment='center')
+            with title:page_header('Panduan Membaca Dashboard',publication=report,show_position=True)
+            with download:st.download_button('Dokumentasi Model',public_documentation(),file_name='model-metodologi.md',mime='text/markdown',icon=':material/description:')
         evidence=inspect_evidence()
-        position=position_text(report) if report else 'Belum ada publikasi aktif'
-        st.html('<div class="mm-summary"><span>Dasar pembacaan: <strong>publikasi dan filter yang sama</strong></span><span>Tanggal posisi: <strong>'+escape(position)+'</strong></span><span>Ekspor: <strong>'+escape(export_text(report) if report else 'Belum tercatat')+'</strong></span></div>')
+        st.html('<div class="mm-summary"><span>Dasar pembacaan: <strong>publikasi dan filter yang sama</strong></span><span>Ekspor: <strong>'+escape(export_text(report) if report else 'Belum tercatat')+'</strong></span></div>')
         use,evaluate,data=st.tabs(TABS,key='methodology_tabs',on_change='rerun')
         if use.open:
             with use,st.container(key='methodology_usage_content'):
                 with st.container(key='methodology_usage',border=True):st.html(section_html(context,'guide',usage_html()))
                 with st.container(key='methodology_links',horizontal=True):
-                    for path,label in [('quality','Kualitas Portofolio'),('monitoring','Pemantauan & Prioritas'),('simulation','Simulasi Jadwal')]:
+                    for path,label in [('home','Ringkasan Portofolio'),('monitoring','Pemantauan Pembiayaan')]:
                         st.page_link(ROOT/f'pages/executive/{path}.py',label=label,icon=':material/arrow_forward:')
                 with st.container(key='methodology_status',border=True):
                     st.html(metadata_html(evidence))
@@ -113,7 +116,7 @@ def render():
         if evaluate.open:
             with evaluate,st.container(key='methodology_evaluation_content'):
                 with st.container(key='methodology_evaluation',border=True):
-                    st.html(section_html(context,'evaluation','<h2>Evaluasi Model Historis</h2><p class="mm-muted">Hasil terverifikasi tersedia untuk LightGBM enam fitur pada data uji; algoritma lain tidak diisi tanpa bukti.</p>'))
+                    st.html(section_html(context,'evaluation','<h2>Evaluasi Model Historis</h2><p class="mm-muted">Hasil terverifikasi: LightGBM enam fitur pada data uji historis.</p>'))
                     mode=st.segmented_control('Pilihan Evaluasi',list(EVALUATIONS),default='Data Uji' if evidence['status']=='verified' else 'OOF Training',selection_mode='single',required=True,key='methodology_evaluation_choice')
                     st.html('<p class="mm-mode-help">'+escape(EVALUATIONS[mode])+'</p>'+metrics_html(evidence,mode)+'<p class="mm-note">Tanda — berarti hasil mode tersebut belum tersedia, bukan nol atau peringkat algoritma.</p>')
                     if evidence['status']=='verified':
@@ -140,12 +143,11 @@ def render():
                         if procedures.open:
                             st.write('Eksperimen LightGBM: split acak stratified 80/20, pencarian parameter dengan CV stratified 5-fold dan sasaran F1 kelas 1. Tabel hanya memuat hasil data uji terverifikasi; tidak ada prediksi OOF atau uji temporal yang ditambahkan.')
                             st.write('OOF untuk seleksi berulang bukan evaluasi independen. Data uji yang berulang dipakai mengambil keputusan pengembangan perlu dilaporkan eksploratif. Tidak mencampur metrik terbaik dari eksperimen berbeda.')
-                st.html('<p class="mm-note">Halaman ini tidak menjalankan training, tuning, mengubah threshold, atau mengaktifkan skor.</p>')
         if data.open:
             with data,st.container(key='methodology_data_content'):
                 with st.container(key='methodology_definitions',border=True):
                     heading,search=st.columns([3,1],vertical_alignment='center')
-                    with heading:st.html(section_html(context,'definitions','<h2>Arti Indikator Dashboard</h2><p class="mm-muted">Rumus, penyebut, serta cakupan dan batas pembacaan.</p>'))
+                    with heading:st.html(section_html(context,'definitions','<h2>Arti Indikator Dashboard</h2>'))
                     with search:query=st.text_input('Cari indikator',key='methodology_indicator_search',label_visibility='collapsed',placeholder='Cari indikator…',max_chars=100,icon=':material/search:')
                     definitions=filter_definitions(query)
                     if definitions:st.html(definitions_html(definitions))
@@ -155,6 +157,7 @@ def render():
                 with st.container(key='methodology_data_notes'):
                     with st.expander('Memahami tanggal laporan',key='methodology_dates',on_change='rerun') as dates:
                         if dates.open:
+                            position=position_text(report) if report else 'Belum ada publikasi aktif'
                             st.html(section_html(context,'dates',table(('Tanggal / Waktu','Makna'),[
                                 ['Tanggal posisi',escape(position)+' — kondisi yang direpresentasikan laporan.'],
                                 ['Waktu ekspor',escape(export_text(report) if report else 'Belum tercatat')+' — file diambil dari aplikasi BMT.'],

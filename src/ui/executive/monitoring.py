@@ -1,19 +1,24 @@
 """Native monitoring controls and scoped table/detail from referensi desain UI."""
+from datetime import date
 from html import escape
 import streamlit as st
+from src.services.maturity import RANGES, STATUS_FILTERS, confirmed_position
+from src.services.review_criteria import REVIEW_CATEGORIES
 from src.ui.shared.paths import ROOT
 from src.ui.executive.layout import FILTER_KEYS, CATEGORIES, dimension_filter, reset_filters,modern_shell_css
 from src.ui.shared.formatters import number, rupiah, compact_rupiah
 from src.ui.shared.assets import asset_text
+from src.ui.shared.header import calendar_date
 from src.ui.executive.motion import scope_attributes,motion_scope
 from src.auth.ui import page_guard
 
 SCOPES={'Perlu Ditinjau':'review','Semua Pembiayaan':'all'}
-SORTS={'arrears_desc':'Tunggakan pokok terbesar','outstanding_desc':'Outstanding terbesar','maturity_asc':'Tanggal jatuh tempo paling awal','maturity_desc':'Tanggal jatuh tempo paling akhir'}
+SORTS={'arrears_desc':'Tunggakan pokok terbesar','outstanding_desc':'Sisa pokok terbesar','maturity_asc':'Tanggal jatuh tempo paling awal','maturity_desc':'Tanggal jatuh tempo paling akhir'}
 CONDITIONS={'all':'Semua','arrears':'Memiliki tunggakan pokok','no_arrears':'Tanpa tunggakan pokok'}
 DEFAULTS=dict(monitor_scope='Perlu Ditinjau',monitor_search='',monitor_category=None,
               monitor_condition='all',monitor_sort='arrears_desc',monitor_page=1,
-              monitor_page_size=10,monitor_detail=None,monitor_expected_publication=None)
+              monitor_page_size=10,monitor_detail=None,monitor_expected_publication=None,
+              monitor_maturity=None,monitor_maturity_status=None,monitor_concentration=None)
 _TABLE=st.components.v2.component('monitor_table',html='<div class="pm-table-mount"></div>',
                                 js=(ROOT/'assets/js/monitor_table.js').read_text(encoding='utf-8'),isolate_styles=False)
 
@@ -33,7 +38,7 @@ def load_monitor_styles():
 
 def _motion_scope(result,*,detail=False):
     scoped=dict(result,metric=(dict(code=result['detail']['financing_code'],visit=st.session_state.get('monitor_detail_visit',0)) if detail else None))
-    return (scope_attributes(scoped,'Pemantauan & Prioritas')+' data-bmt-motion="monitor" data-bmt-context="'+motion_scope(dict(result,metric=None))+'"')
+    return (scope_attributes(scoped,'Pemantauan Pembiayaan')+' data-bmt-motion="monitor" data-bmt-context="'+motion_scope(dict(result,metric=None))+'"')
 
 
 def reset_page():
@@ -69,22 +74,53 @@ def open_group_monitoring(raw, scope):
 
 
 def request_args():
+    concentration=st.session_state.get('monitor_concentration') or {}
+    maturity_group = st.session_state['monitor_maturity']
+    status = st.session_state['monitor_maturity_status']
     return dict(marketing_id=st.session_state.get(FILTER_KEYS[0]),sector_id=st.session_state.get(FILTER_KEYS[1]),
                 scope=SCOPES[st.session_state['monitor_scope']],search=st.session_state['monitor_search'],
                 collectibility=st.session_state['monitor_category'],condition=st.session_state['monitor_condition'],
                 sort=st.session_state['monitor_sort'],page=st.session_state['monitor_page'],
                 page_size=st.session_state['monitor_page_size'],detail_code=st.session_state['monitor_detail'],
-                expected_publication_id=st.session_state['monitor_expected_publication'])
+                expected_publication_id=st.session_state['monitor_expected_publication'],maturity_group=maturity_group,
+                maturity_status=status if maturity_group is None and status in STATUS_FILTERS else None,
+                concentration_dimension=concentration.get('dimension'),concentration_group=concentration.get('key'))
 
 
-def controls(context):
+def _change_maturity_status():
+    # A manual selection replaces the linked bucket while the publication stays pinned.
+    st.session_state['monitor_maturity'] = None
+    reset_page()
+
+
+def _maturity_filter(publication, linked_scope):
+    key = 'monitor_maturity_status'
+    labels = {None: 'Semua', **{code: spec[0] for code, spec in STATUS_FILTERS.items()}}
+    if linked_scope:
+        linked_key = 'linked:' + linked_scope['key']
+        labels[linked_key] = linked_scope['label'] + ' · sisa pokok positif'
+        if st.session_state[key] != linked_key:
+            st.session_state[key] = linked_key
+    elif st.session_state[key] not in labels:
+        st.session_state[key] = None
+    has_position = confirmed_position(publication)
+    st.selectbox('Status Jatuh Tempo', list(labels), key=key, format_func=labels.get,
+                 placeholder='Semua', disabled=not has_position, on_change=_change_maturity_status,
+                 help=('Dihitung pada tanggal posisi. Belum jatuh tempo mencakup semua tanggal setelah posisi.'
+                       if has_position else 'Tersedia setelah tanggal posisi laporan dikonfirmasi.'))
+
+
+def controls(context,*,publication,maturity=None,concentration=None):
+    if concentration:
+        st.caption('Filter Konsentrasi aktif: '+concentration['label']+'. ')
+    if maturity:
+        st.caption('Filter jatuh tempo aktif: '+maturity['label']+' · Tanggal posisi: '+calendar_date(maturity['position_date'])+' · sisa pokok > 0.')
     with st.container(key='monitor_tabs'):
         left,right=st.columns([3,1],vertical_alignment='center')
         with left:st.segmented_control('Cakupan daftar',list(SCOPES),key='monitor_scope',selection_mode='single',required=True,label_visibility='collapsed',on_change=reset_page)
         with right:
             with st.popover('Dasar daftar',icon=':material/info:',width='content'):
-                st.write('Daftar Perlu Ditinjau mencakup pembiayaan dengan tunggakan pokok tercatat atau kolektibilitas Kurang Lancar, Diragukan, atau Macet. Pembiayaan berstatus Lancar tetap dapat muncul jika memiliki tunggakan pokok. Daftar ini tidak ditentukan oleh skor model.')
-                st.caption('Setiap kontrak ditampilkan sekali. Urutan awal mengikuti tunggakan pokok terbesar.')
+                st.write('Perlu Ditinjau: tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet. Kontrak Lancar dengan tunggakan juga masuk.')
                 st.caption('Kontrak menunggak dan KL/D/M dapat tumpang tindih; jangan menjumlahkan kedua hitungan sebagai kontrak unik.')
     with st.container(key='monitor_filters',gap=None):
       with st.container(key='monitor_filter_primary'):
@@ -94,34 +130,54 @@ def controls(context):
         with first[2]:dimension_filter('Sektor',context['sectors'],FILTER_KEYS[1],on_change=reset_page)
         with first[3]:st.button('Reset filter',on_click=reset_monitor,icon=':material/restart_alt:',width='content')
       with st.container(key='monitor_filter_secondary'):
-        second=st.columns([1,1,1.5],vertical_alignment='bottom')
-        labels={None:'Semua Kolektibilitas','NPF':'Kolektibilitas KL/D/M',**{k:v[0] for k,v in CATEGORIES.items()}}
-        with second[0]:st.selectbox('Kolektibilitas',list(labels),format_func=labels.get,key='monitor_category',placeholder='Semua Kolektibilitas',on_change=reset_page)
+        second=st.columns([1,1,1.15,1.25],vertical_alignment='bottom')
+        categories=context['collectibility']
+        if any(entry['id'] in REVIEW_CATEGORIES for entry in categories):
+            categories=[{'id': 'NPF', 'label': 'Kolektibilitas KL/D/M'},*categories]
+        with second[0]:dimension_filter('Kolektibilitas',categories,'monitor_category',on_change=reset_page)
         with second[1]:st.selectbox('Tunggakan Pokok',list(CONDITIONS),index=None,format_func=CONDITIONS.get,key='monitor_condition',on_change=reset_page)
-        with second[2]:st.selectbox('Urutkan',list(SORTS),index=None,format_func=SORTS.get,key='monitor_sort',on_change=reset_page)
+        with second[2]:_maturity_filter(publication,maturity)
+        with second[3]:st.selectbox('Urutkan',list(SORTS),index=None,format_func=SORTS.get,key='monitor_sort',on_change=reset_page)
 
 
-def badge(code):
-    label=CATEGORIES.get(code,CATEGORIES['UNKNOWN'])[0]
+def badge(code, label=None):
+    label=label or CATEGORIES.get(code,CATEGORIES['UNKNOWN'])[0]
     safe_code=code.lower() if code in CATEGORIES else 'unknown'
-    return f'<span class="bmt-category bmt-category-{safe_code}">{label}</span>'
+    return f'<span class="bmt-category bmt-category-{safe_code}">{escape(label)}</span>'
 
 
-def date(value):
-    return value.strftime('%d-%m-%Y') if value else '—'
+def _maturity_badge(row):
+    return ('<span class="pm-maturity-badge">Lewat jatuh tempo</span>'
+            if row.get('maturity_overdue_days') is not None else '')
+
+
+def _status_badges(row):
+    return ('<div class="pm-status-badges">'
+            +badge(row['collectibility_code'],row.get('collectibility_label'))+_maturity_badge(row)+'</div>')
+
+
+def _date_text(value):
+    return value.strftime('%d-%m-%Y') if type(value) is date else '—'
 
 
 def table_html(result):
+    review=result['filters'].get('scope')=='review'
+    headings=('Kode Pembiayaan','Marketing','Kolektibilitas',*(('Sisa pokok',) if not review else ()),
+              'Tunggakan pokok' if review else 'Tunggakan Pokok','Jatuh Tempo','Alasan Ditinjau','Aksi')
     rows=[]
     for row in result['rows']:
         code=escape(row['financing_code'])
-        values=(f'<code>{code}</code>',escape(row['marketing_name'] or 'Tidak diketahui'),badge(row['collectibility_code']),
-                rupiah(row['outstanding_principal']),'<strong class="pm-overdue">'+rupiah(row['overdue_principal'])+'</strong>',
-                date(row['maturity_date']),escape(row['review_reason']),f'<button type="button" data-detail="{code}" aria-label="Lihat Detail {code}">Lihat Detail →</button>')
+        maturity=('<div class="pm-maturity-cell"><span>'+_date_text(row['maturity_date'])+'</span>'
+                  +_maturity_badge(row)+'</div>')
+        values=(f'<code>{code}</code>',escape(row['marketing_name'] or 'Tidak diketahui'),
+                badge(row['collectibility_code'],row.get('collectibility_label')),
+                *((rupiah(row['outstanding_principal']),) if not review else ()),
+                '<strong class="pm-overdue">'+rupiah(row['overdue_principal'])+'</strong>',
+                maturity,escape(row['review_reason']),f'<button type="button" data-detail="{code}" aria-label="Lihat Detail {code}">Lihat Detail →</button>')
         rows.append('<tr>'+''.join('<td>'+value+'</td>' for value in values)+'</tr>')
-    if not rows:rows=['<tr><td colspan="8">Tidak ada pembiayaan dalam cakupan filter ini.</td></tr>']
-    headings=('Kode Pembiayaan','Marketing','Kolektibilitas','Outstanding','Tunggakan Pokok','Jatuh Tempo','Alasan Ditinjau','Aksi')
-    return '<div class="pm-table-shell" '+_motion_scope(result)+' data-bmt-monitor-enter><div class="pm-table-scroll" tabindex="0" role="region" aria-label="Daftar pembiayaan"><table class="pm-table"><thead><tr>'+''.join('<th scope="col">'+x+'</th>' for x in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></div>'
+    if not rows:rows=[f'<tr><td colspan="{len(headings)}">Tidak ada pembiayaan dalam cakupan filter ini.</td></tr>']
+    table_class='pm-table pm-table-review' if review else 'pm-table'
+    return '<div class="pm-table-shell" '+_motion_scope(result)+' data-bmt-monitor-enter><div class="pm-table-scroll" tabindex="0" role="region" aria-label="Daftar pembiayaan"><table class="'+table_class+'"><thead><tr>'+''.join('<th scope="col">'+x+'</th>' for x in headings)+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div></div>'
 
 
 def _open_detail():
@@ -135,6 +191,8 @@ def page_move(step):
 
 def close_detail():
     st.session_state['monitor_detail']=None
+    from src.ui.executive.detail_simulation import reset
+    reset()
 
 
 def summary_html(result):
@@ -142,7 +200,7 @@ def summary_html(result):
     total=result['summary']
     return ('<div class="pm-scope-summary" aria-label="Ringkasan seluruh hasil filter">'
             f'<strong>{number(total["contracts"])} kontrak</strong>'
-            f'<span>Outstanding <b title="{rupiah(total["outstanding_principal"])}">{compact_rupiah(total["outstanding_principal"])}</b></span>'
+            f'<span>Sisa pokok <b title="{rupiah(total["outstanding_principal"])}">{compact_rupiah(total["outstanding_principal"])}</b></span>'
             f'<span>Tunggakan pokok <b title="{rupiah(total["overdue_principal"])}">{compact_rupiah(total["overdue_principal"])}</b></span>'
             f'<span class="pm-overlap" title="Kontrak menunggak dan KL/D/M dapat tumpang tindih; tidak dijumlahkan.">{number(total["contracts_with_arrears"])} menunggak · {number(total["npf_contracts"])} KL/D/M <small>(beririsan)</small></span></div>')
 
@@ -154,7 +212,7 @@ def render_list(result):
         with st.container(key='monitor_list_header'):
             st.html('<h2 class="pm-list-title">Daftar Pembiayaan</h2>'+summary_html(result))
         _TABLE(data={'html':table_html(result)},key='monitor_table',on_open_change=_open_detail)
-        st.html('<div class="pm-table-footer">Kode anonim terikat versi data. Urutan pemeriksaan mengikuti kondisi yang tercatat.</div>')
+        st.html('<div class="pm-table-footer">Kode anonim terikat versi data.</div>')
     # Native pagination keeps the existing keys and callbacks.
     with st.container(key='monitor_pagination',gap=None):
         left,previous,middle,next_col,size=st.columns([1.8,1.4,1,1.2,1.2],vertical_alignment='center')
@@ -166,48 +224,92 @@ def render_list(result):
         with size:st.selectbox('Baris per halaman',[5,10,25,50],index=None,key='monitor_page_size',label_visibility='collapsed',on_change=reset_page)
 
 
+def principal_condition(outstanding, overdue):
+    balance = rupiah(outstanding).removesuffix(',00')
+    arrears = rupiah(overdue).removesuffix(',00')
+    if outstanding is not None and overdue is not None:
+        if outstanding > 0 and overdue == outstanding:
+            return f'Seluruh sisa pokok {balance} sudah menunggak.'
+        if 0 < overdue < outstanding:
+            return f'Dari sisa pokok {balance}, {arrears} sudah menunggak.'
+        if outstanding > 0 and overdue == 0:
+            return f'Sisa pokok {balance}. Tidak ada tunggakan pokok tercatat.'
+        if outstanding == overdue == 0:
+            return 'Sisa pokok dan tunggakan pokok tercatat Rp0.'
+    return f'Sisa pokok {balance}. Tunggakan pokok {arrears}.'
+
+
 def detail_html(result):
     row=result['detail']
-    heading='<div class="pm-detail-heading" '+_motion_scope(result,detail=True)+' data-bmt-monitor-detail><code>'+escape(row['financing_code'])+'</code>'+badge(row['collectibility_code'])+'</div>'
-    summary=(('Outstanding pokok',rupiah(row['outstanding_principal'])),('Tunggakan pokok',rupiah(row['overdue_principal'])),('Marketing',row['marketing_name'] or 'Tidak diketahui'))
-    cards=''.join('<div><span>'+label+'</span><strong>'+escape(value)+'</strong></div>' for label,value in summary)
-    information=(('Kode internal',row['financing_code']),('Marketing',row['marketing_name']),('Sektor',row['sector_name']),
+    heading='<div class="pm-detail-heading" '+_motion_scope(result,detail=True)+' data-bmt-monitor-detail><code>'+escape(row['financing_code'])+'</code>'+_status_badges(row)+'</div>'
+    aging = ''
+    if row.get('maturity_overdue_days') is not None:
+        bucket = RANGES[row['maturity_aging']][0].removeprefix('Lewat ')
+        aging = '<p class="pm-maturity-age">'+escape(f"Lewat {number(row['maturity_overdue_days'])} hari ({bucket})")+'</p>'
+    condition=principal_condition(row['outstanding_principal'],row['overdue_principal'])
+    information=(('Marketing',row['marketing_name']),('Sektor',row['sector_name']),
                  ('Jenis pembiayaan (kode sumber)',row['financing_type_code']),('Akad (kode sumber)',row['contract_type_code']),
-                 ('Nominal pembiayaan awal',rupiah(row['original_principal'])),('Tanggal realisasi',date(row['realization_date'])),
+                 ('Nominal pembiayaan awal',rupiah(row['original_principal'])),('Tanggal realisasi',_date_text(row['realization_date'])),
                  ('Tenor sesuai sumber',number(row['recorded_tenor'],2)),('Satuan periode (kode sumber)',row['installment_unit_code']),
-                 ('Jatuh tempo kontrak',date(row['maturity_date'])))
-    position=(('Outstanding pokok',rupiah(row['outstanding_principal'])),('Tunggakan pokok',rupiah(row['overdue_principal'])),
-              ('Sisa margin (sumber)',rupiah(row['remaining_margin'])),('Tunggakan denda',None),('Kolektibilitas',CATEGORIES[row['collectibility_code']][0]))
+                 ('Jatuh tempo kontrak',_date_text(row['maturity_date'])))
+    position=(('Angsuran pokok per periode',rupiah(row.get('source_installment_principal'))),)
     blocks=[]
-    for title,values in (('Informasi Kontrak',information),('Posisi pada Data Sumber',position)):
-        blocks.append('<section class="pm-detail-panel"><h3>'+title+'</h3><dl>'+''.join('<div><dt>'+label+'</dt><dd>'+escape(str(value) if value is not None else '—')+'</dd></div>' for label,value in values)+'</dl></section>')
-    anomaly='<p class="pm-detail-warning">Jatuh tempo anomali pada sumber ditampilkan —; kontrak tetap masuk nominal.</p>' if row.get('date_anomaly') else ''
-    return (heading+'<section class="pm-detail-summary">'+cards+'</section><p class="pm-detail-reason"><strong>Alasan ditinjau:</strong> '+escape(row['review_reason'])+'</p>'+
+    tips={'Nominal pembiayaan awal':'Pokok awal akad, berbeda dari sisa pokok yang belum dibayar.',
+          'Jatuh tempo kontrak':'Tanggal akhir kontrak, bukan jatuh tempo setiap angsuran.',
+          'Angsuran pokok per periode':'Nilai asli angsuran_pokok, belum termasuk margin. Periode kode sumber belum diterjemahkan menjadi bulan/minggu.'}
+    for title,values in (('Informasi kontrak',information),('Saldo/status pada data laporan',position)):
+        fields=''.join('<div title="'+escape(tips.get(label,''),quote=True)+'"><dt>'+label+'</dt><dd>'+escape(str(value))+'</dd></div>'
+                       for label,value in values if value not in (None,'','—'))
+        if fields:
+            blocks.append('<section class="pm-detail-panel"><h3>'+title+'</h3><dl>'+fields+'</dl></section>')
+    anomaly='<p class="pm-detail-warning">Tanggal jatuh tempo anomali pada sumber. Nominal kontrak tetap diperhitungkan.</p>' if row.get('date_anomaly') else ''
+    return (heading+aging+'<section class="pm-detail-summary"><h3>Kondisi pokok</h3><p>'+escape(condition)+'</p></section><p class="pm-detail-reason"><strong>Alasan ditinjau:</strong> '+escape(row['review_reason'])+'</p>'+
             '<div class="pm-detail-grid">'+''.join(blocks)+'</div>'+anomaly)
 
 
 @st.dialog('Detail Pembiayaan',width='large',on_dismiss=close_detail)
 def detail_dialog(result):
     page_guard('executive')
+    from src.auth.actions import read_monitoring
+    from src.auth.ui import protected_action
+    original=result.get('detail')
+    if original:
+        result=protected_action(read_monitoring,detail_code=original['financing_code'],scope='all',
+            expected_publication_id=result['publication']['publication_id'])
     row=result['detail']
     with st.container(key='monitor_detail_body',gap=None):
         if row is None:
+            from src.ui.executive.detail_simulation import reset
+            reset()
             st.info('Versi publikasi telah berubah atau pembiayaan tidak ditemukan. Kembali ke daftar untuk memilih ulang.')
         else:
             st.html(detail_html(result))
-            unknown=result['publication']['position_date'] is None or result['publication']['position_date_status']!='confirmed'
-            st.caption('Tunggakan pokok merupakan bagian outstanding, bukan nilai tambahan.'+
+            unknown=not confirmed_position(result['publication'])
+            st.caption('Tunggakan pokok sudah termasuk dalam sisa pokok.'+
                        (' Tanggal posisi belum dikonfirmasi; indikator waktu tidak dihitung.' if unknown else ''))
-            from src.ui.executive.model_analysis import render as render_model_analysis
-            render_model_analysis(result)
+            if row.get('source_installment_principal') is not None:
+                st.caption('Angsuran pokok belum termasuk margin. Pemetaan kode periode ke bulan/minggu belum terverifikasi.')
+            if row['remaining_margin'] is not None:
+                with st.expander('Rincian saldo'):
+                    st.write(f"Sisa margin menurut laporan BMT: {rupiah(row['remaining_margin'])}")
+                    st.caption('Sisa margin tidak menunjukkan tunggakan margin.')
+            deposits = row.get('recent_deposits')
+            if deposits is not None:
+                st.markdown('#### Setoran pokok terakhir')
+                if deposits:
+                    st.table([{'Tanggal': _date_text(entry['posted_on']), 'Setoran pokok': rupiah(entry['principal'])}
+                              for entry in deposits])
+                else:
+                    st.caption('Tidak ada setoran pokok tercatat dalam periode ini.')
+            from src.ui.executive.detail_simulation import render
+            render(result)
             with st.expander('Konteks sumber'):
                 st.caption(f'Publikasi {result["publication"]["publication_id"]} · Dataset {result["publication"]["dataset_version_id"]} · Sheet {row["source_sheet"]} · Baris sumber {row["source_row_number"]}')
-                st.write('Konfirmasi kondisi terbaru kepada petugas sebelum menentukan tindak lanjut. Penugasan dan riwayat tindak lanjut belum tersedia; skor model tidak mengubah kondisi tercatat.')
         with st.container(key='monitor_detail_actions',horizontal=True,vertical_alignment='center'):
             if st.button('Kembali ke daftar',on_click=close_detail,icon=':material/arrow_back:'):st.rerun()
-            if row is not None:
-                from src.ui.executive.simulation import open_from_monitoring
-                st.button('Simulasikan Pokok',on_click=open_from_monitoring,args=(result,),icon=':material/calendar_month:',type='primary')
-        # Dialog portals live outside stMain. Explicit registration uses the same
-        # verified controller, rather than adding an observer/runtime for a modal.
-        st.html('<script>(()=>{const root=document.querySelector(".pm-detail-heading[data-bmt-monitor-detail]");if(root)window.BMTMotion?.present(root);})();</script>',unsafe_allow_javascript=True)
+        # Portal fragments signal the existing controller only when record,
+        # visit or calculated scenario changes. No extra observer/runtime.
+        from src.ui.executive.motion import present_monitor_detail
+        stored=st.session_state.get('monitor_sim_result') or {}
+        present_monitor_detail(((result['publication'] or {}).get('publication_id'),row['financing_code'] if row else None,
+            st.session_state.get('monitor_detail_visit',0),stored.get('signature')))

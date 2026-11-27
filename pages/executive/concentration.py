@@ -1,24 +1,20 @@
 from src.ui.shared.assets import asset_text
 import streamlit as st
 from src.auth.ui import page_guard,protected_action
-from src.auth.actions import read_concentration
+from src.auth.actions import read_concentration_analysis
 from src.ui.shared.paths import ROOT
-from src.ui.executive.layout import FILTER_KEYS, modern_shell_css, header
-from src.ui.executive.concentration import initialize,controls,render_concentration
+from src.ui.executive.layout import FILTER_KEYS, modern_shell_css
+from src.ui.shared.header import page_header
+from src.ui.executive.concentration_analysis import controls,render
 
-principal=page_guard('executive')
-initialize()
-with st.container(key='executive_home'),st.container(key='executive_concentration'),st.container(key='concentration_redesign'):
-    st.html('<style>'+modern_shell_css()+asset_text(ROOT/'assets/css/concentration.css')+'</style>')
-    result=protected_action(read_concentration,marketing_id=st.session_state.get(FILTER_KEYS[0]),
-        sector_id=st.session_state.get(FILTER_KEYS[1]),group_by=st.session_state['concentration_group'],metric=st.session_state['concentration_metric'])
-    header(principal,result,title='Konsentrasi Portofolio',description='')
+page_guard('executive')
+with st.container(key='executive_home'),st.container(key='executive_concentration'),st.container(key='concentration_redesign'),st.container(key='concentration_analysis'):
+    st.html('<style>'+modern_shell_css()+asset_text(ROOT/'assets/css/concentration_analysis.css')+'</style>')
+    result=protected_action(read_concentration_analysis,marketing_id=st.session_state.get(FILTER_KEYS[0]),
+        sector_id=st.session_state.get(FILTER_KEYS[1]))
+    page_header('Konsentrasi Portofolio',publication=result['publication'],show_position=True)
     if result['publication'] is None:
         st.info('Belum ada publikasi aktif. Konsentrasi tersedia setelah data diterbitkan administrator.')
     else:
         controls(result['context'])
-        if result['status']=='empty_selection':st.info('Tidak ada kontrak pada cakupan filter ini. Ubah pilihan atau reset filter.')
-        elif not result['metric_available']:st.info('Treemap belum tersedia: total ukuran nol atau terdapat bobot negatif. Tabel tetap menampilkan nilai sumber.')
-        if result['npf_reason']=='unknown_collectibility':st.info('NPF belum lengkap: terdapat kategori kolektibilitas tidak dikenali.')
-        if st.session_state.pop('_concentration_message',None):st.warning('Kelompok tidak lagi tersedia. Pilih ulang dari tampilan terbaru.')
-        render_concentration(result)
+        render(result)

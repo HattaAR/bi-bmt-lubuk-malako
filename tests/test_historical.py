@@ -24,6 +24,16 @@ def synthetic_candidate(path):
 
 
 class HistoricalDateTests(unittest.TestCase):
+    def test_median_only_for_late_records_within_filters(self):
+        from src.database.historical_analysis import aggregate_historical
+        from tests.historical_redesign_data import records
+        rows = [dict(r, date_issues=json.dumps(r['date_issues'])) for r in records()]
+        groups = aggregate_historical(rows, year=2020)['duration_groups']
+        self.assertEqual([g['median_late_days'] for g in groups], [7.5, 8, 7.5, 4])
+        self.assertTrue(all(g['median_late_days'] is None for g in
+                            aggregate_historical(rows, year=2021)['duration_groups']))
+        self.assertIsNone(aggregate_historical(rows, year=2019)['median_late_days'])
+
     def test_target_equal_before_after_and_invalid(self):
         from src.etl.historical import classify_dates
         r=date(2020,1,1);m=r+timedelta(days=90)

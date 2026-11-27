@@ -45,6 +45,13 @@ def scope_attributes(result,page):
     return f'data-bmt-snapshot="{motion_scope(result)}" data-bmt-page="{escape(page,quote=True)}"'+route_attribute
 
 
+def stage_attributes(result,page,identity,*,mode='stage'):
+    """Opt-in presentation identity; no data/session mutation or extra controller."""
+    context=motion_scope(dict(result,metric=None,group_by=None))
+    return (scope_attributes(result,page)+' data-bmt-stage data-bmt-root-id="'+escape(identity,quote=True)+
+            '" data-bmt-motion="'+escape(mode,quote=True)+'" data-bmt-context="'+context+'"')
+
+
 def _javascript():
     script=asset_text(ASSETS/'js/motion.js')
     version=hashlib.sha256(script.encode()).hexdigest()[:12]
@@ -58,3 +65,9 @@ _RUNTIME=st.components.v2.component('bmt_motion_runtime',html='<span data-bmt-ru
 def load_motion(page,route=None):
     st.html('<style>'+asset_text(ASSETS/'css/motion.css')+'</style>')
     _RUNTIME(data={'page':page,'route':route},key='bmt_motion_runtime')
+
+
+def present_monitor_detail(identity):
+    """One render signal to the existing runtime, never a second controller."""
+    signature=motion_scope(dict(filters=dict(identity=identity)))
+    _RUNTIME(data={'present':'monitor','signature':signature},key='bmt_monitor_motion_signal')

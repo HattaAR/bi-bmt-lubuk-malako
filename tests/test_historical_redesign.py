@@ -22,6 +22,14 @@ class Nodes(HTMLParser):
 
 
 class HistoricalPresentationTests(unittest.TestCase):
+    def test_median_remains_visible_per_group_without_a_duplicate_table(self):
+        from src.ui.executive.historical import analysis_html
+        html = analysis_html(summary())
+        self.assertNotIn('Rincian Durasi Kontrak', html)
+        self.assertIn('Median hari terlambat', html)
+        self.assertIn('median 8 hari', html)
+        self.assertIn('median —', analysis_html(summary(year=1900)))
+
     def test_stack_uses_each_groups_eligible_denominator_and_exact_counts(self):
         from src.ui.executive.historical import analysis_html
         r=summary();nodes=Nodes(analysis_html(r)).nodes

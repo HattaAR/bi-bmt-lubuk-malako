@@ -12,22 +12,22 @@ EVALUATIONS={
 # Textual definitions of implemented services; no second implementation of KPI math.
 DEFINITIONS=(
     ('Kontrak aktif','Jumlah kontrak pembiayaan dalam satu publikasi dan filter terpilih.','Satu rekening per versi aktif; bukan jumlah transaksi atau nasabah unik.'),
-    ('Outstanding pokok','Total sisa pokok pembiayaan dalam laporan dan filter terpilih.','Saldo pokok dalam cakupan yang sama; tidak dijumlahkan lintas posisi.'),
-    ('Tunggakan pokok','Total tunggakan_pokok; jumlah kontrak menunggak menghitung nilai > 0.','Bagian dari outstanding, tidak ditambahkan lagi. Kontrak menunggak berbeda dari kontrak KL/D/M.'),
+    ('Sisa pokok','Total sisa pokok pembiayaan dalam laporan dan filter terpilih.','Saldo pokok dalam cakupan yang sama; tidak dijumlahkan lintas posisi.'),
+    ('Tunggakan pokok','Total tunggakan_pokok; jumlah kontrak menunggak menghitung nilai > 0.','Bagian dari sisa pokok, tidak ditambahkan lagi. Kontrak menunggak berbeda dari kontrak KL/D/M.'),
     ('Kolektibilitas','Kategori sumber L, KL, D, M; nilai lain masuk Tidak dikenali.','Tidak dihitung ulang dari hari terhadap tanggal komputer. Skor model tidak mengubah kategori.'),
-    ('NPF','Outstanding KL+D+M ÷ total outstanding cakupan × 100%.','Versi/filter sama. Penyebut marketing adalah outstanding marketing itu; gabungan dari total nominal. Penyebut nol/kategori tak dikenal → tidak tersedia.'),
-    ('Tingkat keterlambatan historis','Record selesai setelah jatuh tempo awal ÷ record selesai bertanggal valid dalam cakupan × 100%.','Selesai = tgl_akhir_trans pada SQLRESULT. Hitungan record, bukan jumlah kontrak unik; baris identik tidak dibuang otomatis. Tanggal kosong/anomali dikecualikan dan dilaporkan, bukan dianggap tepat waktu.'),
-    ('Porsi outstanding','Outstanding kelompok ÷ total outstanding dalam cakupan × 100%.','Ukuran konsentrasi nominal, bukan penilaian risiko atau kinerja marketing. Penyebut nol → tidak tersedia.'),
+    ('NPF','Sisa pokok KL+D+M ÷ total sisa pokok cakupan × 100%.','Versi/filter sama. Penyebut marketing adalah sisa pokok marketing itu; gabungan dari total nominal. Penyebut nol/kategori tak dikenal → tidak tersedia.'),
+    ('Tingkat keterlambatan historis','Record selesai setelah jatuh tempo tercatat ÷ record selesai bertanggal valid dalam cakupan × 100%.','Selesai = tgl_akhir_trans pada SQLRESULT. Hitungan record, bukan jumlah kontrak unik; baris identik tidak dibuang otomatis. Tanggal kosong/anomali dikecualikan dan dilaporkan, bukan dianggap tepat waktu.'),
+    ('Porsi sisa pokok','Sisa pokok kelompok ÷ total sisa pokok dalam cakupan × 100%.','Ukuran konsentrasi nominal, bukan penilaian risiko atau kinerja marketing. Penyebut nol → tidak tersedia.'),
     ('Kontrak menunggak','Jumlah kontrak dengan tunggakan pokok > 0 dalam publikasi dan filter yang sama.','Dapat beririsan dengan KL/D/M; kedua jumlah tidak dijumlahkan sebagai kontrak unik.'),
-    ('Kontrak KL/D/M','Jumlah kontrak berkategori sumber KL, D, atau M dalam cakupan filter.','Berbeda dari kontrak menunggak. Outstanding kelompok ini, bukan tunggakan, menjadi pembilang NPF.'),
-    ('Simulasi pokok','Outstanding pokok ÷ jumlah bulan pilihan; reguler dibulatkan turun ke Rp0,01 dan sisa pada pembayaran terakhir.','Tanggal input adalah pembayaran pertama. Total pokok tepat; tidak mencakup margin, biaya, atau perubahan akad.'),
+    ('Kontrak KL/D/M','Jumlah kontrak berkategori sumber KL, D, atau M dalam cakupan filter.','Berbeda dari kontrak menunggak. Sisa pokok kelompok ini, bukan tunggakan, menjadi pembilang NPF.'),
+    ('Simulasi pokok','Sisa pokok ÷ jumlah bulan pilihan; reguler dibulatkan turun ke Rp0,01 dan sisa pada pembayaran terakhir.','Tanggal input adalah pembayaran pertama. Total pokok tepat; tidak mencakup margin, biaya, atau perubahan akad.'),
 )
 
 ANALYSES=(
     ('Kondisi aktif','KPI, kolektibilitas, NPF, konsentrasi dan marketing pada publikasi/filter yang sama.','Bukan prediksi atau penetapan kesehatan lembaga.'),
     ('Pemantauan','Perlu Ditinjau = tunggakan pokok > 0 ATAU kategori KL/D/M; satu kontrak tampil sekali.','Pembiayaan Lancar dapat muncul jika memiliki tunggakan pokok. Daftar tidak ditentukan oleh skor model; hitungan menunggak dan KL/D/M dapat beririsan, sehingga tidak dijumlahkan.'),
-    ('Historis selesai','Penyelesaian kontrak dibandingkan dengan jatuh tempo awal; hanya tanggal valid.','Bukan tren outstanding atau NPF portofolio aktif.'),
-    ('Simulasi jadwal','Pembagian outstanding pokok bulanan; jadwal merupakan skenario pengguna.','Bukan pembayaran aktual, angsuran total, atau perubahan akad.'),
+    ('Historis selesai','Penyelesaian kontrak dibandingkan dengan jatuh tempo tercatat; hanya tanggal valid.','Bukan tren sisa pokok atau NPF portofolio aktif.'),
+    ('Simulasi jadwal','Pembagian sisa pokok bulanan; jadwal merupakan skenario pengguna.','Bukan pembayaran aktual, angsuran total, atau perubahan akad.'),
     ('Tren antarposisi','Memerlukan tanggal posisi berbeda terkonfirmasi serta cakupan/definisi sebanding.','Unggah, publikasi ulang dan koreksi tidak otomatis membentuk periode baru.'),
 )
 
@@ -46,7 +46,7 @@ def public_documentation():
         'Tanggal posisi yang belum dikonfirmasi tidak diganti tanggal ekspor, unggah, publikasi, transaksi, atau hari ini.',
         'Anomali tanggal tetap dicatat; saldo valid tetap masuk KPI nominal, tetapi tanggal analitik/input model terkait dapat tidak layak.',
         '','## Model dan evaluasi',
-        'Evaluasi historis LightGBM enam fitur telah diverifikasi. Integrasi skor hanya berjalan pada detail pembiayaan bila diaktifkan eksplisit dalam konfigurasi yang ditinjau.',
+        'Evaluasi historis LightGBM enam fitur telah diverifikasi. Detail operasional Pemantauan tidak menampilkan atau memanggil skor model; layanan penelitian tetap dipertahankan.',
         'Algoritma penelitian yang direncanakan: '+', '.join(ALGORITHMS)+'. Daftar ini bukan bukti pelatihan atau pemilihan pemenang.',
         'Target proyek: kelas 1 = penyelesaian setelah jatuh tempo awal; kelas 0 = penyelesaian sebelum atau tepat jatuh tempo awal. Bukan kolektibilitas atau keterlambatan angsuran bulanan. Tanggal kosong/anomali tidak dianggap tepat waktu.',
         'Skor model untuk keterlambatan penyelesaian: angka desimal 0–1 yang belum dikalibrasi, bukan label kelas atau persentase peluang terlambat yang sudah tervalidasi. Skor tidak menentukan status Lancar/Macet maupun alasan masuk Perlu Ditinjau. Tidak ada training atau aktivasi skor dari halaman ini.',

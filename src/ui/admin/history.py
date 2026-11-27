@@ -7,6 +7,8 @@ import streamlit as st
 from src.ui.shared.paths import ROOT
 from src.ui.shared.formatters import number, rupiah
 from src.ui.shared.assets import asset_text
+from src.ui.shared.design import scrollable_table
+from src.ui.shared.header import page_header
 from src.ui.admin import layout as admin
 from src.auth.admin_actions import read_admin_history, read_admin_history_detail
 from src.auth.ui import page_guard
@@ -74,7 +76,7 @@ def current_panel(current):
     for kind,label in [('active','Pembiayaan Aktif'),('historical','Pembiayaan Historis')]:
         row=current[kind]
         cards.append('<div class="ah-source '+('active' if row else '')+'"><div class="ah-source-top"><span>● '+label+'</span><span class="ah-chip '+('active' if row else '')+'">'+('AKTIF' if row else 'BELUM DITERBITKAN')+'</span></div><strong>'+text(row['report_name'] if row else None,'Belum ada sumber terpublikasi')+'</strong><p>'+('Tanggal posisi '+('belum diketahui.' if row['position_date'] is None else text(row['position_date'])+'.') if row else 'Belum digunakan sebagai sumber dashboard.')+'</p></div>')
-    st.html('<section class="ah-panel"><div class="ah-section"><div><h2>Sumber Dashboard Saat Ini</h2><p>Pointer publikasi saat ini; terpisah dari filter riwayat.</p></div></div><div class="ah-current">'+''.join(cards)+'</div></section>')
+    st.html('<section class="ah-panel"><div class="ah-section"><div><h2>Sumber Dashboard Saat Ini</h2></div></div><div class="ah-current">'+''.join(cards)+'</div></section>')
 
 
 def filters():
@@ -100,7 +102,13 @@ def table(result):
             '<span class="'+('ah-usage' if row['is_current'] else '')+'">'+usage+'</span>',
             '<button type="button" data-detail="'+str(row['dataset_version_id'])+'" aria-label="Lihat detail '+text(row['report_name'] or 'laporan')+'">Lihat Detail →</button>']
         rows.append('<tr>'+''.join('<td>'+cell+'</td>' for cell in cells)+'</tr>')
-    html='<div class="ah-scroll" tabindex="0" role="region" aria-label="Tabel riwayat unggahan"><table class="ah-table"><thead><tr>'+''.join('<th scope="col">'+h+'</th>' for h in ['Laporan / File','Jenis Data','Waktu Unggah / Publikasi','Tanggal Posisi','Status Proses','Penggunaan','Aksi'])+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>' if rows else '<div class="ah-empty" role="status">Tidak ada riwayat yang sesuai filter.</div>'
+    if rows:
+        columns=('Laporan / File','Jenis Data','Waktu Unggah / Publikasi','Tanggal Posisi','Status Proses','Penggunaan','Aksi')
+        heading=''.join('<th scope="col">'+h+'</th>' for h in columns)
+        markup='<table class="ah-table"><thead><tr>'+heading+'</tr></thead><tbody>'+''.join(rows)+'</tbody></table>'
+        html=scrollable_table(markup, css_class='ah-scroll', label='Tabel riwayat unggahan')
+    else:
+        html='<div class="ah-empty" role="status">Tidak ada riwayat yang sesuai filter.</div>'
     with st.container(key='ah_inventory'):
         summary=result['summary']
         st.html('<div class="ah-result-summary"><strong>'+number(summary['total'])+' versi dalam hasil filter</strong><span>'+number(summary['ready'])+' siap diterbitkan · '+number(summary['published'])+' terbitan ('+number(summary['current'])+' sedang dipakai) · '+number(summary['invalid'])+' perlu perbaikan</span></div>')
@@ -138,7 +146,7 @@ def detail_dialog(identifier):
                ('Waktu ekspor',row['export_date'] or row['export_period_text']),('Cakupan',scope)])
         st.markdown('### Hasil validasi tersimpan')
         counts=detail['finding_counts']
-        st.caption(f"{counts['blocking']} penghambat · {counts['warning']} warning · {counts['information']} informasi. Catatan tersimpan, bukan pemeriksaan ulang Excel.")
+        st.caption(f"{counts['blocking']} penghambat · {counts['warning']} warning · {counts['information']} informasi.")
         if not detail['findings']:st.info('Tidak ada temuan rinci yang tercatat. Ketiadaan catatan bukan bukti seluruh pemeriksaan lulus.')
         for finding in detail['findings']:
             impact=admin.WARNING_IMPACT.get(finding['rule_code'])
@@ -146,7 +154,7 @@ def detail_dialog(identifier):
             st.html('<div class="ah-finding '+finding['severity']+'"><strong>'+severity+' · '+text(finding['rule_code'])+'</strong><small>'+text(finding['field_name'],'Laporan')+' · Baris '+text(finding['source_row_number'],'—')+'</small><p>'+text(finding['message'])+'</p>'+('<small>Dampak: '+text(impact)+'</small>' if impact else '')+'</div>')
         if sum(counts.values())>detail['findings_limit']:st.caption('Maksimal 100 temuan rinci ditampilkan; jumlah di atas mencakup seluruh temuan.')
         st.markdown('### Rekonsiliasi tersimpan')
-        if not detail['reconciliation']:st.info('Rekonsiliasi tidak tercatat; tidak dihitung ulang dari sumber.')
+        if not detail['reconciliation']:st.info('Rekonsiliasi tidak tercatat.')
         for control in detail['reconciliation']:
             st.caption('Catatan '+timestamp(control['created_at'])+'; bukan rekonsiliasi baru.')
             if control['summary']:
@@ -178,7 +186,7 @@ def render():
     st.html('<style>'+asset_text(ROOT/'assets/css/admin_modern_shell.css')+asset_text(ROOT/'assets/css/admin_history.css')+'</style>')
     with st.container(key='admin_page'),st.container(key='admin_history_page'),st.container(key='admin_history_redesign'):
         left,right=st.columns([4,1.65],vertical_alignment='top')
-        with left:st.html('<header class="adm-header"><div><div class="adm-breadcrumb">Admin / Riwayat Unggahan</div><h1>Riwayat Unggahan</h1><p>Telusuri hasil pemeriksaan, penerbitan, dan sumber data dashboard.</p></div></header>')
+        with left:page_header('Riwayat Unggahan')
         with right,st.container(key='ah_new_upload',horizontal=True,horizontal_alignment='right'):st.page_link(ROOT/'pages/admin/upload.py',label='Unggah Data Baru',icon=':material/add:')
         top=st.container()
         filters()
@@ -186,6 +194,6 @@ def render():
         st.session_state['ah_page']=result['page']
         with top:current_panel(result['current'])
         table(result)
-        st.html('<aside class="ah-governance"><strong>Tata Kelola Pengunggahan:</strong> Riwayat mencatat versi pembiayaan yang tersimpan. Banyak unggahan bukan banyak periode laporan. Tanggal unggah/publikasi bukan tanggal posisi. Kegagalan yang tidak tersimpan tidak ditampilkan.</aside>')
+        st.html('<aside class="ah-governance">Verifikasi gagal yang tidak tercatat tidak muncul di riwayat.</aside>')
         st.html('<footer class="ah-footer">Sistem Business Intelligence KSPPS BMT Lubuk Malako • Modul Administrasi &amp; Riwayat Unggahan</footer>')
         if st.session_state['ah_selected'] in st.session_state.get('ah_visible_ids',[]):detail_dialog(st.session_state['ah_selected'])

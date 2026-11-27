@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Riwayat &amp; Tren — BI BMT Lubuk Malako</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            brand: {
+              canvas: '#F8FAFC',
+              border: '#E2E8F0',
+              text: '#1E293B',
+              muted: '#64748B',
+              emerald: {
+                950: '#153018',
+                900: '#1f4e24',
+                800: '#285429',
+                700: '#2e7d32',
+                600: '#16A34A',
+                50: '#F0FDF4'
+              }
+            }
+          },
+          boxShadow: {
+            'card': '0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02)',
+          }
+        }
+      }
+    }
+  </script>
+<meta content="web_dashboard" name="shell-type"/>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slate-800 min-h-screen flex antialiased">
+<!-- SIDEBAR (Fixed Width 240px) -->
+<aside class="w-[240px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto z-20" data-purpose="sidebar">
+<div class="p-4">
+<!-- Logo & Organization Header -->
+<div class="flex items-center gap-3 pb-4 border-b border-gray-100">
+<img alt="Logo BMT El-Itqan Lubuk Malako" class="w-10 h-10 object-contain rounded-full border border-emerald-100 shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1WdLp02-4pVPhKGLN6de7HGl32KY-3KZqtq4EE6cmvriylYu4BpRgi-22_VWWjmyprcoCrqClNQJQ8jWpVAJFd6Rvo05z3hlRgRYG-qBPkt6M2klpBwpEWQSjEwuig_WjyyzNk-vKqVofOaVu69Jw7MN9nGBnc5bG_z_Dv_5AtTHPeJfaQYx1fLP4aq0o5ej9lLkSaYXzmdrtiGneWpvOiH-WKCMfQxPPoQ4cwKWZ62-OvVIX4Eq1nLvp3_7QuL5JZd9dTaeqLCpz0"/>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-sm tracking-tight text-slate-900 truncate">BI BMT Lubuk Malako</span>
+<span class="text-xs text-slate-500 font-medium truncate">Pimpinan / Eksekutif</span>
+</div>
+</div>
+<!-- Search Input -->
+<div class="mt-4 mb-4">
+<div class="relative">
+<svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-gray-200 text-slate-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-700 focus:bg-white transition-all" placeholder="Cari menu &amp; laporan..." type="text"/>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1">
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 mb-2">NAVIGASI UTAMA</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#beranda">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="14"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="14"></rect>
+</svg>
+<span class="truncate">Beranda</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#kualitas-portofolio">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Kualitas Portofolio</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#pemantauan-prioritas">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Pemantauan &amp; Prioritas</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#konsentrasi-portofolio">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Konsentrasi Portofolio</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#portofolio-marketing">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Portofolio Marketing</span>
+</a>
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 pt-4 mb-2">ANALISIS &amp; PROYEKSI</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#analisis-historis"><svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span class="truncate">Analisis Historis</span></a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#simulasi-jadwal">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Simulasi Jadwal</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#1f4e24] text-emerald-100 font-semibold text-xs shadow-sm transition-colors" href="#riwayat-tren"><svg class="w-4 h-4 shrink-0 text-emerald-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span class="truncate">Riwayat &amp; Tren</span></a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#model-metodologi">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Model &amp; Metodologi</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-3.5 border-t border-gray-200 bg-slate-50/70">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-[#1f4e24] text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 ring-2 ring-emerald-100">
+            PM
+          </div>
+<div class="truncate">
+<div class="text-xs font-semibold text-slate-900 truncate">Pimpinan Utama</div>
+<div class="text-[10px] text-slate-500 truncate">KSPPS BMT Lubuk Malako</div>
+</div>
+</div>
+<button class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors shrink-0" title="Keluar dari sistem" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</aside>
+<!-- MAIN VIEWPORT: CLEAN VERTICAL STACK (Max 1440px desktop) -->
+<main class="flex-1 min-h-screen px-10 py-8 max-w-[1440px] mx-auto w-full flex flex-col gap-6"><!-- 1. HEADER (Title, Subtitle, Context Badges) -->
+<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 text-xs font-medium text-[#64748B] mb-0.5">
+<span>Pimpinan</span>
+<span>/</span>
+<span class="text-[#1E293B] font-semibold">Riwayat &amp; Tren</span>
+</div>
+<h1 class="text-[28px] leading-[36px] font-bold text-[#1E293B] font-sans tracking-tight">Riwayat &amp; Tren</h1>
+<p class="text-[14px] leading-[20px] text-[#64748B]">Tinjau perubahan kondisi portofolio berdasarkan laporan posisi yang tersedia.</p>
+</div>
+<!-- Top Right: Clean Metadata Tag -->
+<div class="flex flex-wrap items-center gap-3 shrink-0 self-start sm:self-auto bg-white border border-[#E2E8F0] px-3.5 py-1.5 rounded-[10px] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+<span class="text-[13px] text-[#64748B] flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px] text-slate-400">schedule</span>
+      Ekspor data: <span class="text-[#1E293B] font-semibold">Juli 2026</span>
+<span class="text-slate-300">•</span>
+<span>Tanggal posisi: <span class="text-amber-800 font-medium italic">belum dikonfirmasi</span></span>
+</span>
+<span class="text-slate-300">|</span>
+<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+      Data ilustrasi
+    </span>
+</div>
+</header>
+<!-- 2. RINGKASAN KETERSEDIAAN (SINGLE HORIZONTAL PANEL) -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+<div class="flex items-center gap-3.5">
+<div class="w-10 h-10 rounded-lg bg-slate-50 border border-[#E2E8F0] flex items-center justify-center shrink-0 text-[#1E293B]">
+<span class="material-symbols-outlined text-[22px] text-slate-600">article</span>
+</div>
+<div class="flex flex-col">
+<h2 class="text-[16px] font-semibold text-[#1E293B]">Satu ekspor pembiayaan aktif tersedia</h2>
+<p class="text-[13px] text-[#64748B] mt-0.5">Ekspor Juli 2026 tersedia. Tanggal posisi laporan masih perlu dikonfirmasi.</p>
+</div>
+</div>
+<span class="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+    Belum dapat dibandingkan
+  </span>
+</section>
+<!-- 3. AREA PERBANDINGAN (Disabled Dropdowns with Notice) -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-4">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Dropdown 1: Periode Awal -->
+<div class="flex flex-col gap-1.5 opacity-60 cursor-not-allowed">
+<label class="text-[13px] font-semibold text-[#1E293B] cursor-not-allowed">Periode awal</label>
+<div class="relative">
+<select class="w-full h-[40px] text-[13px] text-[#64748B] bg-slate-50 border border-[#E2E8F0] rounded-lg px-3.5 pr-9 appearance-none cursor-not-allowed" disabled="">
+<option>Pilih periode awal...</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-slate-400 pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+<!-- Dropdown 2: Periode Pembanding -->
+<div class="flex flex-col gap-1.5 opacity-60 cursor-not-allowed">
+<label class="text-[13px] font-semibold text-[#1E293B] cursor-not-allowed">Periode pembanding</label>
+<div class="relative">
+<select class="w-full h-[40px] text-[13px] text-[#64748B] bg-slate-50 border border-[#E2E8F0] rounded-lg px-3.5 pr-9 appearance-none cursor-not-allowed" disabled="">
+<option>Pilih periode pembanding...</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-slate-400 pointer-events-none text-[20px]">expand_more</span>
+</div>
+</div>
+</div>
+<div class="pt-3 border-t border-[#E2E8F0] flex items-center gap-2 text-[12px] text-[#64748B]">
+<span class="material-symbols-outlined text-[16px] text-slate-400 shrink-0">info</span>
+<span>Perbandingan tersedia setelah terdapat minimal dua laporan posisi dengan cakupan dan definisi yang sebanding.</span>
+</div>
+</section>
+<!-- 4. AREA TREN — KONDISI DATA BELUM CUKUP (EMPTY STATE ANALITIK) -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E2E8F0] gap-3">
+<div>
+<h2 class="text-[18px] font-semibold text-[#1E293B]">Perubahan Portofolio</h2>
+<p class="text-[13px] text-[#64748B] mt-0.5">Visualisasi tren agregat antarperiode laporan posisi.</p>
+</div>
+<!-- Metric selector tabs -->
+<div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg self-start sm:self-auto">
+<button class="px-3 py-1.5 rounded-md text-[12px] font-semibold bg-white text-[#1E293B] shadow-sm cursor-default" type="button">Outstanding</button>
+<button class="px-3 py-1.5 rounded-md text-[12px] font-medium text-slate-500 hover:text-slate-800 transition-colors" type="button">Tunggakan Pokok</button>
+<button class="px-3 py-1.5 rounded-md text-[12px] font-medium text-slate-500 hover:text-slate-800 transition-colors" type="button">NPF</button>
+</div>
+</div>
+<!-- Empty State Container -->
+<div class="h-[280px] rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] flex flex-col items-center justify-center p-6 text-center">
+<div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+<span class="material-symbols-outlined text-[26px]">query_stats</span>
+</div>
+<h3 class="text-[16px] font-semibold text-[#1E293B] mb-1.5">Data antarperiode belum tersedia</h3>
+<p class="text-[13px] text-[#64748B] max-w-md mb-5 leading-relaxed">Grafik akan ditampilkan setelah laporan pembanding tersedia dan tanggal posisinya dikonfirmasi.</p>
+<a class="inline-flex items-center gap-2 px-4 py-2 bg-[#1f4e24] hover:bg-[#285429] text-white text-[13px] font-semibold rounded-lg shadow-sm transition-colors" href="#kualitas-portofolio">
+<span>Lihat Kondisi Saat Ini</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- 5. TABEL LAPORAN TERSEDIA (LEBAR PENUH) -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-4">
+<div class="pb-1">
+<h2 class="text-[18px] font-semibold text-[#1E293B]">Laporan Posisi yang Tersedia</h2>
+<p class="text-[13px] text-[#64748B] mt-0.5">Daftar laporan pembiayaan aktif yang tercatat di sistem.</p>
+</div>
+<div class="w-full overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[#E2E8F0] text-[12px] uppercase font-semibold text-[#64748B] tracking-wider">
+<th class="py-3.5 px-4">Sumber Data</th>
+<th class="py-3.5 px-4">Waktu Ekspor</th>
+<th class="py-3.5 px-4">Tanggal Posisi</th>
+<th class="py-3.5 px-4">Cakupan</th>
+<th class="py-3.5 px-4 text-right">Status Perbandingan</th>
+</tr>
+</thead>
+<tbody class="text-[14px] text-[#1E293B] divide-y divide-[#F1F5F9]">
+<tr class="h-[56px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4">
+<span class="font-mono font-bold text-xs bg-slate-100 text-slate-800 px-2 py-1 rounded border border-slate-200">SQLRESULT1</span>
+</td>
+<td class="px-4 text-[13px] font-medium text-[#1E293B]">Juli 2026</td>
+<td class="px-4 text-[13px]">
+<span class="inline-flex items-center gap-1.5 text-amber-800 font-medium italic">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              Belum dikonfirmasi
+            </span>
+</td>
+<td class="px-4 text-[13px] text-[#475569]">Pembiayaan aktif dalam cakupan ekspor (427 kontrak)</td>
+<td class="px-4 text-right">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              Belum dapat dibandingkan
+            </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="pt-3 border-t border-[#E2E8F0] flex items-center gap-2 text-[12px] text-[#64748B]">
+<span class="material-symbols-outlined text-[16px] text-slate-400 shrink-0">info</span>
+<span>Waktu ekspor menunjukkan kapan file diambil. Tanggal posisi menunjukkan kondisi pembiayaan yang direpresentasikan laporan.</span>
+</div>
+</section>
+<!-- 6. ACCORDION PENJELASAN RINGKAS (<details> element) -->
+<details class="group bg-white rounded-[12px] border border-[#E2E8F0] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden transition-all">
+<summary class="px-6 py-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors list-none select-none">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-emerald-800">help</span>
+<span class="text-[14px] font-semibold text-[#1E293B]">Kapan tren dapat ditampilkan?</span>
+</div>
+<div class="flex items-center gap-1.5 text-[#64748B]">
+<span class="text-[12px] font-medium hidden sm:inline">Ketentuan data &amp; metodologi</span>
+<span class="material-symbols-outlined text-[20px] transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</div>
+</summary>
+<div class="px-6 pb-6 pt-3 border-t border-[#E2E8F0] bg-slate-50/50">
+<ul class="space-y-2.5 text-[13px] text-[#475569] leading-relaxed">
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[16px] text-emerald-700 shrink-0 mt-0.5">check_circle</span>
+<span>Tanggal posisi setiap laporan sudah diketahui.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[16px] text-emerald-700 shrink-0 mt-0.5">check_circle</span>
+<span>Terdapat minimal dua tanggal posisi yang berbeda.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[16px] text-emerald-700 shrink-0 mt-0.5">check_circle</span>
+<span>Cakupan pembiayaan dan definisi indikator sebanding.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[16px] text-emerald-700 shrink-0 mt-0.5">check_circle</span>
+<span>Unggahan berulang untuk posisi yang sama tidak dihitung sebagai periode baru.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[16px] text-emerald-700 shrink-0 mt-0.5">check_circle</span>
+<span>Perubahan total portofolio dapat mencerminkan pembayaran, pencairan baru, atau perubahan cakupan; penyebabnya tidak boleh disimpulkan tanpa data pendukung.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[16px] text-emerald-700 shrink-0 mt-0.5">check_circle</span>
+<span>Perpindahan kolektibilitas per kontrak hanya dapat ditelusuri jika tersedia pengenal kontrak yang konsisten.</span>
+</li>
+</ul>
+</div>
+</details>
+<!-- 7. CLEAN FOOTER NOTE -->
+<footer class="pt-1 pb-8 flex items-center justify-center gap-2 text-center text-[12px] text-[#64748B]">
+<span class="material-symbols-outlined text-[16px] text-slate-400">info</span>
+<span>Analisis riwayat dan tren membutuhkan konsistensi definisi dan konfirmasi tanggal posisi laporan.</span>
+</footer></main>
+<!-- Interactive script for filter controls -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const resetBtn = document.getElementById('btn-reset-historis');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          const selTahun = document.getElementById('filter-tahun');
+          const selDurasi = document.getElementById('filter-durasi');
+          const selNominal = document.getElementById('filter-nominal');
+          if (selTahun) selTahun.value = 'all';
+          if (selDurasi) selDurasi.value = 'all';
+          if (selNominal) selNominal.value = 'all';
+        });
+      }
+    });
+  </script>
+</body></html>

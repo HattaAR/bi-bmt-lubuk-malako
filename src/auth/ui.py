@@ -68,11 +68,12 @@ def login_form():
 
 def entry_principal():
     from src.auth.browser_ui import restore,finish
-    from src.ui.shared.routes import ROUTES
+    from src.ui.shared.routes import ROUTES,ALIASES
     restore(st.session_state)
     def anonymous():
         pages=[st.Page(login_form,title='Masuk',default=True)]
         pages.extend(st.Page(login_form,title=title,url_path=url) for group in ROUTES.values() for _,title,url in group)
+        pages.extend(st.Page(login_form,title=title,url_path=url) for group in ALIASES.values() for _,title,url in group)
         st.navigation(pages,position='hidden').run()
     # An anonymous form rerun is not an expired authenticated session: clearing
     # widget state here would discard the submit trigger before reading it.

@@ -17,7 +17,7 @@ tanpa penulisan pada bi_bmt dan tanpa klaim kontrak unik.
 - [x] Fingerprint produksi/skema/raw/dev cocok terhadap baseline; akun fixture dinonaktifkan.
 - [x] Konfirmasi lanjutan BMT: pembiayaan berbeda bernilai sama, pertahankan semua record; aturan v3 terikat hash/sheet.
 - [x] Penerapan skema/load historis di produksi — diotorisasi pada tahap lanjutan dan selesai sesudah backup terverifikasi.
-- [ ] Publikasi historis produksi — tahap terpisah, belum diizinkan dan tidak dijalankan.
+- [x] Publikasi historis produksi — izin terpisah diperoleh, dataset 53 published melalui publikasi 2; tidak diulang saat kelanjutan.
 
 Hasil dan batas bukti: [HISTORICAL_READINESS.md](../../HISTORICAL_READINESS.md).
 
@@ -34,3 +34,15 @@ Kelanjutan setelah konfirmasi BMT:
 - [x] Semua record existing, akun, fakta aktif, pointer, raw dan dev.cmd diverifikasi; hanya tambahan historis yang diizinkan ditemukan.
 
 Hasil penerapan: [HISTORICAL_PRODUCTION_CANDIDATE.md](../../HISTORICAL_PRODUCTION_CANDIDATE.md).
+
+Kelanjutan publikasi produksi yang diotorisasi:
+
+- [x] Preview sama dengan laporan kandidat: ready, can_publish=true, blocking=0, admin 1 aktif dan rekonsiliasi cocok.
+- [x] Publikasi resmi berhasil: ID 2 / dataset 53; kelanjutan memeriksa database baca-saja tanpa publish ulang.
+- [x] Pembaca dashboard: 3.709 record / 2.286 tepat waktu / 1.423 terlambat; nominal awal Rp27.154.601.218,00.
+- [x] Seluruh 44 kelompok / 89 record bernilai identik, 3.709 lineage berbeda, serta tenor 300 tetap tersimpan.
+- [x] Pembaca dijalankan dengan larangan membuka spreadsheet: berhasil, 0 upaya membuka Excel.
+- [x] Fingerprint fakta aktif/historis, dimensi, akun/role, sumber, temuan, skema/trigger dan hash raw/dev tetap sama terhadap baseline publikasi; hanya status 53 dan penambahan publikasi/pointer historical berubah.
+- [x] Dokumentasi status aktual diperbarui; tidak ada kredensial/proses tes baru untuk dibersihkan. Tidak ada pengujian browser baru yang diklaim.
+
+Hasil publikasi: [HISTORICAL_PRODUCTION_PUBLICATION.md](../../HISTORICAL_PRODUCTION_PUBLICATION.md).

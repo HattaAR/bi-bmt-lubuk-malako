@@ -1,6 +1,32 @@
 # DATA_ARCHITECTURE.md
 # Arsitektur Data — BI BMT Lubuk Malako
 
+17 November 2026 — Marketing tahap kelima: pembaca `marketing_analysis.py`
+memakai satu snapshot aktif read-only beserta versi kamus dan filter. Aturan
+union berdasarkan ID fakta serta rasio tunggakan/outstanding berada pada
+`services/marketing_groups.py`, menggunakan helper nominal Konsentrasi yang
+valid. Tidak ada tabel/schema/ETL baru. Layanan `database/concentration.py`
+legacy dipertahankan untuk kompatibilitas, tetapi tidak lagi merender grafik
+NPF utama pada Marketing. Rincian: [MARKETING_PORTFOLIO.md](MARKETING_PORTFOLIO.md).
+Catatan pemakai Marketing pada bagian Konsentrasi 16 November berikut adalah
+riwayat sebelum tahap kelima, bukan perubahan definisi NPF.
+
+Pembaruan implementasi Konsentrasi tahap keempat, 16 November 2026:
+`concentration_analysis` membaca satu publikasi aktif dalam transaksi baca-saja
+dan memakai fakta/kamus yang sama untuk tiga dimensi. Pengelompokan murni serta
+predicate Pemantauan berparameter berada di `services/concentration_groups.py`.
+Tidak ada tabel, migrasi, atau backfill baru; `database/concentration.py` tetap
+dipakai Marketing tanpa perubahan. Tenor hanya nilai tercatat per kode periode,
+bukan konversi ke bulan/minggu. Batas kelompok dan rasio: docs/CONCENTRATION.md.
+
+Implementasi Konsentrasi tahap keempat (16 November 2026): pembaca baca-saja
+`concentration_analysis.py` memakai satu pointer aktif dan kamus versinya untuk
+ketiga dimensi. Aturan murni `concentration_groups.py` dipakai agregasi dan filter
+Pemantauan sebelum pagination; tidak menambah tabel, ETL, backfill atau publikasi.
+Layanan sektor/marketing lama tetap dipakai Marketing. Tenor dikelompokkan menurut
+nilai tercatat/kode sumber tanpa menganggap kode angsuran sebagai satuan tenor.
+Definisi indikator, status unknown, serta bukti tes: [CONCENTRATION.md](CONCENTRATION.md).
+
 - Versi: 1.0
 - Tanggal: 21 Oktober 2026
 - Aplikasi: Python + Streamlit
@@ -9,8 +35,34 @@
 - Status: Rancangan umum; pemuatan kandidat aktif telah diimplementasikan dan diuji
 - Acuan: PRD.md, DESIGN.md, dan AGENTS.md
 
+**Analisis jatuh tempo, 15 November 2026:** pembaca baru memakai satu pointer
+aktif dan tanggal posisi `confirmed`, dalam transaksi READ ONLY / REPEATABLE READ.
+Tidak ada skema/migrasi baru. Tanggal realisasi/jatuh tempo memakai dimensi yang
+sudah disimpan; tidak membaca ulang Excel. Kelompok kalender, pengecualian dan
+predicate drilldown Pemantauan didokumentasikan di [MATURITY.md](MATURITY.md).
+
+**Persiapan atribut angsuran, 15 November 2026:** ekstensi nullable
+`fact_pembiayaan_aktif.source_installment_principal DECIMAL(20,2)` dipetakan
+dari `1.XLS.angsuran_pokok` tanpa perhitungan pengganti. Fungsi DDL eksplisit
+`src/database/installment_schema.py` hanya diuji pada database sintetis;
+belum diterapkan/backfill di `bi_bmt`. UI memeriksa ketersediaan kolom secara
+baca-saja dan menampilkan NULL sebagai `—`; tidak menjalankan DDL.
+ETL menyimpan warning jika nilai invalid atau skema belum mendukung penyimpanan.
+Versi terpublikasi tidak diubah. B/M adalah kode sumber belum terpetakan, bukan
+dasar menerjemahkan angsuran menjadi bulanan/mingguan. Rincian dan langkah
+operator ada di [MONITORING.md](MONITORING.md).
+
 Dokumen ini menjelaskan sumber, pemetaan, KPI, rancangan data mart,
 proses ETL, serta validasi data.
+
+**13 November 2026 — pembaca Ringkasan Portofolio:** Beranda/Kualitas digabung
+di lapisan presentasi. Satu `read_executive_kpis(include_context=True)` memakai
+pointer aktif sekali dalam transaksi baca-saja REPEATABLE READ, termasuk
+agregat, kamus, sumber dan union OR Perlu Ditinjau. Metadata pembaca ditambah
+`report_name` serta hash sumber dari kolom existing; tidak ada migrasi,
+perubahan fakta, formula, ETL atau publikasi. Drilldown membawa kedua ID
+dimensi dan ID publikasi yang diperiksa ulang Pemantauan. Lihat
+[PORTFOLIO_SUMMARY.md](PORTFOLIO_SUMMARY.md).
 
 Database lokal kini memiliki 15 tabel InnoDB setelah penerapan satu fakta historis
 yang diotorisasi pada 3 November 2026. Pemuatan kandidat aktif menggunakan
@@ -21,15 +73,18 @@ kamus 33. ID ini merupakan hasil observasi, bukan konfigurasi/hardcode aplikasi.
 Lihat [PUBLICATION_ACTIVE.md](PUBLICATION_ACTIVE.md).
 Prasyarat historis (satu tabel tambahan, ETL, publikasi terpisah dan analisis)
 telah diimplementasikan dan diuji pada DB pengujian. Skema dan load produksi
-terbaru menghasilkan kandidat historis 53 ready, rekonsiliasi dan preview lulus;
-belum dipublikasikan. Lihat [HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
+terbaru menghasilkan kandidat historis 53; setelah rekonsiliasi/preview lulus
+dan izin terpisah, dataset 53 published melalui publikasi 2. Pointer historical
+dan pembaca dashboard terverifikasi. Lihat [HISTORICAL_PRODUCTION_PUBLICATION.md](HISTORICAL_PRODUCTION_PUBLICATION.md).
 Lihat [HISTORICAL_ANALYSIS.md](HISTORICAL_ANALYSIS.md) untuk aturan dan langkah operator.
 Audit terbaru [HISTORICAL_READINESS.md](HISTORICAL_READINESS.md) mempertahankan
 seluruh record historis. Konfirmasi BMT 3 November 2026 menyatakan baris identik
 merupakan pembiayaan berbeda; audit kesamaan dan lineage tetap disimpan pada
 aturan v3. Tidak ada ID kontrak untuk klaim kontrak unik. Record tenor 300
 tidak dikecualikan dari BI hanya karena filter eksperimen model. Penulisan kandidat
-historis sudah diotorisasi dan selesai; pointer publikasi historis belum dibuat.
+historis serta publikasinya sudah diotorisasi dan selesai; pointer historical
+menunjuk publikasi 2. Pointer active tetap 1 / dataset 34 / kamus 33 dan fakta
+aktif tidak berubah.
 ETL transaksi serta integrasi model belum tercakup. Bagian rancangan berikut tetap menjadi acuan,
 bukan klaim bahwa seluruh data mart sudah selesai.
 
@@ -830,6 +885,14 @@ menghitung total outstanding.
 ---
 
 ## 18. Integrasi Model
+
+Audit kandidat LightGBM enam fitur 3 November 2026 ada di
+[MODEL_READINESS.md](MODEL_READINESS.md). Pembaruan 4 November: definisi/satuan
+telah dikonfirmasi pengguna; venv audit terpisah dengan paket ekspor berhasil
+memeriksa estimator dan inferensi sintetis. Parity Colab, bukti split dan
+perbedaan patch Python tetap dicatat sebagai keterbatasan. Tidak ada
+jalur scoring/loader aplikasi atau penulisan prediksi yang diaktifkan. model_versions dan
+model_scores di bagian ini tetap rancangan, bukan tabel pada skema aktual.
 
 Tabel model terpisah dari fakta operasional.
 

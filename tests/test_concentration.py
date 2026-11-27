@@ -181,9 +181,15 @@ class ConcentrationTests(unittest.TestCase):
         next(x for x in app.selectbox if x.label=='Sektor').select(self.stored['sectors'][1]).run()
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state['executive_sector'],self.stored['sectors'][1])
-        next(x for x in app.selectbox if x.label=='Kelompokkan berdasarkan').select('marketing').run()
+        # Stage four replaces the old sector/marketing treemap controls with
+        # dimension tabs and two non-duplicating horizontal distributions.
+        self.assertFalse(any(x.label=='Kelompokkan berdasarkan' for x in app.selectbox))
+        rendered=''.join(e.value for e in app.get('html'))
+        self.assertIn('Distribusi sisa pokok',rendered)
+        self.assertIn('Tunggakan pokok per kelompok',rendered)
+        self.assertNotIn('cn-treemap',rendered)
+        self.assertEqual(app.selectbox(key='concentration_selected_group').value,str(self.stored['sectors'][1]))
         next(x for x in app.button if x.label=='Reset filter').click().run()
-        self.assertEqual(app.session_state['concentration_group'],'sector')
         self.assertIsNone(app.session_state['executive_marketing'])
         self.assertIsNone(app.session_state['executive_sector'])
         admin,_,_=self.user(('admin',))

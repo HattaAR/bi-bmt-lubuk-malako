@@ -76,6 +76,7 @@ def _summarize(publication, filters, groups):
     result = {
         "publication": publication, "filters": filters,
         "npf_contracts": None,
+        "overdue_share_percent": None,
         "status": "no_publication" if publication is None else "available",
         "kpis": dict.fromkeys(KPI_FIELDS), "composition": [],
         "unknown_collectibility_contracts": None,
@@ -93,6 +94,7 @@ def _summarize(publication, filters, groups):
                            if row["category"] in {"KL", "D", "M"}), ZERO)
     unknown = sum(int(row["contracts"]) for row in groups if row["category"] == "UNKNOWN")
     outstanding = totals["outstanding_principal"]
+    result["overdue_share_percent"] = _percentage(totals["overdue_principal"], outstanding)
     result["kpis"] = {"active_contracts": count, **totals,
                       "contracts_with_arrears": sum(int(row["contracts_with_arrears"]) for row in groups),
                       "npf_outstanding": npf_outstanding, "npf_percent": None}
@@ -120,6 +122,7 @@ def _summarize(publication, filters, groups):
         result["composition"].append({
             "code": code, "contracts": contracts, "outstanding_principal": amount,
             "overdue_principal": row["overdue_principal"] if row else ZERO,
+            "contracts_with_arrears": int(row["contracts_with_arrears"]) if row else 0,
             "contract_share_percent": _percentage(contracts, count),
             "outstanding_share_percent": _percentage(amount, outstanding),
         })
@@ -138,7 +141,7 @@ def _dashboard_context(cursor, publication):
         cursor.execute(f"SELECT {key} AS id,{name} AS label FROM {table} "
                        f"WHERE reference_dataset_version_id=%s ORDER BY {name},{key}", (reference,))
         context[target] = list(cursor.fetchall())
-    cursor.execute("""SELECT sf.original_filename,ds.sheet_name,ds.source_role
+    cursor.execute("""SELECT sf.original_filename,sf.file_sha256,ds.sheet_name,ds.source_role
         FROM dataset_sources ds JOIN source_files sf USING(source_file_id)
         WHERE ds.dataset_version_id=%s ORDER BY ds.source_role,sf.original_filename""",
                    (publication["dataset_version_id"],))

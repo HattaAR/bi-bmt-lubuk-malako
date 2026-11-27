@@ -1,8 +1,16 @@
 # Kandidat historis produksi — 3 November 2026
 
+**Pembaruan setelah tahap kandidat:** dengan izin publikasi terpisah, dataset 53
+kini published melalui **publikasi 2** dan pointer historical sudah aktif.
+Hasil verifikasi: [HISTORICAL_PRODUCTION_PUBLICATION.md](HISTORICAL_PRODUCTION_PUBLICATION.md).
+Laporan di bawah menyimpan kondisi dan batas otorisasi **pada tahap load/preview
+sebelum publikasi**; perintah publish di bagian akhir sudah dijalankan pada tahap
+lanjutan dan tidak perlu diulang.
+
 Otorisasi pengguna pada tahap ini: backup, penerapan skema historis yang diperlukan,
 pemuatan seluruh SQLRESULT.XLS ke `bi_bmt`, rekonsiliasi dan preview kandidat.
-**Publikasi belum diizinkan dan tidak dijalankan.**
+**Pada tahap kandidat ini, publikasi belum diizinkan dan tidak dijalankan;
+publikasi 2 kemudian selesai pada tahap terpisah yang dirujuk di atas.**
 
 ## Backup sebelum perubahan
 
@@ -119,7 +127,9 @@ Dari root proyek, aman untuk pemeriksaan ulang:
 Skema sudah diterapkan; jangan mengulang `--apply-schema`. Perintah tersebut
 memang menolak menimpa tabel existing.
 
-**Perintah berikut belum dijalankan dan hanya untuk ditinjau, bukan izin publikasi:**
+**Catatan tahap kandidat:** perintah berikut saat itu belum dijalankan. Kemudian
+pengguna memberi izin terpisah dan perintah ini berhasil menghasilkan publikasi
+2. Jangan menjalankannya ulang untuk kelanjutan pekerjaan ini:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.etl.load_historical --publish 53 --admin-id 1

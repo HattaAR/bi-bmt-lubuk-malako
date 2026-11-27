@@ -1,5 +1,6 @@
 """Read-only review list inside the caller's pinned publication transaction."""
 
+from src.services.review_criteria import REVIEW_PREDICATE, review_flags
 
 def financing_code(dataset_id, fact_id):
     return f'PB-{dataset_id:06d}-{fact_id:06d}'
@@ -7,16 +8,16 @@ def financing_code(dataset_id, fact_id):
 
 def review_reason(overdue, code):
     reasons = []
-    if overdue > 0:reasons.append('Tunggakan pokok tercatat')
-    if code in {'KL','D','M'}:reasons.append('Kolektibilitas '+code)
+    positive, matching_category = review_flags(overdue, code)
+    if positive:reasons.append('Tunggakan pokok tercatat')
+    if matching_category:reasons.append('Kolektibilitas '+code)
     return '; '.join(reasons) or 'Tidak memenuhi kriteria Perlu Ditinjau; cakupan semua pembiayaan'
 
 
 def read_review(cursor, publication, filters, *, limit=4):
     if publication is None:
         return {"rows": [], "total": 0, "limit": limit}
-    where = ["f.dataset_version_id=%s",
-             "(f.overdue_principal>0 OR c.collectibility_code IN ('KL','D','M'))"]
+    where = ["f.dataset_version_id=%s", REVIEW_PREDICATE]
     params = [publication["dataset_version_id"]]
     for column in ("marketing_id", "sector_id"):
         if filters[column] is not None:

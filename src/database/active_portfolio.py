@@ -7,7 +7,7 @@ from src.database.publication_checks import PublicationError, capabilities
 def current_active_publication(cursor, *, lock=False):
     cursor.execute("""SELECT cp.publication_id,p.dataset_version_id,p.reference_dataset_version_id,
         p.published_by,p.published_at,p.previous_publication_id,
-        d.dataset_kind,d.status,d.position_date,d.position_date_status,
+        d.dataset_kind,d.status,d.report_name,d.position_date,d.position_date_status,
         r.dataset_kind AS reference_kind,r.status AS reference_status
         FROM current_publications cp LEFT JOIN dataset_publications p USING(publication_id)
         LEFT JOIN dataset_versions d ON p.dataset_version_id=d.dataset_version_id

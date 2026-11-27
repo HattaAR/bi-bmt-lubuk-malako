@@ -1,5 +1,5 @@
 /* Shared authenticated-workspace tokens. Referensi desain UI; never login. */
-body:has(.st-key-executive_sidebar,.bmt-page-loading,.st-key-admin_shell) {
+body:has(.st-key-executive_sidebar,.bmt-page-loading,.st-key-monitor_redesign,.st-key-admin_shell) {
   /* Primitive → semantic → component; category/status palettes stay separate. */
   --palette-white:#ffffff; --palette-paper:#f5f7f5; --palette-ink:#18241c;
   --palette-muted:#526157; --palette-line:#dfe6df;
@@ -37,3 +37,17 @@ body:has(.st-key-admin_shell,.st-key-executive_sidebar) [data-testid="stDialog"]
 .st-key-ah_detail :is(button,a,[tabindex="0"]):focus-visible {
   outline:3px solid var(--ws-focus); outline-offset:3px;
 }
+.bmt-page-header {
+  display:flex; flex-wrap:wrap; align-items:baseline;
+  justify-content:space-between; gap:6px 20px; min-width:0;
+}
+.bmt-page-header h1 {
+  margin:0; padding:0; color:var(--ws-text);
+  font:650 27px/1.3 var(--ws-font); letter-spacing:-.75px;
+}
+.bmt-page-context {
+  display:flex; flex-direction:column; gap:2px; min-width:0;
+  color:var(--ws-muted); font:400 12px/1.5 var(--ws-font); overflow-wrap:anywhere;
+}
+.bmt-table-frame {container:report-table / inline-size;min-width:0;max-width:100%;}
+.bmt-table-hint {display:none;margin:0 0 6px;color:var(--ws-muted);font:12px/18px var(--ws-font);}

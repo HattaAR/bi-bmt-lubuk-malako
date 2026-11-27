@@ -4,9 +4,10 @@ Status terbaru: **BMT mengonfirmasi baris identik adalah pembiayaan berbeda**;
 penahanan karena ketidakjelasan tersebut sudah diselesaikan untuk hash/sheet
 yang dikonfirmasi. Seluruh **3.709 record** tetap dipertahankan. Dengan izin
 penulisan lanjutan 3 November 2026, skema sudah diterapkan dan kandidat produksi
-**53 berstatus ready**; preview mengizinkan dan rekonsiliasi lulus.
-**Belum ada publikasi historis.** Backup privat, hasil penerapan dan perintah
-peninjauan aktual: [HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
+**53 telah dipublikasikan melalui publikasi 2** setelah preview mengizinkan,
+blocking 0 dan rekonsiliasi lulus. Pointer historical serta pembaca dashboard
+sudah diverifikasi. Hasil aktual: [HISTORICAL_PRODUCTION_PUBLICATION.md](HISTORICAL_PRODUCTION_PUBLICATION.md).
+Backup privat dan tahap skema/load: [HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
 
 ## Keputusan bisnis BMT — 3 November 2026
 
@@ -108,14 +109,16 @@ Excel, kandidat, atau pembaca dashboard.
   Pembacaan publikasi v1/v2 tetap kompatibel; calon publikasi baru memerlukan
   audit v3 dan keputusan bisnis yang cocok. Kandidat v2 existing tidak ditimpa;
   versi aturan baru membentuk identitas kandidat baru. Produksi kini memiliki
-  kandidat 53 ready, tetapi belum memiliki publikasi historis.
+  dataset 53 published melalui publikasi historis 2.
 
 ## Kondisi produksi yang diperiksa baca-saja
 
-MySQL 8.4.3; setelah penerapan ada 15 tabel InnoDB dan kandidat historis 53 ready;
-tidak ada pointer historis. Pointer aktif tetap publikasi 1, dataset 34, kamus 33. Angka ID ini
+MySQL 8.4.3; setelah penerapan ada 15 tabel InnoDB dan dataset historis 53 published;
+pointer historical menunjuk publikasi 2. Pointer aktif tetap publikasi 1, dataset 34, kamus 33. Angka ID ini
 hanya hasil pemeriksaan, bukan nilai yang ditanam dalam implementasi.
-Analisis Historis tetap menampilkan **belum tersedia**.
+Pembaca Analisis Historis berstatus **available**: 3.709 record, 2.286 tepat waktu,
+1.423 terlambat; nominal awal Rp27.154.601.218,00. Pemanggilan pembaca berhasil
+dengan audit hook yang melarang pembukaan spreadsheet, tanpa upaya membaca Excel.
 
 Pada tahap persiapan tanpa izin penulisan, fingerprint seluruh 14 tabel cocok.
 Pada tahap penerapan terbaru, tambahan historis diverifikasi terpisah: semua
@@ -235,12 +238,14 @@ tidak membatalkan analisis penyelesaian berdasarkan tanggal yang valid.
 Selisih dashboard (3.709 / 2.286 / 1.423) dengan notebook
 (3.708 / 2.285 / 1.423) dijelaskan oleh satu record tepat waktu tersebut.
 
-## Langkah operator — skema/load selesai, berhenti sebelum publish
+## Langkah operator — skema/load dan publikasi sudah selesai
 
 **Status terbaru:** bagian di bawah menjelaskan prosedur penerapan; skema dan
-load sudah dijalankan dengan izin lanjutan dan backup terverifikasi. Jangan
+load serta publikasi 2 sudah dijalankan dengan izin terpisah. Backup sebelum
+skema/load telah terverifikasi. Jangan
 mengulang `--apply-schema`; tabel sudah ada. Untuk pekerjaan saat ini cukup
-`--status` dan `--preview 53 --admin-id 1`. Riwayat perintah aktual dan backup:
+`--status` dan pemeriksaan Analisis Historis. Tidak perlu publish ulang.
+Riwayat perintah tahap skema/load dan backup:
 [HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
 
 Dari root proyek, dua perintah pertama aman baca-saja/dry-run:
@@ -293,9 +298,12 @@ Pembaca tidak memilih kandidat ready atau membaca file Excel saat filter berubah
 
 Makna 44 kelompok identik telah dikonfirmasi dan penahanan terkait sudah
 diselesaikan. Sumber tetap tidak memiliki ID kontrak. Kesiapan data/aturan tidak
-berarti publikasi otomatis. Produksi sudah dimigrasi, dimuat dan di-preview
-secara eksplisit; kandidat 53 tetap ready dan belum dipublikasikan. Tahap berikut
-hanya publikasi setelah diotorisasi terpisah.
+berarti publikasi otomatis. Produksi sudah dimigrasi, dimuat, di-preview dan
+dipublikasikan secara eksplisit dengan izin terpisah; dataset 53 published dan
+pointer historis publikasi 2 telah diverifikasi. Fakta/pointer aktif, akun,
+Excel raw dan dev.cmd tetap cocok baseline. Tidak ada publikasi ulang saat
+kelanjutan pekerjaan. Langkah skema/load/publish di atas adalah catatan prosedur,
+bukan instruksi mengulang penerapan yang sudah selesai.
 Alasan bisnis eksklusi tenor 300 pada eksperimen belum diketahui dan tidak
 diterapkan ke dashboard. Tidak ada tren posisi, scoring, training, atau
 penyambungan historis/aktif baru yang diklaim.

@@ -1,4 +1,7 @@
 # DESIGN.md
+
+Navigasi 25 November 2026: enam tujuan keputusan dan satu tautan bantuan. Detail Pemantauan menampilkan maksimal tiga setoran dengan tanggal dan nominal. [Pemetaan keputusan](docs/EXECUTIVE_DECISIONS.md)
+
 # Spesifikasi UI/UX — BI BMT Lubuk Malako
 
 - Versi: 5.1
@@ -11,6 +14,51 @@
 ---
 
 ## 1. Tujuan
+
+**Portofolio Marketing, 24 November 2026 — tahap keenam:** gaya putih–teal dan
+Inter dengan tab Kualitas Portofolio dan Beban Pemantauan. Gunakan satu komposisi
+dengan pemilih satuan serta satu batang proporsi untuk setiap marketing pada
+tab Beban. Pemantauan dibuka dari tombol Lihat pembiayaan.
+
+**Riwayat Portofolio Marketing, 17 November 2026:** shell putih–teal/Inter
+yang sudah disepakati, konteks laporan dan filter, ringkasan cakupan ringkas,
+urutan grafik, dua batang horizontal berdampingan (union kontrak Perlu Ditinjau
+dan rasio tunggakan/outstanding), lalu pemilih marketing dan ringkasan pilihannya.
+Pada 982 px grafik ditumpuk. Tidak ada dot plot NPF/tabel duplikatif atau skor
+kinerja. Dua tindakan membawa cakupan ke Pemantauan. Nilai unavailable berupa
+“—” dengan alasan; tooltip memberi nominal/count/penyebut. Penanda stage memakai
+controller existing tanpa perubahan animasi global. Empat halaman sebelumnya
+dan login tidak didesain ulang. Lihat [docs/MARKETING_PORTFOLIO.md](docs/MARKETING_PORTFOLIO.md).
+
+**Jatuh Tempo Pembiayaan, 15 November 2026 — tahap ketiga:** mengikuti shell
+putih–teal/Inter/sidebar existing. Konteks tanggal laporan → filter → tiga KPI
+ringkas → batang outstanding kelompok waktu dan batang bertumpuk kolektibilitas
+per lama lewat → rekonsiliasi/pengecualian dan aksi kelompok ke Pemantauan.
+Dua grafik berdampingan pada desktop lebar, satu kolom saat ruang menyempit.
+Tidak ada tabel operasional duplikat atau grafik dekoratif. Posisi unknown
+menampilkan penjelasan dan `—`, tanpa grafik/aksi palsu. CSS khusus maturity,
+tanpa redesign Ringkasan, Pemantauan, login atau admin. [docs/MATURITY.md](docs/MATURITY.md).
+
+**Pemantauan Pembiayaan, 15 November 2026 — tahap kedua:** tabel operasional,
+toolbar dan shell disepakati dipertahankan. Detail memisahkan informasi kontrak,
+saldo/status laporan, serta expander simulasi pokok dengan asumsi bulanan
+eksplisit. Angsuran sumber nullable ditampilkan tanpa estimasi; tooltip menjaga
+perbedaan nominal, outstanding, tunggakan dan jenis tanggal. Panel skor tidak
+ditampilkan. Menu Simulasi dihapus dengan alias URL resmi; menu lain tidak
+direvisi. Animasi ringan panel/dialog memakai controller existing, tanpa animasi
+baris tabel. Nama menu panjang boleh dua baris agar terbaca. Rujukan:
+[docs/MONITORING.md](docs/MONITORING.md). Bagian lama merupakan riwayat jika
+bertentangan dengan keputusan tahap kedua ini.
+
+**Ringkasan Portofolio, 13 November 2026 — keputusan terbaru:** gabungkan
+Beranda/Kualitas menjadi satu halaman dengan konteks laporan, empat KPI
+ringkas, dua grafik batang horizontal (jumlah dan outstanding), kemudian
+fokus pemeriksaan. Tidak ada donut atau tabel komposisi duplikatif. Shell
+putih–teal, Inter lokal dan sidebar disepakati dipertahankan. CSS baru scoped
+`portfolio_summary`; halaman lain/login tidak didesain ulang. Menu Kualitas
+dihapus, URL lamanya menjadi alias terjaga ke `/pimpinan`. Bagian desain lama
+di bawah merupakan riwayat jika bertentangan dengan keputusan ini.
+Lihat [docs/PORTFOLIO_SUMMARY.md](docs/PORTFOLIO_SUMMARY.md).
 
 **Admin — Riwayat Unggahan, 31 Oktober 2026:** marker `admin_history_redesign`
 memakai shell putih–teal bersama Unggah & Validasi di
@@ -292,18 +340,18 @@ Viewport pemeriksaan:
 
 ### Pimpinan
 
-1. Beranda.
-2. Kualitas Portofolio.
-3. Pemantauan & Prioritas.
+1. Ringkasan Portofolio.
+2. Pemantauan Pembiayaan.
+3. Jatuh Tempo Pembiayaan.
 4. Konsentrasi Portofolio.
 5. Portofolio Marketing.
-6. Analisis Historis.
-7. Simulasi Jadwal.
-8. Riwayat & Tren.
-9. Model & Metodologi.
+6. Evaluasi Pembiayaan Selesai.
+
+Ringkasan Portofolio memiliki tab Kondisi Portofolio dan Riwayat & Tren. Panduan Membaca Dashboard ditempatkan pada Bantuan.
 
 Detail bukan menu sidebar.
-Saat detail dibuka, Pemantauan & Prioritas tetap aktif.
+Saat detail/simulasi pokok dibuka, Pemantauan Pembiayaan tetap aktif.
+Simulasi mandiri hanya alias URL; tidak menjadi menu sidebar.
 
 ### Admin
 
@@ -449,7 +497,7 @@ Sorotan tidak mengubah total cakupan.
 
 ---
 
-## 12. Beranda
+## 12. Beranda (riwayat desain; diganti Ringkasan Portofolio 13 November)
 
 Pertanyaan:
 
@@ -477,7 +525,7 @@ Tidak ada tren buatan atau jumlah kategori risiko model yang belum valid.
 
 ---
 
-## 13. Kualitas Portofolio
+## 13. Kualitas Portofolio (riwayat; telah digabung 13 November)
 
 Pertanyaan:
 
@@ -558,8 +606,10 @@ Susunan:
 4. Marketing, sektor, dan alasan ditinjau.
 5. Informasi kontrak.
 6. Konteks sumber.
-7. Accordion skor dan metadata.
-8. Buka Simulasi Jadwal.
+7. Simulasi pokok dengan periode bulanan yang dipilih sebagai asumsi pengguna.
+8. Kembali ke daftar dengan state pencarian/filter/pagination tetap.
+
+Panel skor tidak ditampilkan dalam alur detail operasional.
 
 Informasi kontrak:
 
@@ -581,6 +631,29 @@ Tombol kembali mempertahankan filter dan konteks versi.
 ---
 
 ## 16. Konsentrasi Portofolio
+
+**Keputusan tahap keempat, 16 November 2026 — berlaku menggantikan susunan
+treemap/tabel di bawah dan catatan 30 Oktober.** Pertanyaan keputusan:
+“Pada kelompok mana dana BMT terkonsentrasi, dan di mana tunggakan terkumpul?”
+Gunakan shell putih–teal/Inter bersama, filter ringkas dan ringkasan cakupan.
+Tab Sektor ekonomi / Tenor tercatat / Nominal awal berisi dua grafik batang
+horizontal: distribusi outstanding dan nominal tunggakan pokok. Desktop lebar
+berdampingan; viewport 982 px satu kolom agar label/nominal terbaca. Skala setiap
+grafik dimulai nol dan sama untuk semua kelompok di grafik itu. Tooltip keyboard
+memuat jumlah kontrak, nilai tepat, kontribusi terhadap total cakupan, serta
+rasio tunggakan/outstanding kelompok. Dua ukuran tunggakan bukan NPF.
+
+Tidak memakai donut, treemap, tabel berulang, skor konsentrasi, klaim kesehatan,
+atau batas penyaluran otomatis. Nominal awal memakai batas numerik historis
+terdokumentasi; tenor hanya nilai tepat per kode periode sumber, tanpa asumsi
+bulan/minggu. Kode periode angsuran belum membuktikan satuan tenor. Unknown tetap
+menjadi kelompok; penyebut nol diberi “—” dengan alasan. Pilihan kelompok dan
+aksi Lihat pembiayaan membuka Semua Pembiayaan dengan snapshot/filter sama.
+Tanggal posisi unknown tetap terlihat dan tidak menghalangi komposisi statis.
+
+Uraian setelah paragraf ini hingga bagian 17 merupakan **referensi desain UI
+sebelumnya**, bukan perilaku halaman tahap keempat. Definisi terkini dan bukti:
+docs/CONCENTRATION.md.
 
 Pertanyaan:
 
@@ -624,38 +697,25 @@ Konsentrasi besar tidak otomatis berarti risiko tinggi.
 
 ## 17. Portofolio Marketing
 
-Pertanyaan:
+Konteks laporan dan filter Marketing/Sektor berlaku untuk dua tab. Tampilkan
+kelompok yang tidak diketahui dengan label yang jelas.
 
-“Portofolio marketing mana yang memerlukan peninjauan?”
+- **Kualitas Portofolio** memakai satu grafik komposisi kolektibilitas dengan
+  pilihan Jumlah kontrak atau Outstanding pokok. Rincian kategori menampilkan
+  jumlah kontrak, porsi kontrak, dan nominal outstanding dalam format rupiah.
+- **Beban Pemantauan** menampilkan setiap jumlah Perlu Ditinjau bersama penyebut
+  seluruh kontrak marketing. Batang menunjukkan proporsi pada skala 0–100%.
+  Tombol **Lihat pembiayaan** membuka daftar Perlu Ditinjau dengan filter dan
+  versi publikasi yang sama.
 
-Grafik:
-
-- NPF: dot plot horizontal.
-- Tunggakan pokok: batang horizontal.
-
-Garis pembanding dot plot menggunakan NPF gabungan cakupan filter.
-
-Tabel:
-
-- Marketing.
-- Jumlah Pembiayaan.
-- Outstanding.
-- Tunggakan Pokok.
-- Outstanding KL/D/M.
-- NPF.
-- Lihat Pembiayaan.
-
-Nama berasal dari kamus kode marketing.
-Kode yang belum terpetakan ditampilkan dengan label yang jelas.
-
-Jangan menggunakan medali, terbaik/terburuk, atau kesimpulan
-kinerja personal berdasarkan rasio saja.
+Pada layar sempit, filter Marketing dan Sektor menyesuaikan lebar wadah.
+Grafik memakai controller animasi bersama dan mengikuti reduced-motion.
 
 ---
 
 ## 18. Analisis Historis
 
-Sumber: SQLRESULT.
+**Pola Penyelesaian Pembiayaan** memakai publikasi historis SQLRESULT.
 
 Filter:
 
@@ -669,6 +729,15 @@ Susunan:
 2. Batang bertumpuk 100% tepat waktu/terlambat per kelompok durasi kontrak.
 3. Tabel pola penyelesaian.
 4. Accordion definisi dan kualitas data.
+
+**Simulasi Cakupan Pemeriksaan** dimulai setelah bagian historis. Bagian
+ini mencantumkan cakupan tetap data uji dan memakai kontrol 5%, 10%, dan 20%
+dengan pilihan awal 10% sebagai contoh tampilan. Ringkasan tiga angka dan
+dua batang horizontal membandingkan kasus tercakup dengan ekspektasi acak
+pada skala yang sama. Penjelasan penyebut dan dampak skor seri berada di
+“Cara membaca hasil”. Batang dan angka memakai controller motion bersama
+dan mengikuti reduced-motion. Pesan kegagalan agregat berada di bagian
+simulasi.
 
 Kelompok hari terlambat pada layanan (bukan kelompok batang 100% durasi kontrak):
 
@@ -731,31 +800,19 @@ daftar pemantauan, atau skor model.
 
 ## 20. Riwayat & Tren
 
-Revisi 31 Oktober 2026: marker `history_redesign` mengikuti shell putih–teal
-dan sidebar Inter terbaru. Urutan: ringkasan sumber dashboard → tabel laporan
-terpublikasi → keadaan tren belum tersedia yang ringkas → detail/prasyarat dalam
-expander. Nama laporan, tanggal posisi/status, unggah dan publikasi dipisahkan;
-metadata kosong tidak ditebak. Detail/pembentukan dataframe hanya saat dibuka.
-Pemilih periode/metrik tanpa fungsi dan panel grafik kosong tinggi dilepas.
-Tidak ada grafik atau angka perubahan sampai kesiapan data dan mesin perbandingan
-terverifikasi. Riwayat kandidat/unggah tetap terpisah dari laporan posisi.
-Lihat docs/HISTORY_TRENDS.md untuk hasil pemeriksaan dan batasan.
+Tahap ketujuh mempertahankan shell putih–teal, Inter, dan marker
+`history_redesign`. Mulai dari laporan dashboard, lalu riwayat publikasi.
+Pisahkan tanggal posisi dan statusnya dari ekspor, unggah, dan publikasi.
+Versi koreksi tetap terlihat. Tampilkan ID dan hash hanya dalam detail metadata
+yang dibentuk saat dibuka. Riwayat administrasi kandidat tetap terpisah.
 
-Tren posisi memerlukan dua posisi berbeda yang valid dan sebanding.
-
-Jika belum tersedia:
-
-- tampilkan laporan yang tersedia;
-- jelaskan prasyarat;
-- nonaktifkan perbandingan;
-- jangan menampilkan grafik contoh sebagai data aktual.
-
-Jika tersedia:
-
-- satu metrik aktif;
-- grafik garis;
-- tabel ringkasan posisi;
-- catatan perubahan cakupan.
+Tanpa pasangan sebanding, jelaskan alasan dan sediakan tautan **Lihat Kondisi
+Saat Ini**. Jika pasangan disahkan, sediakan pemilih awal dan akhir, kartu nilai
+dan selisih, grafik batang berpasangan per kolektibilitas dengan satu metrik per
+skala, serta perubahan per kategori. Tabel mempertahankan scroll di dalam panel
+pada layar sempit. Jangan tampilkan garis tren atau angka isian. Fasilitas
+perbandingan tahap ini dijalankan pada database sintetis. Lihat
+`docs/HISTORY_TRENDS.md` untuk kriteria dan bukti.
 
 Empat file transaksi bukan empat posisi bulanan.
 Grafik transaksi, jika dikembangkan, harus diberi nama sesuai transaksi

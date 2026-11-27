@@ -22,8 +22,12 @@
 .st-key-methodology_tabs [role=tabpanel] {padding-top:18px;}
 .st-key-methodology_usage_content,.st-key-methodology_evaluation_content,.st-key-methodology_data_content {gap:18px;}
 .st-key-methodology_usage,.st-key-methodology_status,.st-key-methodology_evaluation,.st-key-methodology_sources,.st-key-methodology_definitions {border:1px solid var(--home-line);border-radius:12px;padding:22px!important;background:white;box-shadow:none;gap:16px;}
-.mm-table-scroll {max-width:100%;overflow:auto;outline-offset:3px;margin-top:16px;}
+.bmt-table-frame:has(> .mm-table-scroll) {margin-top:16px;}
+.mm-table-scroll {max-width:100%;overflow:auto;outline-offset:3px;}
 .mm-table-scroll table {width:100%;min-width:650px;border-collapse:collapse;font-size:12px;line-height:19px;}
+@container report-table (width < 650px) {
+ .bmt-table-hint:has(+ .mm-table-scroll) {display:block;}
+}
 .mm-table-scroll :is(th,td) {padding:12px 11px;text-align:left;border-bottom:1px solid var(--home-line);vertical-align:top;color:var(--home-ink);}
 .mm-table-scroll th {font-size:10px;line-height:16px;font-weight:600;letter-spacing:.2px;color:var(--home-muted);background:#f6f8f7;}
 .mm-guide-table td:first-child,.mm-definition-table td:first-child {font-weight:500;width:18%;}

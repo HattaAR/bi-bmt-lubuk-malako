@@ -1,0 +1,192 @@
+{
+  "audit_date": "2026-11-19",
+  "decision": "not_feasible_with_available_local_evidence",
+  "source_inventory": [
+    {
+      "file": "data/raw/aktif/1.XLS",
+      "sheet": "SQLRESULT",
+      "records": 427,
+      "columns": 66,
+      "account_field_present": true,
+      "position_date_field_present": false,
+      "original_maturity_field_present": false,
+      "revision_marker_field_present": false,
+      "completion_field_present": false,
+      "collectibility_field_present": true,
+      "principal_arrears_field_present": true
+    },
+    {
+      "file": "data/raw/historis/SQLRESULT.XLS",
+      "sheet": "SQLRESULT",
+      "records": 3709,
+      "columns": 24,
+      "account_field_present": false,
+      "position_date_field_present": false,
+      "original_maturity_field_present": false,
+      "revision_marker_field_present": false,
+      "completion_field_present": true,
+      "collectibility_field_present": false,
+      "principal_arrears_field_present": true
+    },
+    {
+      "file": "data/raw/pendukung/SQLRESULT1.XLS",
+      "sheet": "SQLRESULT1",
+      "records": 427,
+      "columns": 69,
+      "account_field_present": false,
+      "position_date_field_present": false,
+      "original_maturity_field_present": false,
+      "revision_marker_field_present": true,
+      "completion_field_present": true,
+      "collectibility_field_present": true,
+      "principal_arrears_field_present": true
+    },
+    {
+      "file": "data/raw/transaksi/Diragukan.XLS",
+      "sheet": "SQLRESULT1",
+      "records": 48,
+      "columns": 25,
+      "account_field_present": true,
+      "position_date_field_present": false,
+      "original_maturity_field_present": false,
+      "revision_marker_field_present": false,
+      "completion_field_present": false,
+      "collectibility_field_present": true,
+      "principal_arrears_field_present": false
+    },
+    {
+      "file": "data/raw/transaksi/Kurang Lancar.XLS",
+      "sheet": "SQLRESULT2",
+      "records": 115,
+      "columns": 25,
+      "account_field_present": true,
+      "position_date_field_present": false,
+      "original_maturity_field_present": false,
+      "revision_marker_field_present": false,
+      "completion_field_present": false,
+      "collectibility_field_present": true,
+      "principal_arrears_field_present": false
+    },
+    {
+      "file": "data/raw/transaksi/Lancar.XLS",
+      "sheet": "SQLRESULT3",
+      "records": 6386,
+      "columns": 25,
+      "account_field_present": true,
+      "position_date_field_present": false,
+      "original_maturity_field_present": false,
+      "revision_marker_field_present": false,
+      "completion_field_present": false,
+      "collectibility_field_present": true,
+      "principal_arrears_field_present": false
+    },
+    {
+      "file": "data/raw/transaksi/Macet .XLS",
+      "sheet": "SQLRESULT4",
+      "records": 30,
+      "columns": 25,
+      "account_field_present": true,
+      "position_date_field_present": false,
+      "original_maturity_field_present": false,
+      "revision_marker_field_present": false,
+      "completion_field_present": false,
+      "collectibility_field_present": true,
+      "principal_arrears_field_present": false
+    }
+  ],
+  "snapshot_archive_file_counts": {
+    "data/snapshots": 0,
+    "data/processed": 0
+  },
+  "last_saved_production_position_evidence": {
+    "source": "saved maturity-stage3 production-status.json (15 November task)",
+    "position_date": null,
+    "position_date_status": "unknown",
+    "current_database_rechecked": false
+  },
+  "original_split_protocol": "Stratified random 80/20",
+  "original_split_seed": 42,
+  "date_ranges_by_existing_split": {
+    "train": {
+      "records": 2966,
+      "ranges": {
+        "tgl_realisasi": {
+          "minimum": "2020-05-18",
+          "maximum": "2026-07-17"
+        },
+        "tgl_jatuh_tempo": {
+          "minimum": "2022-10-17",
+          "maximum": "2031-04-18"
+        },
+        "tgl_akhir_trans": {
+          "minimum": "2023-01-02",
+          "maximum": "2026-07-31"
+        }
+      }
+    },
+    "test": {
+      "records": 742,
+      "ranges": {
+        "tgl_realisasi": {
+          "minimum": "2020-08-04",
+          "maximum": "2026-06-09"
+        },
+        "tgl_jatuh_tempo": {
+          "minimum": "2022-10-12",
+          "maximum": "2028-08-21"
+        },
+        "tgl_akhir_trans": {
+          "minimum": "2023-01-02",
+          "maximum": "2026-07-31"
+        }
+      }
+    }
+  },
+  "chronology_checks": {
+    "tgl_realisasi": {
+      "date_intervals_overlap": true,
+      "test_after_latest_training_date": 0,
+      "test_on_or_before_latest_training_date": 742
+    },
+    "tgl_jatuh_tempo": {
+      "date_intervals_overlap": true,
+      "test_after_latest_training_date": 0,
+      "test_on_or_before_latest_training_date": 742
+    },
+    "tgl_akhir_trans": {
+      "date_intervals_overlap": true,
+      "test_after_latest_training_date": 0,
+      "test_on_or_before_latest_training_date": 742
+    }
+  },
+  "unused_records_in_original_experiment": 0,
+  "raw_historical_records": 3709,
+  "excluded_tenor_300_in_original_experiment": 1,
+  "experiment_index_is_not_contract_identifier": true,
+  "local_alignment_prior_evidence_reused": true,
+  "model_loaded": false,
+  "scoring_executed": false,
+  "ranking_rerun": false,
+  "temporal_validation_executed": false,
+  "new_cohort_created": false,
+  "database_accessed": false,
+  "training_executed": false,
+  "integrity": {
+    "read_files_sha256": {
+      "models/lightgbm_6fitur/metadata_model.json": "818f15d4ec377aa66cc08e282d67b5e461da8e69976ed0d08026c19886c8a6f0",
+      "models/lightgbm_6fitur/lightgbm_6fitur.joblib": "30966c55b2fd13cf5a4022ab8962c7b4d82a2e5624fd85ccb3bbe8cf4a0d9c86",
+      "models/lightgbm_6fitur/evidence/evidence_additional.zip": "b9364ad7451b20ed6fc896f549a626aa89280a73fa5d2616a1aa8cdc87a71ac7",
+      "docs/screenshots/model-inference/integration.json": "877d1803e17a1a818a0c77dfec2406cac04243f75c1a2a7577b28f5283d528b9",
+      "data/raw/historis/SQLRESULT.XLS": "ddcf0647dc2cead8a19c2878d2bcea9149ee2fc86d6cc3b288d16c364333df28",
+      "data/raw/aktif/1.XLS": "103704a0cd0e6fbd62611f658ea9441010bbd98c260ed1dc0d489125768bbbf7",
+      "data/raw/pendukung/SQLRESULT1.XLS": "4c7467d42f38855177a976c99b848ec3182858cba2e0dc6c16b7001b8eddcf72",
+      "data/raw/transaksi/Diragukan.XLS": "cd1028870f9b7b9579021b1c9eee4b4db8f3ed12de8a657ee3a1b62503573851",
+      "data/raw/transaksi/Kurang Lancar.XLS": "672122ea6b0b345f6e7333e4edd70d5053dda5e741ca41d6fd1e9212d4b50df4",
+      "data/raw/transaksi/Lancar.XLS": "774c8cb335d9a9769dc04f5e39640e3c30fd4d7093998262f65010e179210a60",
+      "data/raw/transaksi/Macet .XLS": "c4514e37087f56bac34c4ae7552fd9b7b1fd3da79d5692455cee45f85fc31490",
+      "docs/screenshots/maturity-stage3/production-status.json": "70c0e197ee6efd49c7e01604e622e8ac2ce1533e56b822898a0fa66dc2c8a088"
+    },
+    "read_files_unchanged": true,
+    "staging_unchanged": true
+  }
+}

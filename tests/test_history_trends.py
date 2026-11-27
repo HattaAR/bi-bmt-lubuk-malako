@@ -42,6 +42,11 @@ class HistoryTrendsMySQLTests(unittest.TestCase):
         state={};establish_session(state,read_principal(user or self.executive,connection_factory=self.factory))
         app.session_state[SESSION_KEY]=state[SESSION_KEY];return app.run()
 
+    def history_tab(self):
+        app=self.app()
+        app.session_state['bagian']='Riwayat & Tren'
+        return app.run()
+
     def test_real_sources_unknown_export_and_ready_inventory(self):
         with self.factory() as c:
             with c.cursor() as cur:cur.execute("INSERT INTO dataset_versions(dataset_kind,report_name,schema_version,mapping_version,validation_rule_version,status) VALUES('active','synthetic-ready','v1','v1','v1','ready')")
@@ -90,21 +95,21 @@ class HistoryTrendsMySQLTests(unittest.TestCase):
         self.assertIsNone(ready['current']);self.assertFalse(ready['reports']);self.assertEqual(len(ready['inventory']),1)
 
     def test_ui_disabled_comparison_guard_and_safe_failure(self):
-        app=self.app();app.switch_page('pages/executive/history_trends.py').run();self.assertFalse(app.exception)
-        self.assertTrue(all(s.disabled for s in app.selectbox))
-        self.assertTrue(all(s.disabled for s in app.get('segmented_control')))
-        self.assertTrue(any(x.label=='Lihat Kondisi Saat Ini' for x in app.get('page_link')))
+        app=self.history_tab();self.assertFalse(app.exception)
+        self.assertFalse(app.selectbox)
+        self.assertFalse(app.get('segmented_control'))
+        self.assertTrue(any('Tren belum tersedia' in html.value for html in app.get('html')))
+        self.assertTrue(any(x.label=='Lihat Kondisi Saat Ini' for x in app.button))
         with self.assertRaises(ValueError):self.app(self.actor).switch_page('pages/executive/history_trends.py')
         direct=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'pages/executive/history_trends.py')).run();self.assertTrue(direct.warning)
         with patch('src.auth.actions.get_connection',side_effect=pymysql.OperationalError(2003,'PRIVATE_CONNECTION')):
-            app=self.app();app.switch_page('pages/executive/history_trends.py').run()
+            app=self.history_tab()
         self.assertTrue(app.error);self.assertNotIn('PRIVATE_CONNECTION',app.error[0].value)
 
     def test_event_dataframe_is_lazy_and_uses_current_inventory_when_open(self):
         from src.ui.executive.history_trends import event_rows
         with patch('src.ui.executive.history_trends.event_rows',wraps=event_rows) as build_rows:
-            app=self.app()
-            app.switch_page('pages/executive/history_trends.py').run()
+            app=self.history_tab()
             self.assertFalse(app.exception)
             self.assertEqual(len(app.dataframe),0)
             build_rows.assert_not_called()

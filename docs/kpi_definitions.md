@@ -1,5 +1,12 @@
 # KPI pembiayaan aktif
 
+Jatuh Tempo Pembiayaan (15 November 2026) merupakan analisis terpisah berbasis
+tanggal posisi terkonfirmasi dan outstanding > 0, bukan rumus tunggakan atau
+perubahan kolektibilitas. Enam kelompok utama dan enam subset lewat memakai
+selisih hari kalender. Record/nominal tidak layak dicatat terpisah dan direkonsiliasi;
+tanpa posisi, ukuran waktu tidak dihitung. Definisi lengkap dan penyebut grafik:
+[MATURITY.md](MATURITY.md).
+
 Analisis Historis memakai definisi terpisah dari SQLRESULT selesai, bukan data
 aktif atau NPF. Aturan tanggal/penyebut dan pengecualian didokumentasikan di
 [HISTORICAL_ANALYSIS.md](HISTORICAL_ANALYSIS.md).
@@ -10,18 +17,35 @@ hanya analisis dampak dan tidak mengganti kandidat. Lihat
 BMT bahwa nilai identik mewakili pembiayaan berbeda. Satu record tenor 300
 tetap masuk analisis tanggal yang valid; filter eksperimen model bukan aturan BI.
 
-Portofolio Marketing memakai kembali agregasi Konsentrasi dan definisi rasio
-yang sama; penyebut setiap marketing adalah outstanding marketing dalam filter.
-NPF gabungan dihitung dari total nominal. Lihat [MARKETING_PORTFOLIO.md](MARKETING_PORTFOLIO.md).
+Portofolio Marketing tahap kelima (17 November 2026) menampilkan union kontrak
+Perlu Ditinjau (tunggakan pokok > 0 ATAU kolektibilitas KL/D/M) per ID marketing
+dan **rasio tunggakan pokok / outstanding marketing × 100%**, dalam snapshot dan
+filter sektor yang sama. Rasio ini bukan NPF. Kelompok yang beririsan dihitung
+sekali per ID fakta. Nilai invalid/missing bukan nol; rasio dengan penyebut nol
+unavailable. Jumlah kontrak dan rasio bukan penilaian kinerja individu.
+Definisi NPF/layanan Konsentrasi legacy tetap sah tetapi tidak menjadi grafik
+utama Marketing tahap ini. Lihat [MARKETING_PORTFOLIO.md](MARKETING_PORTFOLIO.md).
 
-Konsentrasi sektor/marketing memakai agregasi dan definisi KPI bersama pada
-snapshot publikasi yang sama. Porsi mengikuti ukuran outstanding atau kontrak;
-NPF total bukan rata-rata NPF kelompok. Lihat [CONCENTRATION.md](CONCENTRATION.md).
+Konsentrasi tahap keempat (16 November 2026) memakai sektor, tenor tercatat per
+kode periode sumber, dan nominal awal dalam satu snapshot. Kontribusi outstanding
+= outstanding kelompok / total outstanding cakupan × 100%. Kontribusi tunggakan
+= tunggakan kelompok / total tunggakan cakupan × 100%. Rasio tunggakan kelompok
+= tunggakan kelompok / outstanding kelompok × 100%. Dua ukuran terakhir bukan
+NPF; tunggakan tidak ditambahkan ke outstanding. Penyebut nol/missing menghasilkan
+“—” dengan alasan, bukan 0%. Nilai nominal awal nol sah; NULL/negatif/tidak valid
+masuk kelompok tidak diketahui, tanpa menghilangkan saldo validnya. Kode periode
+angsuran belum terbukti satuan tenor. Layanan sektor/marketing legacy tetap
+tersedia tanpa perubahan rumus NPF; UI Marketing tahap kelima memakai pembaca
+union dan rasio tunggakan khusus, dengan helper nominal Konsentrasi yang sama.
+Lihat [CONCENTRATION.md](CONCENTRATION.md).
 
 Layanan: `src.database.active_kpis.get_active_kpis(marketing_id=None, sector_id=None)`.
 Layanan internal untuk dipakai bersama halaman dashboard; guard role halaman
-tetap diperlukan saat integrasi UI. Beranda kini menggunakannya (lihat
-`docs/EXECUTIVE_HOME.md`); tidak ada training atau perubahan skema.
+tetap diperlukan saat integrasi UI. Ringkasan Portofolio (gabungan Beranda dan
+Kualitas, 13 November 2026) menggunakannya; lihat
+[PORTFOLIO_SUMMARY.md](PORTFOLIO_SUMMARY.md). Tidak ada training atau perubahan
+skema. Dua grafik memakai penyebut seluruh cakupan yang sama. Fokus pemeriksaan
+memakai union OR existing, bukan menjumlahkan kontrak menunggak dan KL/D/M.
 
 ## Versi, filter, dan presisi
 
@@ -74,8 +98,11 @@ memiliki jumlah/nominal nol; persentase memerlukan denominator yang valid.
 Tunggakan tidak menjadi numerator NPF dan tidak ditambahkan ke outstanding.
 NPF kelompok bukan rata-rata rasio kelompok lain. Tanggal anomali, tanggal
 NULL, serta model input ineligible tidak mengeluarkan kontrak dari KPI nominal.
-Skor model tidak mengubah kolektibilitas atau KPI. Acuan 5% tidak dipakai
-sebagai label kesehatan/keamanan BMT.
+Skor model tidak mengubah kolektibilitas atau KPI. Kartu NPF membandingkan
+nilai sebelum pembulatan dengan acuan umum ≤ 5,00%. Acuan ini berlaku untuk
+pembacaan indikator NPF. Kartu tunggakan menampilkan total tunggakan pokok
+dibagi total sisa pokok pada publikasi dan filter yang sama. Rasio tidak
+tersedia bila penyebut nol.
 
 ## Status dan metadata
 
@@ -161,9 +188,12 @@ publikasi, autentikasi, fakta, kamus, serta temuan tetap tidak berubah.
 
 ## Daftar tinjauan Beranda
 
-Riwayat publikasi/unggah tidak menyediakan snapshot KPI per periode. Halaman
-Riwayat & Tren membatasi perbandingan sampai tanggal posisi dan kesebandingan
-terbukti; sumber, batasan, dan verifikasinya ada di `docs/HISTORY_TRENDS.md`.
+Riwayat & Tren memakai fakta setiap versi publikasi yang dipilih. Pemilih
+dibatasi pada dua posisi terkonfirmasi berbeda dengan bukti kesetaraan cakupan
+dan definisi. Selisih adalah nilai akhir dikurangi awal, dalam kontrak atau
+rupiah. Jika kedua NPF tersedia, selisihnya dinyatakan dalam poin persentase.
+Perbandingan tahap ini hanya diuji pada data sintetis. Syarat dan verifikasi
+tercatat di `docs/HISTORY_TRENDS.md`.
 Halaman Model & Metodologi mendokumentasikan definisi tersebut tanpa menjalankan
 model; status bukti eksperimen dan verifikasinya ada di `docs/MODEL_METHODOLOGY.md`.
 

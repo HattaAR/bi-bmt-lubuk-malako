@@ -33,10 +33,7 @@ body:has(.st-key-admin_shell) [data-testid="stSidebarContent"] { padding:0; scro
 .adm-profile small { display:block; font-size:10px; line-height:14px; color:var(--adm-muted); }
 .st-key-admin_account button { padding:4px; border:0; background:transparent; color:var(--ws-muted); }
 .st-key-admin_account button p { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-.adm-header { display:flex; align-items:center; justify-content:space-between; gap:var(--ws-space-6); }
 .adm-breadcrumb { font-size:12px; color:var(--adm-muted); margin-bottom:6px; }
-.adm-header h1 { font-size:26px; line-height:34px; margin:0 0 4px; padding:0; font-weight:700; letter-spacing:-.8px; }
-.adm-header p { font-size:14px; line-height:20px; color:var(--adm-muted); margin:0; }
 .adm-badge { display:inline-flex; padding:4px 10px; border:1px solid #a7f3d0; border-radius:8px; color:#065f46; background:#ecfdf5; font-size:11px; font-weight:500; white-space:nowrap; }
 .adm-stepper { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .adm-stepper:has(.adm-step:first-child.active) { padding:0; gap:16px; background:transparent; border:0; }
@@ -97,7 +94,6 @@ body:has(.st-key-admin_shell) [data-testid="stSidebarContent"] { padding:0; scro
 .st-key-admin_checks [data-testid="stTab"][role="tab"] { font-size:12px; font-weight:500; border-radius:0; }
 .st-key-admin_checks [data-testid="stTab"][aria-selected="true"],.st-key-admin_checks [data-testid="stTab"][aria-selected="true"] p { color:var(--adm-green)!important; }
 .st-key-admin_checks [data-testid="stTab"] .react-aria-SelectionIndicator { background:var(--adm-green); }
-.st-key-admin_page:has(.adm-step.active:nth-child(n+2)) .adm-header h1 { font-size:30px; }
 .st-key-admin_page:has(.adm-step.active:nth-child(n+2)) :is(.st-key-admin_checks,.st-key-admin_file_summary,.st-key-admin_totals,.st-key-admin_report,.st-key-admin_publish_checks,.st-key-admin_publish_impact) { border-radius:var(--ws-panel-radius); }
 .st-key-admin_edit,.st-key-admin_change_report { position:absolute; right:24px; top:24px; width:auto!important; }
 .st-key-admin_edit button,.st-key-admin_change_report button { border:0; color:#1f4e24; background:transparent; }
@@ -118,8 +114,6 @@ body:has(.st-key-admin_shell):has([data-testid="stSidebar"][data-collapsed="true
  body:has(.st-key-admin_shell) [data-testid="stMainBlockContainer"] { padding:64px 24px 32px; }
  .adm-stepper { gap:10px; }
  .adm-step { padding:12px; gap:8px; }
- .adm-header { flex-wrap:wrap; gap:12px; }
- .st-key-admin_page:has(.adm-step.active:nth-child(n+2)) .adm-header h1 { font-size:24px; }
  .st-key-admin_edit,.st-key-admin_change_report { position:static; }
  .st-key-admin_file_summary .adm-section-title,.st-key-admin_report .adm-section-title { padding-right:0; }
 }

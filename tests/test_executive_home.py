@@ -11,7 +11,7 @@ from src.auth.service import read_principal
 from src.auth.session import establish_session, SESSION_KEY
 from src.database.active_kpis import get_active_kpis
 from src.database.active_portfolio import current_active_publication
-from src.ui.executive.home import composition_rows
+from src.ui.executive.layout import CATEGORIES
 from src.ui.shared.formatters import rupiah
 from tests.test_active_kpis import ActiveKPIMySQLTests
 from tests.test_auth_mysql import AuthMySQLTests
@@ -42,22 +42,25 @@ class ExecutiveHomeTests(unittest.TestCase):
     def assert_data(self, app, **filters):
         self.assertFalse(app.exception)
         expected = get_active_kpis(connection_factory=self.factory, include_context=True, **filters)
-        html = '\n'.join(item.value for item in app.get('html'))
+        html = '\n'.join(item.value for item in app.get('html') if not item.value.lstrip().startswith('<style>'))
         self.assertFalse(app.expander)
         self.assertNotIn('Catatan Interpretasi', html)
         self.assertNotIn('Catatan Kebijakan', html)
-        self.assertIn('bmt-table-footer', html)
-        for row in composition_rows(expected):
-            self.assertIn(row['Kategori'], html)
-            self.assertIn(row['Outstanding'], html)
-            self.assertIn(row['Persentase outstanding'], html)
+        self.assertNotIn('bmt-table-footer', html)
+        self.assertNotIn('<table',html)
+        self.assertEqual(html.count('class="ps-chart"'),2)
+        for row in expected['composition']:
+            if row['code']=='UNKNOWN' and row['contracts']==0:continue
+            self.assertIn(CATEGORIES[row['code']][0],html)
+            self.assertIn('data-value="'+str(row['outstanding_principal'])+'"',html)
         self.assertIn(rupiah(expected['kpis']['outstanding_principal']), html)
-        self.assertIn(str(expected['kpis']['contracts_with_arrears']) + ' kontrak menunggak', html)
-        self.assertIn(str(expected['npf_contracts']) + ' kontrak KL, D, M', html)
+        text=' '.join(item.value for item in app.markdown)
+        lancar=next(row for row in expected['composition'] if row['code']=='L')
+        self.assertIn('**'+str(lancar['contracts_with_arrears'])+'** kontrak Lancar yang menunggak',text)
+        self.assertIn('**'+str(expected['npf_contracts'])+'** kontrak KL/D/M',text)
         self.assertIn('Tanggal posisi belum dikonfirmasi', html)
-        for row in expected['context']['review']['rows']:
-            self.assertIn(row['financing_code'], html)
-            self.assertIn(rupiah(row['overdue_principal']), html)
+        self.assertIn('**'+str(expected['context']['review']['total'])+'** kontrak unik Perlu Ditinjau',text)
+        for row in expected['context']['review']['rows']:self.assertNotIn(row['financing_code'],html)
         return expected
 
     def test_filters_combination_and_reset(self):
@@ -135,10 +138,11 @@ class ExecutiveHomeTests(unittest.TestCase):
         self.assertEqual(len({r['financing_code'] for r in review['rows']}), 4)
         self.assertTrue(all('account_number' not in r and 'recorded_account_number' not in r for r in review['rows']))
 
-    def test_composition_toggle_keeps_kpis_and_review_scope(self):
+    def test_two_compositions_keep_kpis_and_review_scope(self):
         app = self.app()
         before = self.assert_data(app)
-        app.segmented_control[0].set_value('Jumlah Kontrak').run()
+        self.assertFalse(app.segmented_control)
+        self.assertEqual('\n'.join(h.value for h in app.get('html')).count('class="ps-chart"'),2)
         self.assert_data(app)
         after = get_active_kpis(connection_factory=self.factory, include_context=True)
         self.assertEqual(before['context']['review'], after['context']['review'])
@@ -151,10 +155,10 @@ class ExecutiveHomeTests(unittest.TestCase):
         app.run()
         self.assertFalse(app.exception)
         self.assertEqual(sum(b.disabled for b in app.button), 0)  # All executive pages are registered.
-        self.assertTrue(any('Model & Metodologi' in str(link.label) for link in app.get('page_link')))
-        app.text_input[0].set_value('Historis').run()
+        self.assertTrue(any(link.label=='Panduan Membaca Dashboard' for link in app.get('page_link')))
+        app.text_input[0].set_value('Evaluasi').run()
         self.assertFalse(app.exception)
-        self.assertTrue(any('Analisis Historis' in str(link.label) for link in app.get('page_link')))
+        self.assertTrue(any(link.label=='Evaluasi Pembiayaan Selesai' for link in app.get('page_link')))
         self.assertFalse(any(b.label == 'Riwayat & Tren' for b in app.button))
         next(b for b in app.button if b.label == 'Keluar').click().run()
         self.assertFalse(app.exception)

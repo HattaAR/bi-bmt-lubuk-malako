@@ -65,20 +65,22 @@ class MarketingPortfolioTests(unittest.TestCase):
                 self.assertEqual(detail['summary']['outstanding_principal'],g['kpis']['outstanding_principal'])
 
     def test_empty_zero_unknown_and_safe_markup(self):
-        from src.ui.executive.marketing import marketing_html
+        from src.ui.executive.marketing import composition_html,OUTSTANDING
+        from src.database.marketing_analysis import get_marketing_analysis
         r=self.read(marketing_id=18446744073709551615)
         self.assertEqual(r['status'],'empty_selection')
-        self.assertIn('Tidak ada kontrak',marketing_html(r))
+        self.assertFalse(get_marketing_analysis(marketing_id=18446744073709551615,connection_factory=self.factory)['groups'])
         self.portfolio([('L','1','0','0',0,0),('OTHER','1','100','2',1,1)])
         r=self.read();self.assertIsNone(r['totals']['npf_percent'])
         self.assertTrue(any(g['npf_reason']=='zero_outstanding' for g in r['groups']))
-        html=marketing_html(r)
-        self.assertIn('Outstanding nol',html)
-        self.assertIn('Kolektibilitas tidak dikenali',html)
+        current=get_marketing_analysis(connection_factory=self.factory)
+        html=composition_html(current,OUTSTANDING)
+        self.assertIn('Sisa pokok nol',html)
+        self.assertIn('Tidak dikenali: Rp100,00. Porsi 100,00%.',html)
         self.assertNotIn('NPF Gabungan (0,00%)',html)
-        r['groups'][0]['label']='<script>secret</script>'
-        self.assertNotIn('<script>secret',marketing_html(r))
-        self.assertIn('&lt;script&gt;',marketing_html(r))
+        current['groups'][0]['label']='<script>secret</script>'
+        self.assertNotIn('<script>secret',composition_html(current,OUTSTANDING))
+        self.assertIn('&lt;script&gt;',composition_html(current,OUTSTANDING))
 
     def test_snapshot_once_and_no_publication(self):
         from src.database.active_portfolio import current_active_publication

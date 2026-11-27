@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "report_rows": 5,
+  "source_workbooks": 7,
+  "aggregate_privacy_check": true,
+  "dates_and_split_counts_checked": true,
+  "protected_files_match_prior_baseline": 155,
+  "staging_unchanged": true,
+  "database_accessed": false,
+  "scoring_or_validation_executed": false,
+  "date_ranges_match_report": true,
+  "ranking_outputs_unchanged": true,
+  "protected_files_unchanged": 155
+}

@@ -1,7 +1,5 @@
 /* Unggah & Validasi only. Referensi desain UI: isi tiga tahap, shell putih–teal. */
 .st-key-admin_upload_redesign {gap:20px;min-width:0;container-type:inline-size;container-name:admin-upload;}
-.st-key-admin_upload_redesign .adm-header h1 {font-size:28px!important;line-height:36px;letter-spacing:-1px;}
-.st-key-admin_upload_redesign .adm-header p {font-size:13px;}
 .st-key-admin_upload_redesign .adm-stepper {gap:0;padding:0;border-bottom:1px solid var(--adm-border);background:transparent;}
 .st-key-admin_upload_redesign .adm-step {gap:10px;padding:12px 12px 14px 0;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;background:transparent;color:var(--adm-muted);}
 .st-key-admin_upload_redesign .adm-step.active {background:transparent;border-bottom-color:var(--adm-green);color:var(--adm-text);}

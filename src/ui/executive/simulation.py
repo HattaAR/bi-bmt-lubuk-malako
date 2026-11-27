@@ -72,12 +72,12 @@ def result_html(result,*,publication=None,code=None):
     return f'''<section {attributes} class="sm-result"><header><h2>Hasil Skenario</h2><span>Skenario aktif</span></header><div class="sm-estimate"><span>Estimasi Pokok per Bulan</span><p><strong>{rupiah(result['regular_principal'])}</strong><small>/ bulan ({result['months']} periode)</small></p></div><div class="sm-result-grid"><div><span>Pokok Dihitung</span><b>{rupiah(result['principal'])}</b></div><div><span>Jangka Waktu</span><b>{result['months']} bulan</b></div><div><span>Total Pokok Skenario</span><b>{rupiah(result['total_principal'])}</b></div></div><p class="sm-muted">Pembayaran terakhir: {rupiah(result['last_principal'])}. Pertama: {result['start_date']:%d-%m-%Y}.</p><div class="sm-warning">Belum mencakup margin, denda, dan biaya. Hasil merupakan simulasi pembayaran pokok, bukan persetujuan penjadwalan kembali.</div></section>'''
 
 
-def comparison_html(rows,*,publication=None):
+def comparison_html(rows,*,publication=None,motion_page='Simulasi Jadwal'):
     body=[]
     for row in rows:
         label=' <span class="sm-tag">Skenario Terpilih</span>' if row['selected'] else ''
         body.append(f'<tr data-selected="{str(row["selected"]).lower()}"><td>{row["months"]} bulan{label}</td><td>{rupiah(row["regular_principal"])}</td><td><span class="sm-relative">{percent(row["relative_percent"])}<i><b data-bmt-static style="width:{row["relative_percent"] or 0}%"></b></i></span></td><td>{rupiah(row["total_principal"])}</td></tr>')
-    attributes=scope_attributes({'publication':publication},'Simulasi Jadwal')
+    attributes=scope_attributes({'publication':publication},motion_page)
     return '<div '+attributes+' class="sm-table-scroll"><table><thead><tr><th>Jangka Waktu Skenario</th><th>Pokok Reguler per Bulan</th><th>Beban Relatif Bulanan</th><th>Total Pokok</th></tr></thead><tbody>'+''.join(body)+'</tbody></table></div><p class="sm-muted">Beban relatif memakai rata-rata pokok sebelum pembulatan, dibanding alternatif bulanan terbesar pada tabel ini. Bukan penghematan terhadap akad lama. Pembayaran terakhir menyesuaikan sisa pokok.</p>'
 
 

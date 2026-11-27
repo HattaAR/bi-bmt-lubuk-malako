@@ -41,7 +41,7 @@ class HistoryRedesignMySQLTests(HistoryTrendsMySQLTests):
     def test_detail_is_lazy_and_reopens_against_new_publication(self):
         from src.ui.executive.history_trends import detail_html,event_rows
         with patch('src.ui.executive.history_trends.detail_html',wraps=detail_html) as detail,patch('src.ui.executive.history_trends.event_rows',wraps=event_rows) as events:
-            app=self.app();app.switch_page('pages/executive/history_trends.py').run()
+            app=self.history_tab()
             self.assertFalse(app.exception);detail.assert_not_called();events.assert_not_called()
             self.assertEqual(len(app.dataframe),0);self.assertEqual(len(app.selectbox),0)
             stored=self.portfolio()

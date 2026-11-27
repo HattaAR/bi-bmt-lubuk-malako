@@ -84,14 +84,14 @@ class AuthUITests(unittest.TestCase):
             _, name, password = self.user(roles)
             app = self.login(self.app(), name, password)
             if roles == ("executive",):
-                self.assertTrue(any('<h1>Beranda</h1>' in item.value for item in app.get('html')))
+                self.assertTrue(any('<h1>Ringkasan Portofolio</h1>' in item.value for item in app.get('html')))
                 self.assertFalse(app.exception)
                 self.assertTrue(any("Belum ada publikasi" in item.value for item in app.info))
                 with self.assertRaises(ValueError):
                     app.switch_page("pages/admin/history.py")
             else:
                 app.switch_page("pages/executive/home.py").run()
-                self.assertTrue(any('<h1>Beranda</h1>' in item.value for item in app.get('html')))
+                self.assertTrue(any('<h1>Ringkasan Portofolio</h1>' in item.value for item in app.get('html')))
             self.assertFalse(app.exception)
 
     def test_cross_role_relogin_leaves_previous_roles_page(self):
@@ -102,7 +102,7 @@ class AuthUITests(unittest.TestCase):
             app.switch_page('pages/admin/history.py').run()
         next(button for button in app.button if button.label=='Keluar').click().run()
         app=self.login(app,executive,executive_password)
-        self.assertTrue(any('<h1>Beranda</h1>' in item.value for item in app.get('html')))
+        self.assertTrue(any('<h1>Ringkasan Portofolio</h1>' in item.value for item in app.get('html')))
         app.switch_page('pages/executive/quality.py').run()
         next(button for button in app.button if button.label=='Keluar').click().run()
         app=self.login(app,admin,password)

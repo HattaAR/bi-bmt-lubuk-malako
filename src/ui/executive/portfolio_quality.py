@@ -110,4 +110,4 @@ def render_quality(result):
         metric=st.segmented_control('Ukuran komposisi kolektibilitas',['Jumlah Kontrak','Outstanding'],
                     default=None,key='quality_composition_basis',label_visibility='collapsed',selection_mode='single',on_change=_retain_metric)
     st.html(quality_html(result,metric or 'Outstanding')+'<script>'+asset_text(ROOT/'assets/js/portfolio_quality.js')+'</script>',unsafe_allow_javascript=True)
-    st.page_link(ROOT/'pages/executive/monitoring.py',label='Buka Pemantauan & Prioritas',icon=':material/arrow_forward:')
+    st.page_link(ROOT/'pages/executive/monitoring.py',label='Buka Pemantauan Pembiayaan',icon=':material/arrow_forward:')

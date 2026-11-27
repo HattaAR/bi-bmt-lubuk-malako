@@ -71,6 +71,7 @@ class ActiveRow:
     contract_duration_days: int | None
     model_input_status: str
     optional: dict
+    source_installment_principal: Decimal | None = None
 
 
 @dataclass
@@ -282,9 +283,16 @@ def prepare_candidate(active_path=ACTIVE_FILE, reference_path=REFERENCE_FILE, *,
                 value = None
             optional[target_col] = value
 
+        installment=None
+        if 'angsuran_pokok' in raw:
+            try:installment=_optional_decimal(raw['angsuran_pokok'],20,2,True)
+            except (ValueError,InvalidOperation):
+                report('INSTALLMENT_PRINCIPAL_INVALID','warning','active',row_number,'angsuran_pokok',
+                    json.dumps({'reason':'Angsuran pokok sumber tidak valid; analitik NULL','raw':_raw(raw['angsuran_pokok'])}),
+                    'source_installment')
         rows.append(ActiveRow(row_number, account, codes.get("kode_group1"), codes.get("kode_group2"),
                               category, recorded_category, money, realization, maturity, duration,
-                              "ineligible" if invalid_model else "not_checked", optional))
+                              "ineligible" if invalid_model else "not_checked", optional, installment))
 
     report("POSITION_DATE_UNKNOWN", "warning", None, None, "position_date",
            "Tanggal posisi tetap NULL/unknown; tren posisi dan pengingat berbasis posisi dibatasi.", "position/trends")
@@ -310,6 +318,10 @@ def prepare_candidate(active_path=ACTIVE_FILE, reference_path=REFERENCE_FILE, *,
     identity = {"active": active.identity(), "reference": reference.identity(),
                 "mapping": mapping_version, "schema": SCHEMA_VERSION, "validation": VALIDATION_VERSION,
                 "source_system": SOURCE_SYSTEM}
+    # The optional extraction has its own identity; never enrich an existing
+    # published fact in place, even when source bytes are identical.
+    if any('angsuran_pokok' in raw for _,raw in active_rows):
+        identity['optional_installment_extraction']='source-installment-v1'
     reference_key = fingerprint({"reference": reference.identity(), "mapping": mapping_version,
                                  "schema": SCHEMA_VERSION, "validation": VALIDATION_VERSION})
     return Candidate(active, reference, mapping_version, SCHEMA_VERSION, VALIDATION_VERSION,

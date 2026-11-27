@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kualitas Portofolio — BI BMT Lubuk Malako</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#F8FAFC',
+              border: '#E2E8F0',
+              dark: '#1E293B',
+              darkHover: '#0F172A',
+              muted: '#64748B',
+              green: {
+                950: '#153018',
+                900: '#1f4e24',
+                800: '#285429',
+                700: '#2e7d32',
+                600: '#16A34A',
+                50: '#F0FDF4'
+              }
+            }
+          },
+          boxShadow: {
+            'soft': '0 2px 12px rgba(0, 0, 0, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .segment-bar {
+      transition: opacity 0.2s ease, transform 0.15s ease, filter 0.2s ease;
+    }
+    .segment-bar:hover {
+      filter: brightness(1.08);
+      cursor: pointer;
+    }
+    .dimmed {
+      opacity: 0.3 !important;
+    }
+    .highlight-active {
+      opacity: 1 !important;
+      position: relative;
+      z-index: 10;
+    }
+    .row-highlight {
+      background-color: #f1f8e9 !important;
+      outline: 2px solid #2e7d32;
+      outline-offset: -2px;
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slate-800 min-h-screen flex antialiased selection:bg-emerald-100 selection:text-emerald-900">
+<!-- SIDEBAR (Fixed Width ~240px) -->
+<aside class="w-[240px] bg-white border-r border-gray-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto z-20" data-purpose="sidebar">
+<div class="p-4">
+<!-- Logo & Organization Header -->
+<div class="flex items-center gap-3 pb-4 border-b border-gray-100">
+<img alt="Logo BMT El-Itqan Lubuk Malako" class="w-10 h-10 object-contain rounded-full border border-emerald-100 shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1WdLp02-4pVPhKGLN6de7HGl32KY-3KZqtq4EE6cmvriylYu4BpRgi-22_VWWjmyprcoCrqClNQJQ8jWpVAJFd6Rvo05z3hlRgRYG-qBPkt6M2klpBwpEWQSjEwuig_WjyyzNk-vKqVofOaVu69Jw7MN9nGBnc5bG_z_Dv_5AtTHPeJfaQYx1fLP4aq0o5ej9lLkSaYXzmdrtiGneWpvOiH-WKCMfQxPPoQ4cwKWZ62-OvVIX4Eq1nLvp3_7QuL5JZd9dTaeqLCpz0"/>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-sm tracking-tight text-slate-900 truncate">BI BMT Lubuk Malako</span>
+<span class="text-xs text-slate-500 font-medium truncate">Pimpinan / Eksekutif</span>
+</div>
+</div>
+<!-- Search Input -->
+<div class="mt-4 mb-4">
+<div class="relative">
+<svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-gray-200 text-slate-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-700 focus:bg-white transition-all" placeholder="Cari menu &amp; laporan..." type="text"/>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1">
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 mb-2">NAVIGASI UTAMA</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#beranda">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="14"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="14"></rect>
+</svg>
+<span class="truncate">Beranda</span>
+</a>
+<!-- Active Menu -->
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#1E291F] text-white font-semibold text-xs shadow-sm transition-colors" href="#kualitas-portofolio">
+<svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Kualitas Portofolio</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#pemantauan-prioritas">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Pemantauan &amp; Prioritas</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#konsentrasi-portofolio">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Konsentrasi Portofolio</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#portofolio-marketing">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Portofolio Marketing</span>
+</a>
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 pt-4 mb-2">ANALISIS &amp; PROYEKSI</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#analisis-historis">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Analisis Historis</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#simulasi-jadwal">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Simulasi Jadwal</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#riwayat-tren">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Riwayat &amp; Tren</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#model-metodologi">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Model &amp; Metodologi</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-3.5 border-t border-gray-200 bg-slate-50/70">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-emerald-900 text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 ring-2 ring-emerald-100">
+          PM
+        </div>
+<div class="truncate">
+<div class="text-xs font-semibold text-slate-900 truncate">Pimpinan Utama</div>
+<div class="text-[10px] text-slate-500 truncate">KSPPS BMT Lubuk Malako</div>
+</div>
+</div>
+<button class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors shrink-0" title="Keluar dari sistem" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</aside>
+<!-- MAIN SCROLLABLE CONTAINER -->
+<main class="flex-1 min-h-screen h-auto overflow-y-auto px-8 py-6 pb-24 w-full max-w-[1440px] mx-auto">
+<!-- TOP BAR & BREADCRUMB -->
+<header class="mb-6 space-y-4">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div>
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex items-center gap-1.5 mb-1">
+<span class="hover:text-slate-800 transition-colors">Pimpinan</span>
+<svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="font-semibold text-slate-900">Kualitas Portofolio</span>
+</nav>
+<h1 class="text-[26px] font-bold tracking-tight text-slate-900">Kualitas Portofolio</h1>
+<p class="text-xs text-slate-500 mt-0.5">Komposisi kolektibilitas, outstanding, dan tunggakan pembiayaan aktif.</p>
+</div>
+<!-- Metadata Box -->
+<div class="flex items-center gap-2 flex-wrap justify-end">
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-slate-700 shadow-sm">
+<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Ekspor data: <strong class="font-semibold text-slate-900">Juli 2026</strong></span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-slate-700 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span>Tanggal posisi: <span class="text-slate-400 italic">belum dikonfirmasi</span></span>
+</div>
+<span class="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-md text-[11px] font-semibold">
+          Data ilustrasi
+        </span>
+</div>
+</div>
+<!-- FILTER BAR -->
+<section class="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-gray-200 shadow-sm">
+<div class="flex items-center gap-3 flex-wrap">
+<div class="flex items-center gap-2 text-xs text-slate-600">
+<label class="font-medium text-slate-900" for="filter-marketing-qp">Marketing:</label>
+<select class="text-xs font-medium py-1.5 px-3 rounded-lg border-gray-200 bg-slate-50 text-slate-800 focus:ring-1 focus:ring-emerald-700 focus:outline-none focus:bg-white" id="filter-marketing-qp">
+<option value="all">Semua Marketing</option>
+<option value="A">Marketing A</option>
+<option value="B">Marketing B</option>
+<option value="C">Marketing C</option>
+<option value="D">Marketing D</option>
+</select>
+</div>
+<span class="text-gray-300">|</span>
+<div class="flex items-center gap-2 text-xs text-slate-600">
+<label class="font-medium text-slate-900" for="filter-sektor-qp">Sektor:</label>
+<select class="text-xs font-medium py-1.5 px-3 rounded-lg border-gray-200 bg-slate-50 text-slate-800 focus:ring-1 focus:ring-emerald-700 focus:outline-none focus:bg-white" id="filter-sektor-qp">
+<option value="all">Semua Sektor</option>
+<option value="pertanian">Perkebunan &amp; Pertanian</option>
+<option value="perdagangan">Perdagangan / UMKM</option>
+<option value="jasa">Jasa &amp; Konsumsi</option>
+</select>
+</div>
+</div>
+<button class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors" onclick="window.resetHighlights()" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+        Reset Filter
+      </button>
+</section>
+</header>
+<!-- 2 MAIN PANELS: NPF PANEL (Left ~30%) & COMPOSITION BAR CHART (Right ~70%) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6 items-stretch">
+<!-- PANEL NPF (~30% / 4 Cols) -->
+<article class="lg:col-span-4 bg-white rounded-xl border border-gray-200 border-l-4 border-l-[#2e7d32] p-6 shadow-sm flex flex-col justify-between relative">
+<div class="space-y-4">
+<div>
+<!-- Header with Info Tooltip -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="text-[11px] font-semibold tracking-wider uppercase text-slate-500">Rasio NPF</span>
+<!-- Tooltip Interaktif -->
+<div class="relative group cursor-pointer inline-flex items-center">
+<svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-700 transition-colors" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<div class="absolute bottom-full left-0 mb-1.5 hidden group-hover:flex flex-col bg-slate-900 text-white text-[11px] rounded-lg p-2.5 shadow-xl w-64 z-30 pointer-events-none">
+<span class="font-semibold text-emerald-300 mb-0.5">Rumus Rasio NPF:</span>
+<span class="font-mono bg-slate-800 px-1.5 py-1 rounded text-slate-200 text-[10px]">Rp57,7 juta ÷ Rp842,5 juta × 100%</span>
+<span class="text-slate-400 mt-1 text-[10px] leading-tight">Mencerminkan rasio pembiayaan bermasalah terhadap total portofolio aktif.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Big KPI Value (~40px) -->
+<div class="flex items-baseline gap-2 mt-2">
+<span class="text-[40px] font-extrabold tracking-tight text-slate-900 leading-none">6,85%</span>
+</div>
+<p class="text-xs text-slate-500 mt-2 leading-relaxed">Porsi outstanding KL, D, dan M terhadap total saldo pokok pembiayaan aktif.</p>
+</div>
+<!-- Divider & Details -->
+<div class="pt-4 border-t border-slate-100 space-y-2.5 text-xs">
+<div class="flex justify-between items-center">
+<span class="text-slate-500">Outstanding KL, D, M</span>
+<span class="font-semibold text-slate-900 tabular-nums">Rp57,7 juta</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-slate-500">Total outstanding</span>
+<span class="font-semibold text-slate-900 tabular-nums">Rp842,5 juta</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-slate-500">Kontrak KL, D, M</span>
+<span class="font-semibold text-slate-900 tabular-nums">35 dari 427 kontrak</span>
+</div>
+</div>
+</div>
+<!-- Bottom Reference Info with Tooltip -->
+<div class="pt-4 mt-4 border-t border-slate-100">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-1.5">
+<span class="font-medium text-slate-700">Acuan analisis: <strong class="text-slate-900 font-semibold">5%</strong></span>
+<div class="relative group cursor-pointer inline-flex items-center">
+<svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-colors" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<div class="absolute bottom-full left-0 mb-1.5 hidden group-hover:block bg-slate-900 text-white text-[11px] rounded-lg p-2 shadow-lg w-56 z-30 pointer-events-none">
+                Acuan ini merupakan patokan analitis pembanding internal, bukan penetapan kesehatan BMT secara keseluruhan.
+              </div>
+</div>
+</div>
+<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium border border-slate-200">Pembanding</span>
+</div>
+<p class="text-[11px] text-slate-400 mt-1 italic">Bukan penetapan kesehatan BMT secara keseluruhan.</p>
+</div>
+</article>
+<!-- COMPOSITION BAR CHART PANEL (~70% / 8 Cols) -->
+<article class="lg:col-span-8 bg-white rounded-xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between relative" id="composition-panel">
+<!-- Dynamic Floating Tooltip for Bar Segments -->
+<div class="absolute hidden bg-slate-900 text-white text-xs rounded-lg py-1.5 px-3 shadow-xl z-50 pointer-events-none transform -translate-x-1/2 -translate-y-full mb-2" id="chart-tooltip">
+<div class="font-semibold text-emerald-300" id="tooltip-title">Kategori</div>
+<div class="text-[11px] text-slate-200 mt-0.5" id="tooltip-desc">Detail</div>
+</div>
+<div>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+<div>
+<h2 class="text-base font-bold text-slate-900">Jumlah Kontrak vs Outstanding</h2>
+<p class="text-xs text-slate-500 mt-0.5">Lihat perbedaan porsi kolektibilitas menurut jumlah dan nominal.</p>
+</div>
+<!-- Clear Highlight Button (Toggled via JS) -->
+<button class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors" id="btn-clear-highlight" onclick="window.resetHighlights()" type="button">
+<svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+            Hapus sorotan
+          </button>
+</div>
+<!-- 2 Stacked 100% Horizontal Bars -->
+<div class="space-y-5 my-5">
+<!-- Batang 1: Jumlah Kontrak -->
+<div>
+<div class="flex justify-between items-center text-xs mb-1.5">
+<span class="font-semibold text-slate-800">Jumlah Kontrak (Total 427)</span>
+<span class="text-slate-500 text-[11px]">Lancar 91,8% · Bermasalah 8,2%</span>
+</div>
+<div class="w-full h-6 rounded-md flex overflow-hidden bg-slate-100 p-0.5 gap-0.5 border border-slate-200/60" id="bar-kontrak">
+<!-- Lancar -->
+<div class="segment-bar bg-[#2E7D32] h-full rounded-sm transition-all" data-category="lancar" data-kontrak="392 kontrak (91,8%)" data-label="Lancar" data-nominal="Rp784,8 juta (93,2%)" style="width: 91.8%"></div>
+<!-- Kurang Lancar -->
+<div class="segment-bar bg-[#F59E0B] h-full rounded-sm transition-all" data-category="kl" data-kontrak="20 kontrak (4,7%)" data-label="Kurang Lancar" data-nominal="Rp32,5 juta (3,9%)" style="width: 4.68%"></div>
+<!-- Diragukan -->
+<div class="segment-bar bg-[#EA580C] h-full rounded-sm transition-all" data-category="diragukan" data-kontrak="10 kontrak (2,3%)" data-label="Diragukan" data-nominal="Rp16,2 juta (1,9%)" style="width: 2.34%"></div>
+<!-- Macet -->
+<div class="segment-bar bg-[#DC2626] h-full rounded-sm transition-all" data-category="macet" data-kontrak="5 kontrak (1,2%)" data-label="Macet" data-nominal="Rp9,0 juta (1,1%)" style="width: 1.17%"></div>
+</div>
+</div>
+<!-- Batang 2: Outstanding -->
+<div>
+<div class="flex justify-between items-center text-xs mb-1.5">
+<span class="font-semibold text-slate-800">Outstanding (Total Rp842,5 Juta)</span>
+<span class="text-slate-500 text-[11px]">Lancar 93,2% · Bermasalah 6,8%</span>
+</div>
+<div class="w-full h-6 rounded-md flex overflow-hidden bg-slate-100 p-0.5 gap-0.5 border border-slate-200/60" id="bar-outstanding">
+<!-- Lancar -->
+<div class="segment-bar bg-[#2E7D32] h-full rounded-sm transition-all" data-category="lancar" data-kontrak="392 kontrak (91,8%)" data-label="Lancar" data-nominal="Rp784,8 juta (93,2%)" style="width: 93.15%"></div>
+<!-- Kurang Lancar -->
+<div class="segment-bar bg-[#F59E0B] h-full rounded-sm transition-all" data-category="kl" data-kontrak="20 kontrak (4,7%)" data-label="Kurang Lancar" data-nominal="Rp32,5 juta (3,9%)" style="width: 3.86%"></div>
+<!-- Diragukan -->
+<div class="segment-bar bg-[#EA580C] h-full rounded-sm transition-all" data-category="diragukan" data-kontrak="10 kontrak (2,3%)" data-label="Diragukan" data-nominal="Rp16,2 juta (1,9%)" style="width: 1.92%"></div>
+<!-- Macet -->
+<div class="segment-bar bg-[#DC2626] h-full rounded-sm transition-all" data-category="macet" data-kontrak="5 kontrak (1,2%)" data-label="Macet" data-nominal="Rp9,0 juta (1,1%)" style="width: 1.07%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Legend Table -->
+<div class="pt-3 border-t border-slate-100">
+<div class="overflow-x-auto">
+<table class="w-full text-xs text-left" id="legend-table">
+<thead class="text-slate-500 border-b border-slate-100 text-[11px]">
+<tr>
+<th class="pb-2 font-medium">Kategori</th>
+<th class="pb-2 text-right font-medium">Porsi Kontrak</th>
+<th class="pb-2 text-right font-medium">Porsi Outstanding</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100/70">
+<!-- Lancar -->
+<tr class="legend-row cursor-pointer hover:bg-slate-50 transition-colors text-slate-700" data-category="lancar">
+<td class="py-2 font-medium flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-[#2E7D32] shrink-0"></span>
+<span class="font-semibold text-slate-900">Lancar</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-slate-900">91,8%</span> <span class="text-slate-400 text-[11px]">(392 kontrak)</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-slate-900">93,2%</span> <span class="text-slate-400 text-[11px]">(Rp784,8 juta)</span>
+</td>
+</tr>
+<!-- Kurang Lancar -->
+<tr class="legend-row cursor-pointer hover:bg-slate-50 transition-colors text-slate-700" data-category="kl">
+<td class="py-2 font-medium flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B] shrink-0"></span>
+<span class="font-semibold text-slate-900">Kurang Lancar</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-slate-900">4,7%</span> <span class="text-slate-400 text-[11px]">(20 kontrak)</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-slate-900">3,9%</span> <span class="text-slate-400 text-[11px]">(Rp32,5 juta)</span>
+</td>
+</tr>
+<!-- Diragukan -->
+<tr class="legend-row cursor-pointer hover:bg-slate-50 transition-colors text-slate-700" data-category="diragukan">
+<td class="py-2 font-medium flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-[#EA580C] shrink-0"></span>
+<span class="font-semibold text-slate-900">Diragukan</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-slate-900">2,3%</span> <span class="text-slate-400 text-[11px]">(10 kontrak)</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-slate-900">1,9%</span> <span class="text-slate-400 text-[11px]">(Rp16,2 juta)</span>
+</td>
+</tr>
+<!-- Macet -->
+<tr class="legend-row cursor-pointer hover:bg-slate-50 transition-colors text-slate-700" data-category="macet">
+<td class="py-2 font-medium flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-[#DC2626] shrink-0"></span>
+<span class="font-semibold text-slate-900">Macet</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-[#DC2626]">1,2%</span> <span class="text-slate-400 text-[11px]">(5 kontrak)</span>
+</td>
+<td class="py-2 text-right tabular-nums">
+<span class="font-semibold text-[#DC2626]">1,1%</span> <span class="text-slate-400 text-[11px]">(Rp9,0 juta)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</article>
+</section>
+<!-- TABEL RINCIAN PER KOLEKTIBILITAS (FULL WIDTH) -->
+<section class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-8" id="rincian-section">
+<div class="pb-4 border-b border-gray-100 mb-4">
+<h2 class="text-base font-bold text-slate-900">Rincian per Kolektibilitas</h2>
+<p class="text-xs text-slate-500 mt-0.5">Rincian portofolio, porsi pembiayaan, dan tunggakan pokok tertagih.</p>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-xs" id="table-kolektibilitas">
+<thead>
+<tr class="bg-[#f1f6e4]/60 text-slate-700 font-semibold border-b border-gray-200">
+<th class="py-3 px-4" scope="col">Kolektibilitas</th>
+<th class="py-3 px-4 text-right" scope="col">Jumlah Kontrak</th>
+<th class="py-3 px-4 text-right" scope="col">Outstanding</th>
+<th class="py-3 px-4 text-right" scope="col">Tunggakan Pokok</th>
+<th class="py-3 px-4 text-center" scope="col">Aksi</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-100 text-slate-700">
+<!-- Row 1: Lancar -->
+<tr class="detail-row hover:bg-slate-50/70 transition-colors h-[50px]" data-category="lancar">
+<td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#2E7D32]"></span>
+              Lancar
+            </td>
+<td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">392</td>
+<td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp784,8 juta</td>
+<td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">Rp8,4 juta</td>
+<td class="py-3 px-4 text-center">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-prioritas">
+                Lihat Pembiayaan →
+              </a>
+</td>
+</tr>
+<!-- Row 2: Kurang Lancar -->
+<tr class="detail-row hover:bg-slate-50/70 transition-colors h-[50px]" data-category="kl">
+<td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
+              Kurang Lancar
+            </td>
+<td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">20</td>
+<td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp32,5 juta</td>
+<td class="py-3 px-4 text-right font-medium text-amber-800 tabular-nums">Rp7,0 juta</td>
+<td class="py-3 px-4 text-center">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-prioritas">
+                Lihat Pembiayaan →
+              </a>
+</td>
+</tr>
+<!-- Row 3: Diragukan -->
+<tr class="detail-row hover:bg-slate-50/70 transition-colors h-[50px]" data-category="diragukan">
+<td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#EA580C]"></span>
+              Diragukan
+            </td>
+<td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">10</td>
+<td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp16,2 juta</td>
+<td class="py-3 px-4 text-right font-medium text-orange-700 tabular-nums">Rp7,0 juta</td>
+<td class="py-3 px-4 text-center">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-prioritas">
+                Lihat Pembiayaan →
+              </a>
+</td>
+</tr>
+<!-- Row 4: Macet -->
+<tr class="detail-row hover:bg-slate-50/70 transition-colors h-[50px]" data-category="macet">
+<td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span>
+              Macet
+            </td>
+<td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">5</td>
+<td class="py-3 px-4 text-right font-bold text-[#DC2626] tabular-nums">Rp9,0 juta</td>
+<td class="py-3 px-4 text-right font-bold text-[#DC2626] tabular-nums">Rp6,0 juta</td>
+<td class="py-3 px-4 text-center">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-prioritas">
+                Lihat Pembiayaan →
+              </a>
+</td>
+</tr>
+<!-- Row 5: Total -->
+<tr class="bg-gray-50/70 border-t-2 border-gray-300 font-bold text-slate-900 h-[50px]">
+<td class="py-3.5 px-4 font-extrabold text-slate-900">Total</td>
+<td class="py-3.5 px-4 text-right font-extrabold tabular-nums">427</td>
+<td class="py-3.5 px-4 text-right font-extrabold tabular-nums">Rp842,5 juta</td>
+<td class="py-3.5 px-4 text-right font-extrabold tabular-nums">Rp28,4 juta</td>
+<td class="py-3.5 px-4 text-center text-gray-400 font-medium">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Footnote -->
+<div class="mt-3.5 pt-3 border-t border-gray-100 text-[11px] text-slate-500">
+      Catatan: Tunggakan pokok adalah pokok kewajiban tertagih dan bukan merupakan pembilang formula NPF.
+    </div>
+</section>
+<!-- TEMUAN UTAMA (Amber/Emerald Minimal Strip) -->
+<section class="bg-white border border-gray-200 rounded-xl p-4 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200/80 rounded-md text-[11px] font-semibold uppercase tracking-wider shrink-0">Temuan Utama</span>
+<p class="text-xs text-slate-700 leading-relaxed font-medium">
+        Kurang Lancar menyumbang <span class="font-bold text-slate-900">Rp32,5 juta</span> dari <span class="font-bold text-slate-900">Rp57,7 juta</span> outstanding KL, D, dan M.
+      </p>
+</div>
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto" href="#pemantauan-prioritas">
+      Buka Pemantauan &amp; Prioritas →
+    </a>
+</section>
+<!-- FOOTER NOTE METODOLOGI -->
+<footer class="pt-2">
+<div class="bg-emerald-50/40 border border-emerald-900/10 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span><strong class="text-slate-900 font-semibold">Catatan:</strong> Kolektibilitas mengikuti data ekspor BMT. Perhitungan menggunakan cakupan data dan filter yang sedang dipilih.</span>
+</div>
+<div class="text-[11px] text-slate-500 sm:text-right shrink-0">
+<a class="font-semibold text-emerald-800 hover:text-emerald-950 underline underline-offset-2" href="#model-metodologi">Lihat Model &amp; Metodologi</a>
+</div>
+</div>
+</footer>
+</main>
+<!-- JAVASCRIPT LOGIC UNTUK INTERAKSI HIGHLIGHT & TOOLTIP -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    let activeCategory = null;
+
+    const segments = document.querySelectorAll('.segment-bar');
+    const legendRows = document.querySelectorAll('.legend-row');
+    const detailRows = document.querySelectorAll('.detail-row');
+    const btnClear = document.getElementById('btn-clear-highlight');
+    const tooltip = document.getElementById('chart-tooltip');
+    const tooltipTitle = document.getElementById('tooltip-title');
+    const tooltipDesc = document.getElementById('tooltip-desc');
+    const compositionPanel = document.getElementById('composition-panel');
+
+    // Tooltip handler
+    function showTooltip(e, label, kontrak, nominal) {
+      if (!tooltip) return;
+      tooltipTitle.textContent = label;
+      tooltipDesc.innerHTML = `Kontrak: <strong>${kontrak}</strong><br/>Outstanding: <strong>${nominal}</strong>`;
+      
+      const panelRect = compositionPanel.getBoundingClientRect();
+      const left = e.clientX - panelRect.left;
+      const top = e.clientY - panelRect.top;
+      
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+      tooltip.classList.remove('hidden');
+    }
+
+    function hideTooltip() {
+      if (tooltip) tooltip.classList.add('hidden');
+    }
+
+    // Apply visual highlight
+    function applyHighlight(category) {
+      if (!category) {
+        // Reset all
+        segments.forEach(s => s.classList.remove('dimmed', 'highlight-active'));
+        legendRows.forEach(r => r.classList.remove('dimmed', 'bg-slate-100', 'font-bold'));
+        detailRows.forEach(r => r.classList.remove('row-highlight'));
+        if (btnClear) btnClear.classList.add('hidden');
+        activeCategory = null;
+        return;
+      }
+
+      activeCategory = category;
+      if (btnClear) btnClear.classList.remove('hidden');
+
+      // Segments
+      segments.forEach(s => {
+        if (s.dataset.category === category) {
+          s.classList.add('highlight-active');
+          s.classList.remove('dimmed');
+        } else {
+          s.classList.add('dimmed');
+          s.classList.remove('highlight-active');
+        }
+      });
+
+      // Legend Rows
+      legendRows.forEach(r => {
+        if (r.dataset.category === category) {
+          r.classList.add('bg-slate-100', 'font-semibold');
+          r.classList.remove('dimmed');
+        } else {
+          r.classList.add('dimmed');
+          r.classList.remove('bg-slate-100', 'font-semibold');
+        }
+      });
+
+      // Table Detail Rows
+      detailRows.forEach(r => {
+        if (r.dataset.category === category) {
+          r.classList.add('row-highlight');
+        } else {
+          r.classList.remove('row-highlight');
+        }
+      });
+    }
+
+    // Global reset
+    window.resetHighlights = function() {
+      applyHighlight(null);
+    };
+
+    // Attach listeners to segments
+    segments.forEach(seg => {
+      seg.addEventListener('mouseenter', (e) => {
+        if (!activeCategory) {
+          const cat = seg.dataset.category;
+          segments.forEach(s => s.classList.toggle('dimmed', s.dataset.category !== cat));
+          legendRows.forEach(r => r.classList.toggle('dimmed', r.dataset.category !== cat));
+        }
+        showTooltip(e, seg.dataset.label, seg.dataset.kontrak, seg.dataset.nominal);
+      });
+
+      seg.addEventListener('mousemove', (e) => {
+        const panelRect = compositionPanel.getBoundingClientRect();
+        tooltip.style.left = `${e.clientX - panelRect.left}px`;
+        tooltip.style.top = `${e.clientY - panelRect.top}px`;
+      });
+
+      seg.addEventListener('mouseleave', () => {
+        if (!activeCategory) {
+          segments.forEach(s => s.classList.remove('dimmed'));
+          legendRows.forEach(r => r.classList.remove('dimmed'));
+        }
+        hideTooltip();
+      });
+
+      seg.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cat = seg.dataset.category;
+        if (activeCategory === cat) {
+          applyHighlight(null);
+        } else {
+          applyHighlight(cat);
+          const targetRow = document.querySelector(`.detail-row[data-category="${cat}"]`);
+          if (targetRow) {
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    });
+
+    // Attach listeners to legend rows
+    legendRows.forEach(row => {
+      row.addEventListener('mouseenter', () => {
+        if (!activeCategory) {
+          const cat = row.dataset.category;
+          segments.forEach(s => s.classList.toggle('dimmed', s.dataset.category !== cat));
+          legendRows.forEach(r => r.classList.toggle('dimmed', r.dataset.category !== cat));
+        }
+      });
+
+      row.addEventListener('mouseleave', () => {
+        if (!activeCategory) {
+          segments.forEach(s => s.classList.remove('dimmed'));
+          legendRows.forEach(r => r.classList.remove('dimmed'));
+        }
+      });
+
+      row.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cat = row.dataset.category;
+        if (activeCategory === cat) {
+          applyHighlight(null);
+        } else {
+          applyHighlight(cat);
+          const targetRow = document.querySelector(`.detail-row[data-category="${cat}"]`);
+          if (targetRow) {
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    });
+  });
+</script>
+</body></html>

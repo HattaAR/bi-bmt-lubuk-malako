@@ -22,3 +22,13 @@
 .bmt-page-loading[data-layout=simple] .bmt-loading-cards { display:none; }
 @media(max-width:1100px) { .bmt-page-loading[data-layout=quality] .bmt-loading-cards { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .bmt-page-loading *, .bmt-motion-composition { animation:none!important;transition:none!important; } }
+/* Paint-only feedback for the four revised pages; never animate dimensions,
+   focus outlines, sidebar, input geometry, or table rows. */
+:is(.st-key-portfolio_summary,.st-key-monitor_redesign,.st-key-executive_maturity,.st-key-concentration_analysis) :is(button,a,[role=tab]),
+body:has(.st-key-monitor_redesign) .st-key-monitor_detail_body :is(button,a) {
+  transition:background-color 120ms ease-out,border-color 120ms ease-out,color 120ms ease-out;
+}
+@media(prefers-reduced-motion:reduce) {
+ :is(.st-key-portfolio_summary,.st-key-monitor_redesign,.st-key-executive_maturity,.st-key-concentration_analysis) :is(button,a,[role=tab]),
+ body:has(.st-key-monitor_redesign) .st-key-monitor_detail_body :is(button,a) {transition:none!important;}
+}

@@ -60,7 +60,7 @@ class HistoricalAuditTests(unittest.TestCase):
         from src.ui.executive.historical import analysis_html
         html=analysis_html(summary())
         self.assertIn('record bertanggal valid',html)
-        self.assertIn('Record Layak',html)
+        self.assertIn('record layak',html)
         self.assertNotIn('kontrak layak',html)
         self.assertIn('Identitas kontrak unik belum tersedia',html)
         from src.services.methodology import DEFINITIONS

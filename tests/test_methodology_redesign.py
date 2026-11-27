@@ -50,5 +50,18 @@ class MethodologyLazyTests(unittest.TestCase):
             self.assertFalse(app.exception);self.assertEqual(configuration.call_count,1)
             app.session_state['methodology_configuration']=False;app.run();self.assertEqual(configuration.call_count,1)
 
+    def test_date_explainer_remains_available_with_shared_header(self):
+        from src.ui.executive.methodology import TABS
+
+        app = self.page()
+        app.session_state['methodology_tabs'] = TABS[2]
+        app.run()
+        self.assertFalse(any('mm-dates' in node.value for node in app.get('html')))
+        app.session_state['methodology_dates'] = True
+        app.run()
+        self.assertFalse(app.exception)
+        html = next(node.value for node in app.get('html') if 'class="mm-section mm-dates"' in node.value)
+        for label in ('Tanggal posisi', 'Waktu ekspor', 'Waktu unggah', 'Waktu publikasi'):
+            self.assertIn(label, html)
 
 if __name__=='__main__':unittest.main()

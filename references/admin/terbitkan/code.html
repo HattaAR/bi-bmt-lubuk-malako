@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Unggah &amp; Validasi Data — Admin BI BMT Lubuk Malako</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            brand: {
+              canvas: '#F8FAFC',
+              border: '#E2E8F0',
+              text: '#1E293B',
+              muted: '#64748B',
+              emerald: {
+                950: '#153018',
+                900: '#1f4e24',
+                800: '#285429',
+                700: '#2e7d32',
+                600: '#16A34A',
+                50: '#F0FDF4'
+              }
+            },
+            primary: '#1f4e24',
+            'primary-dark': '#153018',
+            'primary-light': '#2e7d32'
+          },
+          boxShadow: {
+            'card': '0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02)',
+          }
+        }
+      }
+    }
+  </script>
+<meta content="web_dashboard" name="shell-type"/>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slate-800 min-h-screen flex antialiased">
+<!-- SIDEBAR (Fixed Width 240px) -->
+<aside class="w-[240px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto z-20" data-purpose="sidebar">
+<div class="p-4 flex flex-col gap-5">
+<!-- Logo & Admin Sub-label -->
+<div class="flex items-center gap-3 pb-4 border-b border-gray-100">
+<img alt="Logo BMT El-Itqan Lubuk Malako" class="w-10 h-10 object-contain rounded-full border border-emerald-100 shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1WdLp02-4pVPhKGLN6de7HGl32KY-3KZqtq4EE6cmvriylYu4BpRgi-22_VWWjmyprcoCrqClNQJQ8jWpVAJFd6Rvo05z3hlRgRYG-qBPkt6M2klpBwpEWQSjEwuig_WjyyzNk-vKqVofOaVu69Jw7MN9nGBnc5bG_z_Dv_5AtTHPeJfaQYx1fLP4aq0o5ej9lLkSaYXzmdrtiGneWpvOiH-WKCMfQxPPoQ4cwKWZ62-OvVIX4Eq1nLvp3_7QuL5JZd9dTaeqLCpz0"/>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-sm tracking-tight text-slate-900 truncate">BI BMT Lubuk Malako</span>
+<span class="text-xs text-emerald-700 font-semibold truncate flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          Admin Sistem BI
+        </span>
+</div>
+</div>
+<!-- Navigation Links for Admin -->
+<nav class="space-y-1">
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 mb-2">PENGELOLAAN DATA</p>
+<a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-[#1f4e24] text-white font-semibold text-xs shadow-sm transition-colors" href="#unggah-data">
+<span class="material-symbols-outlined text-[18px] text-emerald-200">upload_file</span>
+<span class="truncate">Unggah &amp; Validasi Data</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#riwayat-unggahan">
+<span class="material-symbols-outlined text-[18px] text-slate-400">history</span>
+<span class="truncate">Riwayat Unggahan</span>
+</a>
+</nav>
+</div>
+<!-- Admin Footer Profile -->
+<div class="p-3.5 border-t border-gray-200 bg-slate-50/70">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-slate-800 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0 ring-2 ring-emerald-100">
+          AD
+        </div>
+<div class="truncate">
+<div class="text-xs font-semibold text-slate-900 truncate">Administrator</div>
+<div class="text-[10px] text-slate-500 truncate">KSPPS BMT Lubuk Malako</div>
+</div>
+</div>
+<button class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors shrink-0" title="Keluar dari sistem admin" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</aside>
+<!-- MAIN VIEWPORT -->
+<main class="flex-1 min-h-screen px-10 py-8 max-w-[1440px] mx-auto w-full flex flex-col gap-6">
+<div class="flex flex-col w-full space-y-6">
+<!-- 1. HEADER & BREADCRUMB -->
+<header class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+<div>
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-slate-500 mb-1.5">
+<span>Admin</span>
+<span class="text-slate-400">/</span>
+<span class="text-slate-700 font-medium">Unggah &amp; Validasi Data</span>
+</nav>
+<h1 class="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">Unggah &amp; Validasi Data</h1>
+<p class="text-sm text-slate-500 mt-1 font-body">Periksa file pembiayaan sebelum digunakan pada dashboard.</p>
+</div>
+<div class="flex items-center gap-2 self-start sm:self-auto shrink-0 pt-1">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          Workspace Admin Aktif
+        </span>
+</div>
+</header>
+<!-- 2. INDIKATOR TAHAPAN (STEPPER 3 TAHAP) -->
+<section aria-label="Alur Validasi Data" class="w-full"><div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Tahap 1: Selesai -->
+<a class="flex items-center gap-3.5 p-4 rounded-xl bg-white border border-slate-200 shadow-card hover:bg-slate-50/80 transition-colors" href="#tahap-1">
+<div class="w-9 h-9 rounded-full bg-[#1f4e24] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</div>
+<div class="min-w-0">
+<p class="font-bold text-sm text-slate-900 truncate">Tahap 1: Unggah File</p>
+<p class="text-xs text-slate-500 truncate font-body">Informasi laporan &amp; berkas Excel</p>
+</div>
+</a>
+<!-- Tahap 2: Selesai -->
+<a class="flex items-center gap-3.5 p-4 rounded-xl bg-white border border-slate-200 shadow-card hover:bg-slate-50/80 transition-colors" href="#tahap-2">
+<div class="w-9 h-9 rounded-full bg-[#1f4e24] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">check</span>
+</div>
+<div class="min-w-0">
+<p class="font-bold text-sm text-slate-900 truncate">Tahap 2: Periksa Data</p>
+<p class="text-xs text-slate-500 truncate font-body">427 baris terbaca • Siap diterbitkan</p>
+</div>
+</a>
+<!-- Tahap 3: Aktif -->
+<div class="flex items-center gap-3.5 p-4 rounded-xl bg-[#1f4e24] text-white shadow-md relative overflow-hidden">
+<div class="w-9 h-9 rounded-full bg-white text-[#1f4e24] flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+      3
+    </div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<p class="font-bold text-sm text-white truncate">Tahap 3: Terbitkan</p>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white uppercase tracking-wider">Aktif</span>
+</div>
+<p class="text-xs text-emerald-100 truncate font-body">Pembaruan ke dashboard BI</p>
+</div>
+</div>
+</div></section>
+<!-- 3. KARTU RINGKASAN FILE & METADATA -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+<div>
+<h2 class="text-xl font-bold text-slate-900 tracking-tight">Konfirmasi Data untuk Dashboard</h2>
+<p class="text-sm text-slate-500 mt-0.5 font-body">Tinjau ringkasan dan dampak penerbitan sebelum melanjutkan.</p>
+</div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200/80 shadow-sm">
+      Contoh tampilan penerbitan
+    </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+      Siap dikonfirmasi
+    </span>
+</div>
+</div>
+<!-- 4. KARTU RINGKASAN PEMERIKSAAN -->
+<section class="bg-white rounded-2xl border border-slate-200 shadow-card p-6">
+<div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#1f4e24] flex items-center justify-center shrink-0 border border-emerald-100">
+<span class="material-symbols-outlined text-[22px]">description</span>
+</div>
+<div>
+<h3 class="text-base font-bold text-slate-900 tracking-tight">Ringkasan Laporan</h3>
+<p class="text-xs text-slate-500 font-body">Rincian identitas berkas yang akan diaktifkan</p>
+</div>
+</div>
+<a class="inline-flex items-center gap-1 text-[#1f4e24] hover:text-[#16A34A] font-bold text-xs transition-colors" href="#tahap-1">
+<span class="material-symbols-outlined text-[16px]">edit</span> Ubah
+    </a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 text-xs font-body divide-y sm:divide-y-0 divide-slate-100">
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">Nama Laporan</span>
+<span class="font-bold text-slate-900 text-right">Pembiayaan Aktif — Ekspor Juli 2026</span>
+</div>
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">File</span>
+<span class="font-semibold font-mono text-slate-800 text-right text-[11px] bg-slate-50 px-2 py-0.5 rounded border border-slate-200">Ekspor_Pembiayaan_Aktif_Juli2026.xlsx</span>
+</div>
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">Sheet</span>
+<span class="font-semibold text-slate-800 text-right bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200/60">Sheet1</span>
+</div>
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">Jenis Dataset</span>
+<span class="font-semibold text-slate-800 text-right">Pembiayaan aktif</span>
+</div>
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">Baris yang akan diterbitkan</span>
+<span class="font-extrabold text-slate-900 text-right">427 baris</span>
+</div>
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">Waktu Ekspor</span>
+<span class="font-semibold text-slate-800 text-right">Juli 2026</span>
+</div>
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">Tanggal Posisi</span>
+<span class="inline-flex items-center gap-1 font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Belum diketahui
+      </span>
+</div>
+<div class="flex justify-between items-start pt-2 sm:pt-0">
+<span class="text-slate-500 font-medium">Cakupan Entitas</span>
+<span class="font-semibold text-slate-800 text-right max-w-xs truncate" title="Pembiayaan aktif dalam cakupan ekspor BMT Lubuk Malako">Pembiayaan aktif dalam cakupan ekspor BMT Lubuk Malako</span>
+</div>
+</div>
+</section>
+<!-- 5. TABS CONTAINER (HASIL PEMERIKSAAN & PRATINJAU DATA) -->
+<section class="bg-white rounded-2xl border border-slate-200 shadow-card p-6">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200/60">
+<span class="material-symbols-outlined text-[22px]">task_alt</span>
+</div>
+<div>
+<h3 class="text-base font-bold text-slate-900 tracking-tight">Ringkasan Hasil Pemeriksaan</h3>
+<p class="text-xs text-slate-700 font-medium font-body mt-0.5">
+<span class="text-emerald-700 font-semibold">0 masalah penghambat</span> · <span class="text-amber-800 font-semibold">1 catatan metadata</span> · <span class="text-slate-600">Catatan sudah ditinjau</span>
+</p>
+</div>
+</div>
+<a class="inline-flex items-center gap-1 text-[#1f4e24] hover:text-[#16A34A] font-bold text-xs transition-colors self-start sm:self-auto" href="#tahap-2">
+<span>Lihat hasil pemeriksaan</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+<!-- Amber Soft Note -->
+<div class="mt-4 p-4 rounded-xl bg-amber-50/80 border border-amber-200 flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-amber-700 shrink-0 mt-0.5">info</span>
+<p class="text-xs text-amber-950 leading-relaxed font-body">
+      Tanggal posisi belum diketahui. Dashboard akan menampilkan keterangan tersebut. Tren antarperiode dan perhitungan yang membutuhkan tanggal posisi belum tersedia.
+    </p>
+</div>
+</section>
+<!-- 6. ACCORDION PEMETAAN KOLOM -->
+<section class="bg-white rounded-2xl border border-slate-200 shadow-card p-6">
+<div class="flex items-center gap-3 pb-4 border-b border-slate-100 mb-5">
+<div class="w-10 h-10 rounded-xl bg-emerald-50 text-[#1f4e24] flex items-center justify-center shrink-0 border border-emerald-100">
+<span class="material-symbols-outlined text-[22px]">sync_alt</span>
+</div>
+<div>
+<h3 class="text-base font-bold text-slate-900 tracking-tight">Sumber Data Dashboard</h3>
+<p class="text-xs text-slate-500 font-body">Perbandingan status sumber data sebelum dan sesudah penerbitan</p>
+</div>
+</div>
+<!-- Visual Comparison -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+<!-- Before -->
+<div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-sans">Sumber Saat Ini</span>
+<span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-200 text-slate-600">Belum Aktif</span>
+</div>
+<p class="text-sm font-semibold text-slate-600">Belum ada</p>
+<p class="text-xs text-slate-400 mt-1 font-body">Dashboard belum memiliki data pembiayaan aktif yang dimuat.</p>
+</div>
+</div>
+<!-- After -->
+<div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 flex flex-col justify-between relative overflow-hidden">
+<div class="absolute top-0 right-0 w-16 h-16 bg-[#1f4e24]/5 rounded-bl-full pointer-events-none"></div>
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 font-sans">Sumber Setelah Penerbitan</span>
+<span class="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-600 text-white uppercase tracking-wider">Akan Aktif</span>
+</div>
+<p class="text-sm font-bold text-slate-900">Pembiayaan Aktif — Ekspor Juli 2026</p>
+<p class="text-xs text-emerald-800 mt-1 font-body font-medium">
+          Ekspor_Pembiayaan_Aktif_Juli2026.xlsx • 427 baris
+        </p>
+</div>
+</div>
+</div>
+<!-- Accompanying details & Governance -->
+<div class="pt-4 border-t border-slate-100 space-y-2 text-xs text-slate-500 font-body">
+<div class="flex items-center gap-2 text-slate-700 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+<span>Contoh ini menunjukkan penerbitan pertama.</span>
+</div>
+<p class="leading-relaxed text-slate-500">
+      Laporan ini akan digunakan sebagai sumber pembiayaan aktif. Data historis dan konfigurasi model tidak berubah. Penerbitan tidak mengubah data pada aplikasi BMT.
+    </p>
+</div>
+</section>
+<!-- 7. TOMBOL NAVIGASI BAWAH -->
+<footer class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4"><div class="flex items-center gap-3 w-full sm:w-auto">
+<a class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 transition-colors text-center inline-flex items-center justify-center gap-1.5 shadow-sm" href="#tahap-2">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+    Kembali ke Pemeriksaan
+  </a>
+<span class="text-xs text-slate-500 hidden md:inline font-body">
+    Data dashboard berubah setelah penerbitan berhasil.
+  </span>
+</div>
+<div class="flex items-center gap-4 w-full sm:w-auto">
+<button class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#1f4e24] hover:bg-[#153018] text-white font-bold text-xs transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer" id="btn-terbitkan" onclick="handlePublish()">
+<span class="material-symbols-outlined text-[18px]">publish</span>
+<span id="btn-publish-label">Terbitkan ke Dashboard</span>
+</button>
+</div></footer>
+<!-- FOOTER COPYRIGHT & INFO -->
+<div class="pt-2 pb-6 text-center text-xs text-slate-400 font-body">
+      Sistem Business Intelligence KSPPS BMT Lubuk Malako • Modul Administrasi &amp; Unggah Data
+    </div>
+</div>
+<script>
+    function switchValidationTab(tabName) {
+      const btnHasil = document.getElementById('tab-btn-hasil');
+      const btnPratinjau = document.getElementById('tab-btn-pratinjau');
+      const panelHasil = document.getElementById('tab-panel-hasil');
+      const panelPratinjau = document.getElementById('tab-panel-pratinjau');
+
+      if (tabName === 'hasil') {
+        btnHasil.className = 'py-4 font-bold text-sm text-[#1f4e24] border-b-2 border-[#1f4e24] flex items-center gap-2 transition-all';
+        btnPratinjau.className = 'py-4 font-semibold text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2 transition-all';
+        panelHasil.classList.remove('hidden');
+        panelPratinjau.classList.add('hidden');
+      } else {
+        btnPratinjau.className = 'py-4 font-bold text-sm text-[#1f4e24] border-b-2 border-[#1f4e24] flex items-center gap-2 transition-all';
+        btnHasil.className = 'py-4 font-semibold text-sm text-slate-500 hover:text-slate-800 border-b-2 border-transparent flex items-center gap-2 transition-all';
+        panelPratinjau.classList.remove('hidden');
+        panelHasil.classList.add('hidden');
+      }
+    }
+
+    function toggleAccordion(id) {
+      const el = document.getElementById(id);
+      const chevron = document.getElementById('acc-chevron');
+      if (el) {
+        const isHidden = el.classList.contains('hidden');
+        if (isHidden) {
+          el.classList.remove('hidden');
+          if (chevron) chevron.classList.add('rotate-180');
+        } else {
+          el.classList.add('hidden');
+          if (chevron) chevron.classList.remove('rotate-180');
+        }
+      }
+    }
+
+    function toggleNextButton(checkbox) {
+      const btnLanjut = document.getElementById('btn-lanjut');
+      const helpText = document.getElementById('next-help-text');
+      if (!btnLanjut) return;
+
+      if (checkbox.checked) {
+        btnLanjut.removeAttribute('disabled');
+        btnLanjut.classList.remove('opacity-50', 'cursor-not-allowed');
+        btnLanjut.classList.add('hover:bg-[#153018]', 'cursor-pointer');
+        if (helpText) {
+          helpText.textContent = 'Siap melanjutkan ke Tahap 3: Terbitkan';
+          helpText.className = 'text-xs text-emerald-700 block font-semibold';
+        }
+      } else {
+        btnLanjut.setAttribute('disabled', 'true');
+        btnLanjut.classList.add('opacity-50', 'cursor-not-allowed');
+        btnLanjut.classList.remove('hover:bg-[#153018]', 'cursor-pointer');
+        if (helpText) {
+          helpText.textContent = 'Centang pemahaman tanggal posisi untuk lanjut';
+          helpText.className = 'text-xs text-amber-800 block font-body';
+        }
+      }
+    }
+  </script>
+</main>
+</body></html>

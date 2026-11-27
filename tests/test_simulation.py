@@ -96,37 +96,48 @@ class SimulationMySQLTests(unittest.TestCase):
 
     def test_ui_calculate_sync_reset_and_access(self):
         app=self.app();app.switch_page('pages/executive/simulation.py').run();self.assertFalse(app.exception)
-        select=next(s for s in app.selectbox if s.label=='Kontrak pembiayaan')
-        code=select.options[1];select.select(code).run();self.assertFalse(app.exception)
-        next(b for b in app.button if b.label=='Hitung Simulasi').click().run();self.assertTrue(app.warning)
-        next(d for d in app.date_input if d.label=='Tanggal pembayaran pertama').set_value(date(2024,1,31)).run()
-        next(n for n in app.number_input if n.label=='Jumlah periode (bulan)').set_value(3).run()
-        self.assertEqual(app.session_state['sim_month_slider'],3)
-        next(b for b in app.button if b.label=='Hitung Simulasi').click().run();self.assertFalse(app.exception)
-        self.assertEqual(app.session_state['sim_result']['result']['months'],3)
-        next(s for s in app.slider if s.label=='Pilih jumlah bulan').set_value(6).run()
-        self.assertEqual(app.session_state['sim_months'],6);self.assertIsNone(app.session_state['sim_result'])
-        next(b for b in app.button if b.label=='Reset').click().run()
-        self.assertIsNone(app.session_state['sim_start']);self.assertIsNone(app.session_state['sim_result'])
-        self.assertEqual(app.session_state['sim_months'],12)
+        app.switch_page('pages/executive/monitoring.py').run()
+        code=self.read()['choices'][0]['financing_code']
+        app.session_state['monitor_detail']=code;app.session_state['monitor_sim_expander']=True;app.run()
+        app.button(key='monitor_sim_calculate').click().run();self.assertTrue(app.warning)
+        app.selectbox(key='monitor_sim_unit').select('monthly').run()
+        app.date_input(key='monitor_sim_start').set_value(date(2024,1,31)).run()
+        app.number_input(key='monitor_sim_months').set_value(3).run()
+        app.button(key='monitor_sim_calculate').click().run();self.assertFalse(app.exception)
+        self.assertEqual(app.session_state['monitor_sim_result']['result']['months'],3)
+        app.number_input(key='monitor_sim_months').set_value(6).run()
+        self.assertIsNone(app.session_state['monitor_sim_result'])
+        app.button(key='monitor_sim_reset').click().run()
+        self.assertIsNone(app.session_state['monitor_sim_start']);self.assertIsNone(app.session_state['monitor_sim_result'])
+        self.assertEqual(app.session_state['monitor_sim_months'],12)
         admin=self.app(self.actor)
+        # Denied roles register a guarded callable URL rather than this script.
         with self.assertRaises(ValueError):admin.switch_page('pages/executive/simulation.py')
         direct=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'pages/executive/simulation.py')).run();self.assertTrue(direct.warning)
 
     def test_old_result_invalidates_date_contract_and_publication(self):
         app=self.app();app.switch_page('pages/executive/simulation.py').run()
-        selection=next(s for s in app.selectbox if s.label=='Kontrak pembiayaan');selection.select(selection.options[1]).run()
-        next(d for d in app.date_input if d.label=='Tanggal pembayaran pertama').set_value(date(2024,1,31)).run()
-        next(b for b in app.button if b.label=='Hitung Simulasi').click().run()
-        self.assertIsNotNone(app.session_state['sim_result'])
-        next(d for d in app.date_input if d.label=='Tanggal pembayaran pertama').set_value(date(2024,2,29)).run()
-        self.assertIsNone(app.session_state['sim_result'])
-        next(b for b in app.button if b.label=='Hitung Simulasi').click().run()
-        selection=next(s for s in app.selectbox if s.label=='Kontrak pembiayaan');selection.select(selection.options[2]).run()
-        self.assertIsNone(app.session_state['sim_result'])
-        next(b for b in app.button if b.label=='Hitung Simulasi').click().run()
+        app.switch_page('pages/executive/monitoring.py').run()
+        choices=self.read()['choices'];app.session_state['monitor_detail']=choices[0]['financing_code']
+        app.session_state['monitor_sim_expander']=True;app.run()
+        app.selectbox(key='monitor_sim_unit').select('monthly').run()
+        app.date_input(key='monitor_sim_start').set_value(date(2024,1,31)).run()
+        app.button(key='monitor_sim_calculate').click().run()
+        self.assertIsNotNone(app.session_state['monitor_sim_result'])
+        app.date_input(key='monitor_sim_start').set_value(date(2024,2,29)).run()
+        self.assertIsNone(app.session_state['monitor_sim_result'])
+        app.button(key='monitor_sim_calculate').click().run()
+        app.session_state['monitor_detail']=choices[1]['financing_code'];app.run()
+        self.assertIsNone(app.session_state['monitor_sim_result'])
+        app.selectbox(key='monitor_sim_unit').select('monthly').run()
+        app.date_input(key='monitor_sim_start').set_value(date(2024,1,31)).run()
+        app.button(key='monitor_sim_calculate').click().run()
+        self.assertIsNotNone(app.session_state['monitor_sim_result'])
         self.portfolio([('L','1','1','0',0,0)])
-        app.run();self.assertIsNone(app.session_state['sim_result']);self.assertTrue(app.warning)
+        # Fragment action must re-read the pointer before showing any result.
+        app.button(key='monitor_sim_calculate').click().run()
+        self.assertIsNone(app.session_state['monitor_sim_result'])
+        self.assertTrue(any('Versi publikasi' in x.value for x in app.info))
 
     def test_database_transaction_rejects_writes(self):
         import pymysql
@@ -140,16 +151,12 @@ class SimulationMySQLTests(unittest.TestCase):
         code=self.read()['choices'][0]['financing_code']
         next(t for t in app.text_input if t.key=='monitor_search').set_value(code).run()
         app.session_state['monitor_detail']=code
-        # AppTest cannot route switch_page from this dialog callback reliably.
-        # Seed only its saved return context; the full unpatched callback and
-        # navigation are exercised by the real-app browser check.
-        app.session_state['_simulation_monitor_return']={
-            'monitor_search':code,'monitor_detail':code,'monitor_sort':'maturity_desc',
-            'monitor_page_size':5,'monitor_page':1}
-        app.switch_page('pages/executive/simulation.py').run();app.run()
-        app.switch_page('pages/executive/monitoring.py').run()
+        app.session_state['monitor_sort']='maturity_desc';app.session_state['monitor_page_size']=5
+        app.session_state['monitor_sim_expander']=True;app.run()
+        app.selectbox(key='monitor_sim_unit').select('monthly').run()
+        next(b for b in app.button if b.label=='Kembali ke daftar').click().run()
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state['monitor_search'],code)
-        self.assertEqual(app.session_state['monitor_detail'],code)
+        self.assertIsNone(app.session_state['monitor_detail'])
         self.assertEqual(app.session_state['monitor_sort'],'maturity_desc')
         self.assertEqual(app.session_state['monitor_page_size'],5)

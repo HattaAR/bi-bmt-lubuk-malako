@@ -44,11 +44,11 @@ class ModelWordingTests(unittest.TestCase):
         from src.ui.executive import monitoring as ui
         with patch.object(ui,'st') as st,patch.object(ui,'dimension_filter'):
             st.columns.side_effect=lambda ratios,**kwargs:[MagicMock() for _ in ratios]
-            ui.controls({'marketing':[],'sectors':[]})
+            st.session_state={'monitor_maturity_status':None}
+            ui.controls({'marketing':[],'sectors':[],'collectibility':[]},publication=None)
         text=' '.join(str(c.args[0]) for c in st.write.call_args_list)
-        for phrase in ('tunggakan pokok tercatat atau kolektibilitas Kurang Lancar, Diragukan, atau Macet',
-                       'Lancar tetap dapat muncul jika memiliki tunggakan pokok',
-                       'tidak ditentukan oleh skor model'):
+        for phrase in ('tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet',
+                       'Kontrak Lancar dengan tunggakan juga masuk'):
             self.assertIn(phrase,text)
         caption=' '.join(str(c.args[0]) for c in st.caption.call_args_list)
         self.assertIn('jangan menjumlahkan',caption)

@@ -15,9 +15,10 @@ function installMotion() {
   let scheduled = 0, completed = 0, cancelled = 0, started = 0;
   const roots = new Set();
   const rules = [
-    ['card', '.bmt-kpi,.qp-npf,.cn-hero,.mk-summary,.hi-summary,.sm-result'],
+    ['state', '[data-bmt-stage]'],
+    ['card', '.bmt-kpi,.qp-npf,.cn-hero,.mk-summary,.hi-summary,.sm-result,[data-bmt-stage-card]'],
     ['number', '[data-bmt-count]'],
-    ['horizontal', '.bmt-track>div,.mk-bar,.sm-relative i>b:not([data-bmt-static])'],
+    ['horizontal', '.bmt-track>div,.mk-bar,.sm-relative i>b:not([data-bmt-static]),[data-bmt-stage-bar]'],
     ['vertical', '.hi-bar'],
     ['composition', '.qp-stacked:has(button)'],
     ['composition', '[data-bmt-history-stack]'],
@@ -40,6 +41,8 @@ function installMotion() {
     ['detail', '[data-bmt-history-detail]'],
     ['panel', '[data-bmt-methodology-enter]'],
     ['detail', '[data-bmt-methodology-detail]'],
+    ['panel', '[data-bmt-stage-enter]'],
+    ['result', '[data-bmt-result-enter]'],
   ];
   try { CSS.registerProperty({name:'--bmt-composition-progress',syntax:'<percentage>',inherits:true,initialValue:'100%'}); } catch (_) {}
   try { CSS.registerProperty({name:'--bmt-donut-progress',syntax:'<angle>',inherits:true,initialValue:'360deg'}); } catch (_) {}
@@ -90,9 +93,10 @@ function installMotion() {
     const simulation=job.sourceRoot.dataset.bmtMotion==='simulation';
     const history=job.sourceRoot.dataset.bmtMotion==='history'||job.sourceRoot.dataset.bmtMotion==='methodology';
     const quality=job.sourceRoot.dataset.bmtMotion==='quality',modern=home||quality||concentration||monitor||marketing||historical||simulation||history;
-    const panel=kind==='card'||kind==='panel'||kind==='detail';
-    const runDuration=history?240:simulation?(panel?240:440):historical?(panel?240:kind==='number'?620:600):marketing?(kind==='horizontal'?540:kind==='dot'?340:240):concentration?(panel?320:kind==='number'?760:560):monitor?(kind==='detail'?220:180):modern?(panel?300:760):duration;
-    const runDelay=history||simulation||historical||marketing||monitor?0:modern?(panel?60*Math.min(job.index,2):60+60*Math.min(job.index,2)):0;
+    const stage=job.sourceRoot.hasAttribute('data-bmt-stage');
+    const panel=kind==='card'||kind==='panel'||kind==='detail'||kind==='result';
+    const runDuration=stage?(kind==='number'?760:panel?240:500):history?240:simulation?(panel?240:440):historical?(panel?240:kind==='number'?620:600):marketing?(kind==='horizontal'?540:kind==='dot'?340:240):concentration?(panel?320:kind==='number'?760:560):monitor?(kind==='detail'?220:180):modern?(panel?300:760):duration;
+    const runDelay=stage?(kind==='card'?40*Math.min(job.index,2):0):history||simulation||historical||marketing||monitor?0:modern?(panel?60*Math.min(job.index,2):60+60*Math.min(job.index,2)):0;
     if (kind==='number') {
       const value=Number(el.dataset.bmtCount);
       if(!visual||!Number.isFinite(value)){job.finish();return;}
@@ -125,7 +129,7 @@ function installMotion() {
       } else if(kind==='donut')frames={'--bmt-donut-progress':['0deg','360deg']};
       else if(kind==='reveal')frames={clipPath:['inset(0 92% 0 0)','inset(0 0% 0 0)']};
       else if(kind==='chart')frames={opacity:[.86,1]};
-      else if(modern&&panel)frames={opacity:[.45,1],transform:['translateY(8px)','translateY(0)']};
+      else if((modern||stage)&&panel)frames={opacity:stage?[.65,1]:[.45,1],transform:['translateY(8px)','translateY(0)']};
       else if(kind==='treemap')frames={opacity:[.55,1],transform:['translateY(5px)','translateY(0)']};
       else frames={opacity:(kind==='card'||kind==='treemap')?[0.85,1]:[0.12,1]};
       const target=kind==='detail'?(el.closest('.st-key-monitor_detail_body')||el):el;
@@ -141,13 +145,25 @@ function installMotion() {
     if(!sourceRoot||!currentRoute(sourceRoot.dataset.bmtRoute)||el.closest('[data-stale="true"]'))return;
     changePage(sourceRoot.dataset.bmtPage);
     const nextScope=sourceRoot.dataset.bmtSnapshot;
-    const rootKey=sourceRoot.dataset.bmtPage+'|'+sourceRoot.className+'|';
+    const rootKey=sourceRoot.dataset.bmtPage+'|'+(sourceRoot.dataset.bmtRootId||sourceRoot.className)+'|';
+    if(kind==='state'&&sourceRoot.hasAttribute('data-bmt-stage-empty')){
+      if(rootScopes.get(rootKey)!==nextScope){
+        // Whole chart roots can disappear in an empty scope. Remember their
+        // absence, using the same bounded caches/observer as ordinary reruns.
+        const prefix=sourceRoot.dataset.bmtPage+'|';
+        for(const map of [records,rootScopes,homeStates,homeNumbers])
+          for(const key of [...map.keys()])if(key.startsWith(prefix))map.delete(key);
+        rootScopes.set(rootKey,nextScope);
+      }
+      return;
+    }
     const home=sourceRoot.dataset.bmtMotion==='home';
     const monitor=sourceRoot.dataset.bmtMotion==='monitor';
     const historical=sourceRoot.dataset.bmtMotion==='historical';
     const simulation=sourceRoot.dataset.bmtMotion==='simulation';
     const history=sourceRoot.dataset.bmtMotion==='history'||sourceRoot.dataset.bmtMotion==='methodology';
-    const modern=home||sourceRoot.dataset.bmtMotion==='quality'||sourceRoot.dataset.bmtMotion==='concentration'||sourceRoot.dataset.bmtMotion==='marketing'||simulation||historical||monitor||history;
+    const stage=sourceRoot.hasAttribute('data-bmt-stage');
+    const modern=stage||home||sourceRoot.dataset.bmtMotion==='quality'||sourceRoot.dataset.bmtMotion==='concentration'||sourceRoot.dataset.bmtMotion==='marketing'||simulation||historical||monitor||history;
     let trigger=null;
     if(modern){
       const context=sourceRoot.dataset.bmtContext||nextScope,previous=homeStates.get(rootKey);
@@ -158,19 +174,31 @@ function installMotion() {
     }
     if(rootScopes.get(rootKey)!==nextScope){
       for(const key of [...records.keys()])if(key.startsWith(rootKey))records.delete(key);
+      if(stage){
+        // Remember absence as absence: a group removed by a filter must reveal
+        // when it returns, even if its last nonempty value was the same.
+        const ids=new Set([...sourceRoot.querySelectorAll('[data-bmt-stage-bar]')].map(e=>e.dataset.bmtVisualKey));
+        for(const key of [...homeNumbers.keys()])if(key.startsWith(rootKey+'horizontal:')&&!ids.has(key.slice((rootKey+'horizontal:').length)))homeNumbers.delete(key);
+      }
       rootScopes.set(rootKey,nextScope);
     }
+    if(kind==='state')return; // Presence bookkeeping, never a visual animation.
     if(seenNodes.has(el))return;
     seenNodes.add(el);
     const siblings=[...(sourceRoot.matches(selector)?[sourceRoot]:[]),...sourceRoot.querySelectorAll(selector)];
     const index=siblings.indexOf(el);
-    const key=monitor&&kind==='panel'?'monitor-entry:'+visit:rootKey+kind+':'+(historical&&kind==='composition'?el.dataset.group:index);
-    const source=historical&&kind==='composition'?el.dataset.bmtGeometry:kind==='treemap'&&sourceRoot.dataset.bmtMotion==='concentration'?nextScope:kind==='number'?el.dataset.bmtCount+'|'+el.dataset.bmtFinal:
+    const key=monitor&&kind==='panel'?'monitor-entry:'+visit:rootKey+kind+':'+(stage&&el.dataset.bmtVisualKey?el.dataset.bmtVisualKey:historical&&kind==='composition'?el.dataset.group:index);
+    const source=stage&&kind==='horizontal'?el.dataset.bmtGeometry:historical&&kind==='composition'?el.dataset.bmtGeometry:kind==='treemap'&&sourceRoot.dataset.bmtMotion==='concentration'?nextScope:kind==='number'?el.dataset.bmtCount+'|'+el.dataset.bmtFinal:
       el.getAttribute('style')+'|'+el.textContent+'|'+(kind==='composition'||kind==='treemap'?el.innerHTML:'');
     const signature=monitor&&kind==='panel'?'entry':nextScope+'|'+hash(source);
     if(modern){
       // Only entry fades panels. Data/metric reruns animate current data, not the shell.
       if((kind==='card'||kind==='panel')&&trigger!=='entry'&&!simulation)return;
+      if(stage&&kind==='horizontal'){
+        const previous=homeNumbers.get(key);homeNumbers.set(key,source);
+        if(homeNumbers.size>1024)homeNumbers.delete(homeNumbers.keys().next().value);
+        if(parseFloat(el.dataset.bmtGeometry)<=0||el.style.width==='0%'||(trigger!=='entry'&&previous===source))return;
+      }
       if(kind==='number'){
         if((trigger!=='metric'&&homeNumbers.get(key)===source)||Number(el.dataset.bmtCount)===0){homeNumbers.set(key,source);return;}
       }
@@ -224,7 +252,8 @@ function installMotion() {
     present(root){
       // st.dialog uses a body portal: only explicit, version-bound Monitoring
       // detail roots may register outside the existing stMain observer.
-      if(page!=='Pemantauan & Prioritas'||!root?.matches('[data-bmt-monitor-detail]')||!root.isConnected)return;
+      if(page!=='Pemantauan Pembiayaan'||!root?.isConnected)return;
+      if(!root.matches('[data-bmt-monitor-detail]')&&!(root.matches('.st-key-monitor_detail_body')&&root.querySelector('[data-bmt-monitor-detail]')))return;
       roots.add(root);scan();
     },
     inspect(){return {instance,active:active.size,pending:pending.size,started,completed,cancelled,reduced:reduced.matches};},
@@ -234,6 +263,12 @@ function installMotion() {
 }
 
 export default function({data,parentElement}) {
+  if(data.present==='monitor'){
+    // A portal render signal owns no controller, listener, observer or cleanup.
+    // Identical st.html scripts are not re-executed on a dialog fragment rerun.
+    window.BMTMotion?.present(parentElement.closest('.st-key-monitor_detail_body'));
+    return;
+  }
   installMotion();
   const controller=window.BMTMotion;
   if(!controller)return;

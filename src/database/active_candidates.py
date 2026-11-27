@@ -195,8 +195,8 @@ def _date_id(cursor, value):
     return key
 
 
-def _fact_values(candidate, row, dataset_id, file_id, accounts, groups, categories, dates):
-    return {
+def _fact_values(candidate, row, dataset_id, file_id, accounts, groups, categories, dates, *, include_installment=False):
+    values = {
         "dataset_version_id": dataset_id, "account_id": accounts[row.account_number],
         "marketing_id": groups["marketing"].get(row.marketing_code, groups["marketing"][""]),
         "sector_id": groups["sectors"].get(row.sector_code, groups["sectors"][""]),
@@ -210,6 +210,8 @@ def _fact_values(candidate, row, dataset_id, file_id, accounts, groups, categori
         "source_file_id": file_id, "source_sheet": candidate.active_source.sheet,
         "source_row_number": row.source_row_number,
     }
+    if include_installment:values['source_installment_principal']=row.source_installment_principal
+    return values
 
 
 def _verify_links(cursor, dataset_id, expected):
@@ -274,6 +276,8 @@ def reconcile_candidate(cursor, candidate, dataset_id, reference_id):
             "contract_duration_days": expected.contract_duration_days,
             "model_input_status": expected.model_input_status, **expected.optional,
         }
+        if 'source_installment_principal' in actual:
+            checks['source_installment_principal']=expected.source_installment_principal
         if any(actual[column] != value for column, value in checks.items()):
             raise CandidateLoadError("Rekonsiliasi record/lineage gagal; seluruh pemuatan dibatalkan.")
     active_identity = candidate.active_source.identity()
@@ -327,10 +331,20 @@ def store_candidate(cursor, candidate,*,uploaded_by=None):
     used_dates = {value for row in candidate.rows for value in (row.realization_date, row.maturity_date) if value}
     for value in sorted(used_dates):
         dates[value] = _date_id(cursor, value)
+    from src.database.installment_schema import has_installment_column
+    include_installment=has_installment_column(cursor)
     for row in candidate.rows:
         _insert(cursor, "fact_pembiayaan_aktif", _fact_values(
-            candidate, row, dataset_id, ids["active"], accounts, groups, categories, dates))
+            candidate, row, dataset_id, ids["active"], accounts, groups, categories, dates,
+            include_installment=include_installment))
     _save_findings(cursor, candidate, dataset_id, ids)
+    if not include_installment and any(row.source_installment_principal is not None for row in candidate.rows):
+        _insert(cursor, "validation_findings", {
+            "dataset_version_id": dataset_id, "source_file_id": ids["active"],
+            "rule_code": "INSTALLMENT_STORAGE_UNAVAILABLE", "severity": "warning",
+            "message": "Angsuran pokok tersedia pada sumber tetapi ekstensi penyimpanan belum diterapkan; detail menampilkan tidak tersedia. Tidak dihitung dari nominal/tenor.",
+            "affected_function": "source_installment",
+        })
     summary = reconcile_candidate(cursor, candidate, dataset_id, reference_id)
     _insert(cursor, "validation_findings", {
         "dataset_version_id": dataset_id, "source_file_id": ids["active"],

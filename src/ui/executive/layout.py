@@ -19,13 +19,13 @@ def load_styles():
         face += '@font-face{font-family:' + family + ';src:url('+font+') format("woff2");font-weight:100 900;font-display:swap;}'
     st.html('<style>'+face+workspace_css()+asset_text(ROOT/'assets/css/executive.css')+'</style>')
 
-def executive_sidebar(principal, on_logout,active_title='Beranda'):
+def executive_sidebar(principal, on_logout,active_title='Ringkasan Portofolio'):
     with st.sidebar, st.container(key='executive_sidebar', gap=None):
         logo=asset_uri(ROOT/'assets/logo.png','image/png')
         st.html(f'<div class="bmt-brand"><img src="{logo}" width="40" height="40" style="width:40px;height:40px;object-fit:contain" alt="Logo BMT"><div><strong>BI BMT Lubuk Malako</strong><span>Pimpinan / Eksekutif</span></div></div>')
         search = st.text_input('Cari menu', placeholder='Cari menu & laporan…', icon=':material/search:', label_visibility='collapsed', key='executive_menu_search')
-        sections=(('primary','NAVIGASI UTAMA',(('home','Beranda','dashboard'),('quality','Kualitas Portofolio','bar_chart'),('monitoring','Pemantauan & Prioritas','warning'),('concentration','Konsentrasi Portofolio','pie_chart'),('marketing','Portofolio Marketing','groups'))),
-                  ('analysis','ANALISIS & PROYEKSI',(('historical','Analisis Historis','monitoring'),('simulation','Simulasi Jadwal','calendar_month'),('history_trends','Riwayat & Tren','timeline'),('methodology','Model & Metodologi','science'))))
+        sections=(('primary','NAVIGASI UTAMA',(('home','Ringkasan Portofolio','dashboard'),('monitoring','Pemantauan Pembiayaan','warning'),('maturity','Jatuh Tempo Pembiayaan','event'),('concentration','Konsentrasi Portofolio','pie_chart'),('marketing','Portofolio Marketing','groups'),('historical','Evaluasi Pembiayaan Selesai','monitoring'))),
+                  ('help','BANTUAN',(('methodology','Panduan Membaca Dashboard','help'),)))
         for section,heading,links in sections:
             with st.container(key='executive_'+section+'_heading',gap=None):
                 st.html('<p class="bmt-nav-group">'+heading+'</p>')
@@ -53,7 +53,7 @@ def reset_filters():
 
 
 def dimension_filter(label, options, key, *, on_change=None):
-    labels = {row['id']: row['label'] for row in options}
+    labels = {row['id']: (row['label'] or '').strip() or 'Tidak diketahui' for row in options}
     counts = Counter(labels.values())
     labels = {identifier: (f'{label} · #{identifier}' if counts[label] > 1 else label) for identifier,label in labels.items()}
     if st.session_state.get(key) not in {None, *labels}:
@@ -61,7 +61,7 @@ def dimension_filter(label, options, key, *, on_change=None):
         if on_change:on_change()
         st.rerun()
     return st.selectbox(label, [None, *labels], key=key, placeholder='Semua ' + label,
-                       on_change=on_change,
+                       on_change=on_change, persist_state='session' if key in FILTER_KEYS else None,
                        format_func=lambda value: 'Semua ' + label if value is None else labels[value])
 
 def filters(context):
@@ -72,17 +72,3 @@ def filters(context):
                 dimension_filter(label, options, key)
         with columns[2]:
             st.button('Reset filter', on_click=reset_filters, width='content', icon=':material/restart_alt:')
-
-def header(principal, result, *, title='Beranda', description='Ringkasan portofolio dan pembiayaan untuk ditinjau.'):
-    p = result['publication']
-    badges = ''
-    if p:
-        position = 'Tanggal posisi belum dikonfirmasi' if p['position_date'] is None or p['position_date_status'] != 'confirmed' else f'Tanggal posisi: {p["position_date"]:%d-%m-%Y}'
-        badges = f'<span class="bmt-source-badge"><i></i>{escape(position)}</span>'
-    st.html(f'<header class="bmt-page-header"><div><div class="bmt-breadcrumb">Pimpinan <span>›</span> {escape(title)}</div><h1>{escape(title)}</h1><p>{escape(description)}</p></div><div class="bmt-header-badges">{badges}</div></header>')
-
-
-
-
-
-

@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Portofolio Marketing — BI BMT Lubuk Malako</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#F8FAFC',
+              border: '#E2E8F0',
+              dark: '#1E293B',
+              darkHover: '#0F172A',
+              muted: '#64748B',
+              green: {
+                950: '#153018',
+                900: '#1f4e24',
+                800: '#285429',
+                700: '#2e7d32',
+                600: '#16A34A',
+                50: '#F0FDF4'
+              }
+            }
+          },
+          boxShadow: {
+            'soft': '0 2px 12px rgba(0, 0, 0, 0.04)',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-brand-bg font-sans text-slate-800 min-h-screen flex antialiased">
+<!-- SIDEBAR (Fixed Width ~240px) -->
+<aside class="w-[240px] bg-white border-r border-gray-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto z-20" data-purpose="sidebar">
+<div class="p-4">
+<!-- Logo & Organization Header -->
+<div class="flex items-center gap-3 pb-4 border-b border-gray-100">
+<img alt="Logo BMT El-Itqan Lubuk Malako" class="w-10 h-10 object-contain rounded-full border border-emerald-100 shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1WdLp02-4pVPhKGLN6de7HGl32KY-3KZqtq4EE6cmvriylYu4BpRgi-22_VWWjmyprcoCrqClNQJQ8jWpVAJFd6Rvo05z3hlRgRYG-qBPkt6M2klpBwpEWQSjEwuig_WjyyzNk-vKqVofOaVu69Jw7MN9nGBnc5bG_z_Dv_5AtTHPeJfaQYx1fLP4aq0o5ej9lLkSaYXzmdrtiGneWpvOiH-WKCMfQxPPoQ4cwKWZ62-OvVIX4Eq1nLvp3_7QuL5JZd9dTaeqLCpz0">
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-sm tracking-tight text-slate-900 truncate">BI BMT Lubuk Malako</span>
+<span class="text-xs text-slate-500 font-medium truncate">Pimpinan / Eksekutif</span>
+</div>
+</div>
+<!-- Search Input -->
+<div class="mt-4 mb-4">
+<div class="relative">
+<svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-gray-200 text-slate-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-700 focus:bg-white transition-all" placeholder="Cari menu &amp; laporan..." type="text">
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1">
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 mb-2">NAVIGASI UTAMA</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#beranda">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="14"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="14"></rect>
+</svg>
+<span class="truncate">Beranda</span>
+</a>
+<!-- Inactive Menu: Kualitas Portofolio -->
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#kualitas-portofolio">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Kualitas Portofolio</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#pemantauan-prioritas">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Pemantauan &amp; Prioritas</span>
+</a>
+<!-- Active Menu: Konsentrasi Portofolio -->
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#konsentrasi-portofolio"><svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span class="truncate">Konsentrasi Portofolio</span></a>
+<a aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#1E291F] text-white font-semibold text-xs shadow-sm transition-colors" href="#portofolio-marketing"><svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span class="truncate">Portofolio Marketing</span></a>
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 pt-4 mb-2">ANALISIS &amp; PROYEKSI</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#analisis-historis">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Analisis Historis</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#simulasi-jadwal">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Simulasi Jadwal</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#riwayat-tren">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Riwayat &amp; Tren</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#model-metodologi">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Model &amp; Metodologi</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-3.5 border-t border-gray-200 bg-slate-50/70">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-emerald-900 text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 ring-2 ring-emerald-100">
+            PM
+          </div>
+<div class="truncate">
+<div class="text-xs font-semibold text-slate-900 truncate">Pimpinan Utama</div>
+<div class="text-[10px] text-slate-500 truncate">KSPPS BMT Lubuk Malako</div>
+</div>
+</div>
+<button class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors shrink-0" title="Keluar dari sistem" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</aside>
+<!-- MAIN SCROLLABLE CONTAINER -->
+<main class="flex-1 min-h-screen h-auto overflow-y-auto px-8 py-6 pb-24 w-full max-w-[1440px] mx-auto">
+<!-- TOP BAR & BREADCRUMB -->
+<header class="mb-6 space-y-4"><div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4"><div><nav aria-label="Breadcrumb" class="text-xs text-slate-500 flex items-center gap-1.5 mb-1"><span class="hover:text-slate-800 transition-colors">Pimpinan</span><svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span class="font-semibold text-slate-900">Portofolio Marketing</span></nav><h1 class="text-[26px] font-bold tracking-tight text-slate-900">Portofolio Marketing</h1><p class="text-xs text-slate-500 mt-0.5">Tinjau kualitas pembiayaan dan kebutuhan pemantauan pada setiap portofolio marketing.</p></div><div class="flex items-center gap-2 flex-wrap justify-end"><div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-slate-700 shadow-sm"><svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span class="">Ekspor data: <strong class="font-semibold text-slate-900">Juli 2026</strong></span></div><div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-slate-700 shadow-sm"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="">Tanggal posisi: <span class="text-slate-400 italic">belum dikonfirmasi</span></span></div><span class="px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-md text-[11px] font-semibold">Data ilustrasi</span></div></div><section class="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-gray-200 shadow-sm"><div class="flex items-center gap-3 flex-wrap"><div class="flex items-center gap-2 text-xs text-slate-600"><label class="font-medium text-slate-900" for="filter-marketing-select">Marketing:</label><select class="text-xs font-medium py-1.5 px-3 rounded-lg border-gray-200 bg-slate-50 text-slate-800 focus:ring-1 focus:ring-emerald-700 focus:outline-none focus:bg-white" id="filter-marketing-select" onchange="handleMarketingFilter(this.value)"><option value="all">Semua Marketing</option><option value="Marketing A">Marketing A</option><option value="Marketing B">Marketing B</option><option value="Marketing C">Marketing C</option><option value="Marketing D">Marketing D</option></select></div><span class="text-gray-300">|</span><div class="flex items-center gap-2 text-xs text-slate-600"><label class="font-medium text-slate-900" for="filter-sektor-select">Sektor:</label><select class="text-xs font-medium py-1.5 px-3 rounded-lg border-gray-200 bg-slate-50 text-slate-800 focus:ring-1 focus:ring-emerald-700 focus:outline-none focus:bg-white" id="filter-sektor-select"><option selected="" value="all">Semua Sektor</option><option value="Pertanian/Perkebunan">Pertanian/Perkebunan</option><option value="Perdagangan">Perdagangan</option><option value="Jasa">Jasa</option><option value="Lainnya">Lainnya</option></select></div></div><button class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors" onclick="resetAllFilters()" type="button"><svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>Reset Filter</button></section></header>
+<!-- 3 KPI CARDS ROW -->
+<section class="bg-white rounded-xl border border-gray-200 border-l-4 border-l-[#2e7d32] p-4 shadow-sm mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3"><div class="flex items-center gap-3"><span class="w-2.5 h-2.5 rounded-full bg-[#2e7d32] shrink-0"></span><div><span class="text-sm font-bold text-slate-900 tracking-tight">4 marketing · 427 kontrak aktif · Rp842,5 juta outstanding</span><p class="text-xs text-slate-500 mt-0.5">Perbandingan mempertimbangkan rasio pembiayaan bermasalah, nominal tunggakan, dan ukuran portofolio.</p></div></div><div class="flex items-center gap-4 text-xs font-medium text-slate-600 shrink-0 border-t md:border-t-0 pt-2 md:pt-0 border-gray-100"><span class="">NPF Gabungan: <strong class="text-slate-900 font-bold tabular-nums">6,85%</strong></span><span class="text-gray-300">•</span><span class="">Total Tunggakan: <strong class="text-slate-900 font-bold tabular-nums">Rp28,4 juta</strong></span></div></section>
+<!-- MAIN DISTRIBUTION CHART (White Card) -->
+<section class="bg-white rounded-xl p-6 border border-gray-200 shadow-sm mb-6"><div class="pb-4 border-b border-slate-100 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"><div><div class="flex items-center gap-2.5"><h2 class="font-bold text-base text-slate-900" id="plot-title">Rasio NPF per Marketing</h2><button class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer" id="btn-clear-marketing-highlight" onclick="clearMarketingHighlight()">✕ Hapus sorotan</button></div><p class="text-xs text-slate-500 mt-0.5" id="plot-subtitle">Grafik titik horizontal membandingkan rasio NPF portofolio terhadap acuan portofolio keseluruhan.</p></div><div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-gray-200/80 self-start sm:self-auto"><button class="px-3 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all cursor-pointer" id="toggle-metric-npf" onclick="setPlotMetric('npf')" type="button">Rasio NPF</button><button class="px-3 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all cursor-pointer" id="toggle-metric-tunggakan" onclick="setPlotMetric('tunggakan')" type="button">Nominal Tunggakan Pokok</button></div></div><div class="relative pt-2 pb-3 px-2" id="dotplot-chart-area"><div class="relative w-full h-[260px] select-none"><div class="absolute inset-y-0 left-36 right-16 flex justify-between pointer-events-none" id="plot-grid-lines"><div class="h-full border-r border-dashed border-gray-200"></div><div class="h-full border-r border-dashed border-gray-200"></div><div class="h-full border-r border-dashed border-gray-200"></div><div class="h-full border-r border-dashed border-gray-200"></div><div class="h-full border-r border-dashed border-gray-200"></div><div class="h-full border-r border-dashed border-gray-200"></div><div class="h-full border-r border-dashed border-gray-200"></div></div><div class="absolute inset-y-0 left-36 right-16 pointer-events-none z-10"><div class="absolute top-0 bottom-6 flex flex-col items-center -translate-x-1/2" id="benchmark-line-wrap" style="left: 57.08%;"><div class="h-full border-l-2 border-dashed border-amber-500"></div><span class="absolute -top-3.5 bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded shadow-sm whitespace-nowrap">NPF Gabungan (6,85%)</span></div></div><div class="relative z-20 flex flex-col justify-around h-[220px]" id="plot-rows-container"><div class="flex items-center group cursor-pointer py-1.5 rounded-lg hover:bg-slate-50/80 transition-colors" data-marketing="Marketing D" onclick="selectMarketingRow('Marketing D')"><div class="w-36 text-xs font-bold text-slate-800 truncate pr-3 flex items-center gap-2 shrink-0"><span class="w-2 h-2 rounded-full bg-[#0d9488]"></span><span class="">Marketing D</span></div><div class="relative flex-1 h-6 flex items-center mr-16"><div class="w-full h-0.5 bg-slate-100 group-hover:bg-slate-200 transition-colors"></div><div class="absolute flex items-center transition-all duration-500" id="dot-Marketing D" style="left: 79.25%;"><div class="w-4 h-4 rounded-full bg-[#0d9488] ring-4 ring-[#0d9488]/20 shadow-sm transform -translate-x-1/2 hover:scale-125 transition-transform shrink-0"></div><span class="ml-2 text-xs font-bold text-slate-900 tabular-nums whitespace-nowrap" id="val-Marketing D">9,51%</span></div></div></div><div class="flex items-center group cursor-pointer py-1.5 rounded-lg hover:bg-slate-50/80 transition-colors" data-marketing="Marketing A" onclick="selectMarketingRow('Marketing A')"><div class="w-36 text-xs font-bold text-slate-800 truncate pr-3 flex items-center gap-2 shrink-0"><span class="w-2 h-2 rounded-full bg-[#0d9488]"></span><span class="">Marketing A</span></div><div class="relative flex-1 h-6 flex items-center mr-16"><div class="w-full h-0.5 bg-slate-100 group-hover:bg-slate-200 transition-colors"></div><div class="absolute flex items-center transition-all duration-500" id="dot-Marketing A" style="left: 55.58%;"><div class="w-4 h-4 rounded-full bg-[#0d9488] ring-4 ring-[#0d9488]/20 shadow-sm transform -translate-x-1/2 hover:scale-125 transition-transform shrink-0"></div><span class="ml-2 text-xs font-bold text-slate-900 tabular-nums whitespace-nowrap" id="val-Marketing A">6,67%</span></div></div></div><div class="flex items-center group cursor-pointer py-1.5 rounded-lg hover:bg-slate-50/80 transition-colors" data-marketing="Marketing C" onclick="selectMarketingRow('Marketing C')"><div class="w-36 text-xs font-bold text-slate-800 truncate pr-3 flex items-center gap-2 shrink-0"><span class="w-2 h-2 rounded-full bg-[#0d9488]"></span><span class="">Marketing C</span></div><div class="relative flex-1 h-6 flex items-center mr-16"><div class="w-full h-0.5 bg-slate-100 group-hover:bg-slate-200 transition-colors"></div><div class="absolute flex items-center transition-all duration-500" id="dot-Marketing C" style="left: 55.58%;"><div class="w-4 h-4 rounded-full bg-[#0d9488] ring-4 ring-[#0d9488]/20 shadow-sm transform -translate-x-1/2 hover:scale-125 transition-transform shrink-0"></div><span class="ml-2 text-xs font-bold text-slate-900 tabular-nums whitespace-nowrap" id="val-Marketing C">6,67%</span></div></div></div><div class="flex items-center group cursor-pointer py-1.5 rounded-lg hover:bg-slate-50/80 transition-colors" data-marketing="Marketing B" onclick="selectMarketingRow('Marketing B')"><div class="w-36 text-xs font-bold text-slate-800 truncate pr-3 flex items-center gap-2 shrink-0"><span class="w-2 h-2 rounded-full bg-[#0d9488]"></span><span class="">Marketing B</span></div><div class="relative flex-1 h-6 flex items-center mr-16"><div class="w-full h-0.5 bg-slate-100 group-hover:bg-slate-200 transition-colors"></div><div class="absolute flex items-center transition-all duration-500" id="dot-Marketing B" style="left: 50.00%;"><div class="w-4 h-4 rounded-full bg-[#0d9488] ring-4 ring-[#0d9488]/20 shadow-sm transform -translate-x-1/2 hover:scale-125 transition-transform shrink-0"></div><span class="ml-2 text-xs font-bold text-slate-900 tabular-nums whitespace-nowrap" id="val-Marketing B">6,00%</span></div></div></div></div><div class="absolute bottom-0 left-36 right-16 flex justify-between text-[11px] text-slate-400 font-medium tabular-nums pt-2 border-t border-gray-200" id="plot-axis-ticks"><span class="">0%</span><span class="">2%</span><span class="">4%</span><span class="">6%</span><span class="">8%</span><span class="">10%</span><span class="">12%</span></div></div></div><div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1"><span class="">Setiap titik merepresentasikan nilai per marketing. Titik menggunakan warna netral (teal) untuk objektivitas analitik tanpa pelabelan evaluatif.</span><span class="text-slate-400 font-medium">Klik baris grafik untuk menyorot rincian pada tabel di bawah</span></div></section>
+<!-- DETAIL & QUALITY TABLE SECTION -->
+<section class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 mb-8"><div class="pb-4 border-b border-gray-100 mb-4"><h2 class="text-base font-bold text-slate-900">Rincian Portofolio Marketing</h2><p class="text-xs text-slate-500 mt-0.5">Jumlah kontrak aktif, total outstanding, tunggakan pokok, dan rasio NPF untuk masing-masing marketing.</p></div><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs" id="tbl-marketing"><thead class="bg-slate-50/80 text-slate-700 font-semibold border-b border-gray-200"><tr><th class="py-3 px-4" scope="col">Marketing</th><th class="py-3 px-4 text-right" scope="col">Kontrak Aktif</th><th class="py-3 px-4 text-right" scope="col">Outstanding</th><th class="py-3 px-4 text-right" scope="col">Tunggakan Pokok</th><th class="py-3 px-4 text-right" scope="col">Outstanding KL, D, M</th><th class="py-3 px-4 text-right cursor-help" scope="col" title="NPF = Outstanding KL, D, M ÷ Outstanding Marketing × 100%"><span class="underline decoration-dotted">NPF</span> ⓘ</th><th class="py-3 px-4 text-center" scope="col">Aksi</th></tr></thead><tbody class="divide-y divide-gray-100 text-slate-700"><tr class="table-data-row transition-all duration-200 hover:bg-slate-50/70" data-marketing="Marketing A"><td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-[#0d9488]"></span>Marketing A</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">140</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp300,0 juta</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">Rp10,0 juta</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp20,0 juta</td><td class="py-3 px-4 text-right font-medium text-slate-700 tabular-nums">6,67%</td><td class="py-3 px-4 text-center"><a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-marketing-a">Lihat Pembiayaan →</a></td></tr><tr class="table-data-row transition-all duration-200 hover:bg-slate-50/70" data-marketing="Marketing B"><td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-[#0d9488]"></span>Marketing B</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">120</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp250,0 juta</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">Rp8,0 juta</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp15,0 juta</td><td class="py-3 px-4 text-right font-medium text-slate-700 tabular-nums">6,00%</td><td class="py-3 px-4 text-center"><a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-marketing-b">Lihat Pembiayaan →</a></td></tr><tr class="table-data-row transition-all duration-200 hover:bg-slate-50/70" data-marketing="Marketing C"><td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-[#0d9488]"></span>Marketing C</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">100</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp180,0 juta</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">Rp6,0 juta</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp12,0 juta</td><td class="py-3 px-4 text-right font-medium text-slate-700 tabular-nums">6,67%</td><td class="py-3 px-4 text-center"><a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-marketing-c">Lihat Pembiayaan →</a></td></tr><tr class="table-data-row transition-all duration-200 hover:bg-slate-50/70" data-marketing="Marketing D"><td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm bg-[#0d9488]"></span>Marketing D</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">67</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp112,5 juta</td><td class="py-3 px-4 text-right font-medium text-slate-800 tabular-nums">Rp4,4 juta</td><td class="py-3 px-4 text-right font-semibold text-slate-900 tabular-nums">Rp10,7 juta</td><td class="py-3 px-4 text-right font-medium text-slate-700 tabular-nums">9,51%</td><td class="py-3 px-4 text-center"><a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#pemantauan-marketing-d">Lihat Pembiayaan →</a></td></tr><tr class="bg-gray-50/60 border-t-2 border-gray-300 font-bold text-slate-900"><td class="py-3.5 px-4 font-extrabold text-slate-900">Total</td><td class="py-3.5 px-4 text-right font-extrabold tabular-nums">427</td><td class="py-3.5 px-4 text-right font-extrabold tabular-nums">Rp842,5 juta</td><td class="py-3.5 px-4 text-right font-extrabold tabular-nums">Rp28,4 juta</td><td class="py-3.5 px-4 text-right font-extrabold tabular-nums">Rp57,7 juta</td><td class="py-3.5 px-4 text-right font-extrabold tabular-nums text-slate-900">6,85%</td><td class="py-3.5 px-4 text-center text-gray-400 font-medium">—</td></tr></tbody></table></div><div class="mt-3.5 pt-3 border-t border-gray-100 text-[11px] text-slate-500 leading-relaxed">NPF marketing = outstanding KL+D+M / outstanding marketing × 100%. NPF total dihitung dari total nominal pembiayaan bermasalah dibagi total outstanding.</div></section>
+<!-- SOROTAN PORTOFOLIO (Amber Alert Box) -->
+<!-- FOOTER NOTE -->
+<footer class="pt-2"><div class="bg-emerald-50/40 border border-emerald-900/10 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-slate-600"><div class="flex items-start gap-3"><svg class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><div class="space-y-1"><p class="text-slate-800 leading-relaxed"><strong class="text-slate-900 font-semibold">Catatan Analitik:</strong> Pada data ilustrasi ini, Marketing D memiliki rasio NPF tertinggi (9,51%), sedangkan Marketing A memiliki nominal tunggakan pokok terbesar (Rp10,0 juta). Keduanya memberikan sudut pandang berbeda untuk menentukan kebutuhan peninjauan.</p><p class="text-slate-500 text-[11px]">Kondisi portofolio perlu ditinjau bersama karakteristik pembiayaan dan hasil pemeriksaan petugas sebelum menilai kinerja marketing.</p></div></div><div class="text-[11px] text-slate-500 md:text-right shrink-0"><a class="font-semibold text-emerald-800 hover:text-emerald-950 underline underline-offset-2" href="#model-metodologi">Lihat Model &amp; Metodologi →</a></div></div></footer>
+</main>
+<script>
+  const sectorMetrics = {
+    'Pertanian/Perkebunan': { nominalText: '297 kontrak (69,6%) • <strong class="text-slate-900 font-semibold">Rp500,0 juta (59,35%)</strong>', kontrakText: '<strong class="text-slate-900 font-semibold">297 kontrak (69,56%)</strong> • Rp500,0 juta (59,35%)', widthNominal: '59.35%', widthKontrak: '69.56%' },
+    'Perdagangan': { nominalText: '126 kontrak (29,5%) • <strong class="text-slate-900 font-semibold">Rp300,0 juta (35,61%)</strong>', kontrakText: '<strong class="text-slate-900 font-semibold">126 kontrak (29,51%)</strong> • Rp300,0 juta (35,61%)', widthNominal: '35.61%', widthKontrak: '29.51%' },
+    'Jasa': { nominalText: '2 kontrak (0,5%) • <strong class="text-slate-900 font-semibold">Rp25,0 juta (2,97%)</strong>', kontrakText: '<strong class="text-slate-900 font-semibold">2 kontrak (0,47%)</strong> • Rp25,0 juta (2,97%)', widthNominal: '2.97%', widthKontrak: '0.47%' },
+    'Lainnya': { nominalText: '2 kontrak (0,5%) • <strong class="text-slate-900 font-semibold">Rp17,5 juta (2,08%)</strong>', kontrakText: '<strong class="text-slate-900 font-semibold">2 kontrak (0,47%)</strong> • Rp17,5 juta (2,08%)', widthNominal: '2.08%', widthKontrak: '0.47%' }
+  };
+
+  let currentMetric = 'nominal';
+  let activeHighlightedSector = null;
+
+  function setChartMetric(metric) {
+    currentMetric = metric;
+    const btnNominal = document.getElementById('toggle-chart-nominal');
+    const btnKontrak = document.getElementById('toggle-chart-kontrak');
+    if (metric === 'nominal') {
+      btnNominal.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all';
+      btnKontrak.className = 'px-3 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all';
+    } else {
+      btnKontrak.className = 'px-3 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-all';
+      btnNominal.className = 'px-3 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900 transition-all';
+    }
+
+    document.querySelectorAll('#chart-rows-container [data-sector]').forEach(row => {
+      const sector = row.getAttribute('data-sector');
+      const data = sectorMetrics[sector];
+      if (!data) return;
+      const label = row.querySelector('.chart-label');
+      const bar = row.querySelector('.chart-bar-fill');
+      if (metric === 'nominal') {
+        label.innerHTML = data.nominalText;
+        bar.style.width = data.widthNominal;
+      } else {
+        label.innerHTML = data.kontrakText;
+        bar.style.width = data.widthKontrak;
+      }
+    });
+  }
+
+  function selectSectorRow(sector) {
+    activeHighlightedSector = sector;
+    const clearBtn = document.getElementById('btn-clear-highlight');
+    if (clearBtn) {
+      clearBtn.classList.remove('hidden');
+      clearBtn.textContent = '✕ Hapus sorotan: ' + sector;
+    }
+
+    document.querySelectorAll('.table-data-row').forEach(row => {
+      if (row.getAttribute('data-sector') === sector) {
+        row.classList.add('bg-emerald-50', 'ring-2', 'ring-inset', 'ring-[#7ec725]');
+        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        row.classList.remove('bg-emerald-50', 'ring-2', 'ring-inset', 'ring-[#7ec725]');
+      }
+    });
+  }
+
+  function clearSectorHighlight() {
+    activeHighlightedSector = null;
+    const clearBtn = document.getElementById('btn-clear-highlight');
+    if (clearBtn) clearBtn.classList.add('hidden');
+    document.querySelectorAll('.table-data-row').forEach(row => {
+      row.classList.remove('bg-emerald-50', 'ring-2', 'ring-inset', 'ring-[#7ec725]');
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const resetBtn = document.querySelector('button[type="button"]:has(svg)');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const m = document.getElementById('filter-marketing-qp');
+        const k = document.getElementById('filter-kelompok-qp');
+        if (m) m.value = 'all';
+        if (k) k.value = 'sektor';
+        setChartMetric('nominal');
+        clearSectorHighlight();
+      });
+    }
+  });
+</script>
+
+
+
+
+</body></html>

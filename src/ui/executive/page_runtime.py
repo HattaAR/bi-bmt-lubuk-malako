@@ -8,28 +8,29 @@ _loading=ContextVar('bmt_loading_frame',default=None)
 
 
 class _Frame:
-    def __init__(self,title,route=None):
+    def __init__(self,title,route=None,*,show_placeholder=True):
         self.route=route
-        self.slot=st.empty()
         self.cleared=False
-        kind={'Beranda':'home','Kualitas Portofolio':'quality','Konsentrasi Portofolio':'concentration',
-              'Portofolio Marketing':'marketing','Analisis Historis':'historical'}.get(title,'simple')
+        self.slot=st.empty() if show_placeholder else None
+        if self.slot is None:return
+        kind={'Ringkasan Portofolio':'home','Beranda':'home','Kualitas Portofolio':'quality','Konsentrasi Portofolio':'concentration',
+              'Portofolio Marketing':'marketing','Evaluasi Pembiayaan Selesai':'historical'}.get(title,'simple')
         self.slot.html(f'<section class="bmt-page-loading" data-layout="{kind}" aria-busy="true" '
-                       f'aria-label="Memuat {escape(title)}"><header><div class="bmt-loading-breadcrumb">Pimpinan</div>'
+                       f'aria-label="Memuat {escape(title)}"><header>'
                        f'<h1>{escape(title)}</h1><p role="status">Memuat data…</p></header>'
                        '<div class="bmt-loading-filter" aria-hidden="true"></div>'
                        '<div class="bmt-loading-cards" aria-hidden="true"><i></i><i></i><i></i></div>'
                        '<div class="bmt-loading-chart" aria-hidden="true"></div></section>')
 
     def clear(self):
-        if not self.cleared:
+        if self.slot is not None and not self.cleared:
             self.cleared=True
             self.slot.empty()
 
 
 @contextmanager
-def loading_frame(title,route=None):
-    frame=_Frame(title,route)
+def loading_frame(title,route=None,*,show_placeholder=True):
+    frame=_Frame(title,route,show_placeholder=show_placeholder)
     token=_loading.set(frame)
     try:yield
     finally:

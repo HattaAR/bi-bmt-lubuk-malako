@@ -64,6 +64,17 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(self.read(scope='all',collectibility='NPF',condition='arrears')['summary']['contracts'],2)
         self.assertEqual(self.read(scope='all',collectibility='UNKNOWN')['summary']['contracts'],1)
 
+    def test_collectibility_menu_and_row_label_read_the_database_dimension(self):
+        with self.factory() as conn, conn.cursor() as cursor:
+            cursor.execute("UPDATE dim_kolektibilitas SET collectibility_name=%s WHERE collectibility_code='OTHER'",
+                           ('Kategori sintetis baru',))
+            conn.commit()
+        result = self.read(scope='all', collectibility='OTHER')
+        self.assertEqual(result['summary']['contracts'], 1)
+        self.assertEqual(result['rows'][0]['collectibility_label'], 'Kategori sintetis baru')
+        self.assertTrue(any(option['id']=='OTHER' and option['label']=='Kategori sintetis baru'
+                            for option in result['context']['collectibility']))
+
     def test_pagination_full_totals_order_and_missing_dates(self):
         self.portfolio([('L','100',str(100-i),str(i%3),0,0) for i in range(13)])
         a=self.read(scope='all',page_size=5)

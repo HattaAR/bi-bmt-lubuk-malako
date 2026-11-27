@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Model &amp; Metodologi — BI BMT Lubuk Malako</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            brand: {
+              canvas: '#F8FAFC',
+              border: '#E2E8F0',
+              text: '#1E293B',
+              muted: '#64748B',
+              emerald: {
+                950: '#153018',
+                900: '#1f4e24',
+                800: '#285429',
+                700: '#2e7d32',
+                600: '#16A34A',
+                50: '#F0FDF4'
+              }
+            }
+          },
+          boxShadow: {
+            'card': '0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02)',
+          }
+        }
+      }
+    }
+  </script>
+<meta content="web_dashboard" name="shell-type"/>
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slate-800 min-h-screen flex antialiased">
+<!-- SIDEBAR (Fixed Width 240px) -->
+<aside class="w-[240px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto z-20" data-purpose="sidebar">
+<div class="p-4">
+<!-- Logo & Organization Header -->
+<div class="flex items-center gap-3 pb-4 border-b border-gray-100">
+<img alt="Logo BMT El-Itqan Lubuk Malako" class="w-10 h-10 object-contain rounded-full border border-emerald-100 shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida/AEtjO1WdLp02-4pVPhKGLN6de7HGl32KY-3KZqtq4EE6cmvriylYu4BpRgi-22_VWWjmyprcoCrqClNQJQ8jWpVAJFd6Rvo05z3hlRgRYG-qBPkt6M2klpBwpEWQSjEwuig_WjyyzNk-vKqVofOaVu69Jw7MN9nGBnc5bG_z_Dv_5AtTHPeJfaQYx1fLP4aq0o5ej9lLkSaYXzmdrtiGneWpvOiH-WKCMfQxPPoQ4cwKWZ62-OvVIX4Eq1nLvp3_7QuL5JZd9dTaeqLCpz0"/>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-sm tracking-tight text-slate-900 truncate">BI BMT Lubuk Malako</span>
+<span class="text-xs text-slate-500 font-medium truncate">Pimpinan / Eksekutif</span>
+</div>
+</div>
+<!-- Search Input -->
+<div class="mt-4 mb-4">
+<div class="relative">
+<svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-gray-200 text-slate-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-emerald-700 focus:bg-white transition-all" placeholder="Cari menu &amp; laporan..." type="text"/>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1">
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 mb-2">NAVIGASI UTAMA</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#beranda">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="14"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="14"></rect>
+</svg>
+<span class="truncate">Beranda</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#kualitas-portofolio">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Kualitas Portofolio</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#pemantauan-prioritas">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Pemantauan &amp; Prioritas</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#konsentrasi-portofolio">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Konsentrasi Portofolio</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#portofolio-marketing">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Portofolio Marketing</span>
+</a>
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 pt-4 mb-2">ANALISIS &amp; PROYEKSI</p>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#analisis-historis">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Analisis Historis</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#simulasi-jadwal">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Simulasi Jadwal</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium text-xs transition-colors" href="#riwayat-tren">
+<svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Riwayat &amp; Tren</span>
+</a>
+<a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#1f4e24] text-emerald-100 font-semibold text-xs shadow-sm transition-colors" data-path="model-dan-metodologi" href="#model-metodologi">
+<svg class="w-4 h-4 shrink-0 text-emerald-300" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Model &amp; Metodologi</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-3.5 border-t border-gray-200 bg-slate-50/70">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-[#1f4e24] text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 ring-2 ring-emerald-100">
+            PM
+          </div>
+<div class="truncate">
+<div class="text-xs font-semibold text-slate-900 truncate">Pimpinan Utama</div>
+<div class="text-[10px] text-slate-500 truncate">KSPPS BMT Lubuk Malako</div>
+</div>
+</div>
+<button class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors shrink-0" title="Keluar dari sistem" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</aside>
+<!-- MAIN VIEWPORT: CLEAN VERTICAL STACK (Max 1440px desktop) -->
+<main class="flex-1 min-h-screen px-10 py-8 max-w-[1440px] mx-auto w-full flex flex-col gap-6"><!-- 1. HEADER (Breadcrumb, Title, Subtitle, Context Badge) -->
+<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 text-[12px] text-[#64748B] font-medium">
+<span>Pimpinan</span>
+<span>/</span>
+<span class="text-[#1E293B] font-semibold">Model &amp; Metodologi</span>
+</div>
+<h1 class="text-[28px] leading-[36px] font-bold text-[#1E293B] tracking-tight font-sans">Model &amp; Metodologi</h1>
+<p class="text-[14px] leading-[20px] text-[#64748B]">Pahami dasar analisis, hasil evaluasi, dan batas penggunaan informasi.</p>
+</div>
+<!-- Top Right Badge -->
+<div class="flex items-center gap-3 shrink-0 self-start sm:self-auto bg-white border border-[#E2E8F0] px-3.5 py-1.5 rounded-[10px] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+<span class="text-[13px] text-[#64748B] flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px] text-slate-400">menu_book</span>
+      Dokumentasi Sistem BI
+    </span>
+<span class="text-slate-300">|</span>
+<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+      Versi Referensi
+    </span>
+</div>
+</header>
+<!-- 2. TAB NAVIGATION BAR -->
+<div class="bg-white rounded-[12px] border border-[#E2E8F0] p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex gap-2">
+<button class="tab-button flex-1 py-2.5 px-4 rounded-lg font-semibold text-[13px] transition-all bg-[#1f4e24] text-white shadow-sm flex items-center justify-center gap-2" id="tab-btn-skor" onclick="switchTab('skor')" type="button">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Penggunaan Skor</span>
+</button>
+<button class="tab-button flex-1 py-2.5 px-4 rounded-lg font-semibold text-[13px] transition-all text-[#64748B] hover:text-[#1E293B] hover:bg-slate-50 flex items-center justify-center gap-2" id="tab-btn-evaluasi" onclick="switchTab('evaluasi')" type="button">
+<span class="material-symbols-outlined text-[18px]">analytics</span>
+<span>Evaluasi Model</span>
+</button>
+<button class="tab-button flex-1 py-2.5 px-4 rounded-lg font-semibold text-[13px] transition-all text-[#64748B] hover:text-[#1E293B] hover:bg-slate-50 flex items-center justify-center gap-2" id="tab-btn-data" onclick="switchTab('data')" type="button">
+<span class="material-symbols-outlined text-[18px]">dataset</span>
+<span>Data &amp; Definisi</span>
+</button>
+</div>
+<!-- ==================== TAB 1: PENGGUNAAN SKOR ==================== -->
+<div class="flex flex-col gap-6" id="tab-panel-skor">
+<!-- Panel Utama -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-5">
+<div>
+<h2 class="text-[18px] font-bold text-[#1E293B]">Skor sebagai informasi pendukung</h2>
+<p class="text-[14px] leading-relaxed text-[#475569] mt-1">
+        Model mempelajari pola penyelesaian pembiayaan historis. Skor dapat ditinjau bersama tunggakan, kolektibilitas, dan informasi kontrak untuk membantu pemeriksaan pembiayaan.
+      </p>
+</div>
+<!-- Dua Bagian Berdampingan (Grid 2 Kolom) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-[#F1F5F9]">
+<div class="p-5 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-3">
+<div class="flex items-center gap-2 text-[#1E293B] font-semibold text-[14px]">
+<span class="material-symbols-outlined text-[18px] text-emerald-700">manage_search</span>
+          Yang dianalisis
+        </div>
+<ul class="space-y-2 text-[13px] text-[#475569] leading-relaxed">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+<span>Penyelesaian pembiayaan setelah jatuh tempo awal kontrak.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+<span>Kecenderungan berdasarkan karakteristik pembiayaan yang digunakan model.</span>
+</li>
+</ul>
+</div>
+<div class="p-5 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-3">
+<div class="flex items-center gap-2 text-[#1E293B] font-semibold text-[14px]">
+<span class="material-symbols-outlined text-[18px] text-emerald-700">visibility</span>
+          Cara membacanya
+        </div>
+<ul class="space-y-2 text-[13px] text-[#475569] leading-relaxed">
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+<span>Skor lebih tinggi menunjukkan kecenderungan relatif lebih tinggi menurut model.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+<span>Interpretasi sebagai probabilitas memerlukan validasi kalibrasi.</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-2 shrink-0"></span>
+<span>Skor bukan penetapan bahwa nasabah pasti terlambat atau macet.</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Alur Penggunaan Sederhana (3 Langkah Bernomor) -->
+<div class="mt-2 pt-4 border-t border-[#F1F5F9]">
+<h3 class="text-[14px] font-semibold text-[#1E293B] mb-3">Alur Penggunaan Skor</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="p-4 rounded-lg bg-white border border-[#E2E8F0] shadow-sm flex items-start gap-3">
+<div class="w-7 h-7 rounded-full bg-[#1f4e24] text-white flex items-center justify-center font-bold text-xs shrink-0">1</div>
+<div class="flex flex-col">
+<span class="text-[13px] font-semibold text-[#1E293B]">Tinjau Aktual</span>
+<span class="text-[12px] text-[#64748B] mt-0.5">Tinjau kondisi pembiayaan aktual nasabah terlebih dahulu.</span>
+</div>
+</div>
+<div class="p-4 rounded-lg bg-white border border-[#E2E8F0] shadow-sm flex items-start gap-3">
+<div class="w-7 h-7 rounded-full bg-[#1f4e24] text-white flex items-center justify-center font-bold text-xs shrink-0">2</div>
+<div class="flex flex-col">
+<span class="text-[13px] font-semibold text-[#1E293B]">Gunakan Skor Tambahan</span>
+<span class="text-[12px] text-[#64748B] mt-0.5">Gunakan skor sebagai informasi tambahan apabila tersedia.</span>
+</div>
+</div>
+<div class="p-4 rounded-lg bg-white border border-[#E2E8F0] shadow-sm flex items-start gap-3">
+<div class="w-7 h-7 rounded-full bg-[#1f4e24] text-white flex items-center justify-center font-bold text-xs shrink-0">3</div>
+<div class="flex flex-col">
+<span class="text-[13px] font-semibold text-[#1E293B]">Konfirmasi Petugas</span>
+<span class="text-[12px] text-[#64748B] mt-0.5">Konfirmasikan kondisi melalui petugas sebelum menentukan tindak lanjut.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Catatan beraksen amber lembut (Warning Callout) -->
+<div class="p-4 rounded-lg bg-amber-50/70 border border-amber-200 flex items-start gap-3 mt-1">
+<span class="material-symbols-outlined text-[20px] text-amber-700 shrink-0 mt-0.5">warning</span>
+<p class="text-[13px] leading-relaxed text-[#B45309] font-medium">
+        Target seluruh metrik minimal 0,70 belum tercapai pada eksperimen yang dibahas. Penggunaan skor untuk prioritas pemantauan masih perlu dievaluasi.
+      </p>
+</div>
+</section>
+<!-- Panel Metadata Model Kecil -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-4">
+<div class="flex items-center justify-between pb-3 border-b border-[#F1F5F9]">
+<h3 class="text-[15px] font-semibold text-[#1E293B]">Status &amp; Metadata Model</h3>
+<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+        Informasi model belum dimuat
+      </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[13px]">
+<div class="p-3.5 rounded-lg bg-slate-50 border border-slate-100 flex flex-col">
+<span class="text-[12px] text-[#64748B]">Model yang digunakan</span>
+<span class="text-[15px] font-mono font-bold text-[#1E293B] mt-1">—</span>
+</div>
+<div class="p-3.5 rounded-lg bg-slate-50 border border-slate-100 flex flex-col">
+<span class="text-[12px] text-[#64748B]">Versi model</span>
+<span class="text-[15px] font-mono font-bold text-[#1E293B] mt-1">—</span>
+</div>
+<div class="p-3.5 rounded-lg bg-slate-50 border border-slate-100 flex flex-col">
+<span class="text-[12px] text-[#64748B]">Tanggal pelatihan</span>
+<span class="text-[15px] font-mono font-bold text-[#1E293B] mt-1">—</span>
+</div>
+</div>
+<p class="text-[12px] text-[#64748B] italic">
+      Tanda "—" berarti metadata belum tersedia pada desain, bukan berarti pelatihan belum pernah dilakukan.
+    </p>
+</section>
+</div>
+<!-- ==================== TAB 2: EVALUASI MODEL ==================== -->
+<div class="hidden flex flex-col gap-6" id="tab-panel-evaluasi">
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#F1F5F9]">
+<div>
+<h2 class="text-[18px] font-bold text-[#1E293B]">Perbandingan Lima Algoritma</h2>
+<p class="text-[13px] text-[#64748B] mt-0.5">Nilai akan dimuat dari hasil eksperimen terverifikasi.</p>
+</div>
+<!-- Pill Buttons Kontrol Pilihan Jenis Evaluasi -->
+<div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg shrink-0">
+<button class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-[#1E293B] shadow-sm" type="button">OOF Training</button>
+<button class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 cursor-not-allowed" disabled="" type="button">Data Uji</button>
+<button class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-400 cursor-not-allowed" disabled="" type="button">Uji Temporal</button>
+</div>
+</div>
+<!-- Catatan prosedur evaluasi -->
+<div class="text-[12px] text-[#64748B] flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-slate-400">info</span>
+<span>Hanya hasil dari prosedur evaluasi yang sama boleh dibandingkan dalam satu tabel. Pilihan yang datanya belum tersedia ditampilkan nonaktif.</span>
+</div>
+<!-- Metadata ringkas di atas tabel -->
+<div class="flex flex-wrap items-center gap-4 text-[12px] text-[#475569] font-medium bg-slate-50 p-3 rounded-lg border border-[#E2E8F0]">
+<span>Paket fitur: <strong class="font-mono text-[#1E293B]">—</strong></span>
+<span class="text-slate-300">|</span>
+<span>Jumlah sampel evaluasi: <strong class="font-mono text-[#1E293B]">—</strong></span>
+<span class="text-slate-300">|</span>
+<span>Threshold: <strong class="font-mono text-[#1E293B]">—</strong></span>
+</div>
+<!-- Tabel Lebar Penuh Perbandingan 5 Algoritma -->
+<div class="w-full overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[#E2E8F0] text-[12px] uppercase font-semibold text-[#64748B] tracking-wider">
+<th class="py-3.5 px-4">Algoritma</th>
+<th class="py-3.5 px-4 text-right">Accuracy</th>
+<th class="py-3.5 px-4 text-right">Precision</th>
+<th class="py-3.5 px-4 text-right">Recall</th>
+<th class="py-3.5 px-4 text-right">F1-score</th>
+<th class="py-3.5 px-4 text-right">ROC-AUC</th>
+</tr>
+</thead>
+<tbody class="text-[14px] text-[#1E293B] divide-y divide-[#F1F5F9]">
+<tr class="h-[50px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4 font-semibold text-[#1E293B]">Decision Tree</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+</tr>
+<tr class="h-[50px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4 font-semibold text-[#1E293B]">Random Forest</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+</tr>
+<tr class="h-[50px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4 font-semibold text-[#1E293B]">XGBoost</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+</tr>
+<tr class="h-[50px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4 font-semibold text-[#1E293B]">LightGBM</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+</tr>
+<tr class="h-[50px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4 font-semibold text-[#1E293B]">SVM</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+<td class="px-4 text-right font-mono text-slate-400">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Catatan interpretasi di bawah tabel -->
+<div class="pt-4 border-t border-[#E2E8F0] flex flex-col gap-1 text-[12px] text-[#64748B]">
+<p>Precision, recall, dan F1-score mengacu pada kelas terlambat (kelas 1). Accuracy dan ROC-AUC merangkum aspek evaluasi yang berbeda.</p>
+<p class="italic">Tabel tidak menampilkan ranking otomatis atau medali sebelum validasi komprehensif dilakukan.</p>
+</div>
+</section>
+<!-- 3 Accordion Rincian Interaktif -->
+<div class="flex flex-col gap-3">
+<!-- Accordion 1: Arti Setiap Metrik -->
+<details class="group bg-white rounded-[12px] border border-[#E2E8F0] shadow-sm overflow-hidden">
+<summary class="px-6 py-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors list-none select-none">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-emerald-800">help_center</span>
+<span class="text-[14px] font-semibold text-[#1E293B]">Arti setiap metrik</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-[#64748B] transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="px-6 pb-6 pt-2 border-t border-[#E2E8F0] bg-slate-50/50 space-y-2 text-[13px] text-[#475569] leading-relaxed">
+<p><strong>Accuracy:</strong> Proporsi prediksi benar (tepat waktu maupun terlambat) dari keseluruhan sampel.</p>
+<p><strong>Precision:</strong> Dari pembiayaan yang diprediksi terlambat, seberapa banyak yang faktanya benar-benar terlambat.</p>
+<p><strong>Recall:</strong> Dari seluruh pembiayaan yang faktanya terlambat, seberapa banyak yang berhasil dideteksi model.</p>
+<p><strong>F1-score:</strong> Rata-rata harmonik antara precision dan recall yang menyeimbangkan keduanya.</p>
+<p><strong>ROC-AUC:</strong> Kemampuan model membedakan antara kontrak tepat waktu dan kontrak yang terlambat pada berbagai threshold.</p>
+</div>
+</details>
+<!-- Accordion 2: Fitur dan konfigurasi eksperimen -->
+<details class="group bg-white rounded-[12px] border border-[#E2E8F0] shadow-sm overflow-hidden">
+<summary class="px-6 py-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors list-none select-none">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-emerald-800">tune</span>
+<span class="text-[14px] font-semibold text-[#1E293B]">Fitur dan konfigurasi eksperimen</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-[#64748B] transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="px-6 pb-6 pt-2 border-t border-[#E2E8F0] bg-slate-50/50 space-y-2 text-[13px] text-[#475569] leading-relaxed">
+<p>Eksperimen menggunakan paket fitur standar yang meliputi:</p>
+<ul class="list-disc list-inside space-y-1 pl-2 text-slate-700 font-mono text-[12px]">
+<li><code>bi_jangka_waktu</code>: Durasi tenor pembiayaan (hari/bulan).</li>
+<li><code>jml_pinjaman</code>: Plafon / pokok pembiayaan awal.</li>
+<li><code>bi_margin</code>: Estimasi marjin atau bagi hasil yang disepakati.</li>
+</ul>
+<p class="pt-1 text-[12px] text-slate-500">Konfigurasi hyperparameter dan penanganan imbalance diatur pada protokol pelatihan terstandar.</p>
+</div>
+</details>
+<!-- Accordion 3: Prosedur evaluasi dan keterbatasan -->
+<details class="group bg-white rounded-[12px] border border-[#E2E8F0] shadow-sm overflow-hidden">
+<summary class="px-6 py-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors list-none select-none">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-emerald-800">shield</span>
+<span class="text-[14px] font-semibold text-[#1E293B]">Prosedur evaluasi dan keterbatasan</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-[#64748B] transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="px-6 pb-6 pt-2 border-t border-[#E2E8F0] bg-slate-50/50 space-y-2 text-[13px] text-[#475569] leading-relaxed">
+<p>Evaluasi model dilakukan secara ketat dengan pemisahan partisi data untuk mencegah data leakage.</p>
+<p class="font-medium text-slate-800">Hasil data uji yang telah berulang kali diperiksa selama pengembangan diperlakukan sebagai hasil eksploratif.</p>
+<p>Performa model pada portofolio aktif di masa depan dapat dipengaruhi oleh perubahan kebijakan pembiayaan, faktor ekonomi regional, dan kelengkapan data operasional.</p>
+</div>
+</details>
+</div>
+</div>
+<!-- ==================== TAB 3: DATA & DEFINISI ==================== -->
+<div class="hidden flex flex-col gap-6" id="tab-panel-data">
+<!-- Tabel Sumber Data -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-4">
+<div>
+<h2 class="text-[18px] font-bold text-[#1E293B]">Sumber Data</h2>
+<p class="text-[13px] text-[#64748B] mt-0.5">Identifikasi sumber data analitik dan operasional BMT.</p>
+</div>
+<div class="w-full overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-[#E2E8F0] text-[12px] uppercase font-semibold text-[#64748B] tracking-wider">
+<th class="py-3 px-4">Sumber</th>
+<th class="py-3 px-4">Penggunaan</th>
+<th class="py-3 px-4">Catatan</th>
+</tr>
+</thead>
+<tbody class="text-[13px] text-[#1E293B] divide-y divide-[#F1F5F9]">
+<tr class="h-[48px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4 font-mono font-bold text-emerald-800">SQLRESULT</td>
+<td class="px-4">Analisis historis dan pengembangan model</td>
+<td class="px-4 text-[#64748B]">Pembiayaan yang telah selesai</td>
+</tr>
+<tr class="h-[48px] hover:bg-slate-50/70 transition-colors">
+<td class="px-4 font-mono font-bold text-emerald-800">SQLRESULT1</td>
+<td class="px-4">Pemantauan pembiayaan aktif</td>
+<td class="px-4 text-[#64748B]">Tanggal posisi laporan perlu dikonfirmasi</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Definisi Indikator Utama -->
+<section class="bg-white rounded-[12px] border border-[#E2E8F0] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col gap-4">
+<div>
+<h2 class="text-[18px] font-bold text-[#1E293B]">Definisi Indikator</h2>
+<p class="text-[13px] text-[#64748B] mt-0.5">Standarisasi rumus dan terminologi yang digunakan di dashboard.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
+<div class="p-4 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-1">
+<span class="font-semibold text-[#1E293B]">Outstanding Pokok</span>
+<span class="text-[#475569] leading-relaxed">Sisa pokok pembiayaan sesuai pemetaan kolom sumber yang telah diverifikasi.</span>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-1">
+<span class="font-semibold text-[#1E293B]">Tunggakan Pokok</span>
+<span class="text-[#475569] leading-relaxed">Pokok yang tercatat menunggak; merupakan bagian dari outstanding dan tidak dijumlahkan kembali.</span>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-1">
+<span class="font-semibold text-[#1E293B]">Kolektibilitas</span>
+<span class="text-[#475569] leading-relaxed">Mengikuti kategori pada ekspor BMT (Lancar, Dalam Perhatian Khusus, Kurang Lancar, Diragukan, Macet).</span>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-1">
+<span class="font-semibold text-[#1E293B]">NPF (Non-Performing Financing)</span>
+<span class="text-[#475569] leading-relaxed">Outstanding kategori Kurang Lancar, Diragukan, dan Macet dibagi total outstanding, dikalikan 100%, dengan tanggal posisi serta cakupan yang sama.</span>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-1">
+<span class="font-semibold text-[#1E293B]">Tingkat Keterlambatan Historis</span>
+<span class="text-[#475569] leading-relaxed">Jumlah kontrak selesai setelah jatuh tempo awal dibagi jumlah kontrak selesai yang tanggalnya valid dalam cakupan analisis.</span>
+</div>
+<div class="p-4 rounded-lg bg-slate-50 border border-[#E2E8F0] flex flex-col gap-1">
+<span class="font-semibold text-[#1E293B]">Tanggal Posisi</span>
+<span class="text-[#475569] leading-relaxed">Tanggal kondisi pembiayaan yang direpresentasikan laporan; dapat berbeda dari waktu ekspor.</span>
+</div>
+</div>
+<!-- Catatan Acuan NPF 5% -->
+<div class="p-4 rounded-lg bg-amber-50/70 border border-amber-200 flex items-start gap-3 mt-1">
+<span class="material-symbols-outlined text-[20px] text-amber-700 shrink-0 mt-0.5">info</span>
+<p class="text-[13px] leading-relaxed text-[#B45309] font-medium">
+        Acuan NPF 5% pada prototipe merupakan referensi analisis dan tidak otomatis menetapkan kondisi BMT sebagai sehat atau aman.
+      </p>
+</div>
+</section>
+<!-- Accordion Pengolahan Data (ETL) -->
+<details class="group bg-white rounded-[12px] border border-[#E2E8F0] shadow-sm overflow-hidden">
+<summary class="px-6 py-4 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors list-none select-none">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-emerald-800">schema</span>
+<span class="text-[14px] font-semibold text-[#1E293B]">Pengolahan data (Tahapan ETL)</span>
+</div>
+<span class="material-symbols-outlined text-[20px] text-[#64748B] transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="px-6 pb-6 pt-2 border-t border-[#E2E8F0] bg-slate-50/50 space-y-3 text-[13px] text-[#475569] leading-relaxed">
+<ol class="list-decimal list-inside space-y-2 pl-1">
+<li><strong>Membaca file ekspor</strong> dari format asli sistem pembukuan BMT.</li>
+<li><strong>Menyeragamkan format</strong> tanggal, nilai angka, dan kode kategori.</li>
+<li><strong>Memeriksa kelengkapan, anomali,</strong> dan kemungkinan data duplikasi.</li>
+<li><strong>Menghitung indikator</strong> sesuai definisi baku serta batasan cakupan data.</li>
+<li><strong>Menyajikan hasil</strong> dengan keterangan sumber dan status ketersediaannya.</li>
+</ol>
+<p class="text-[12px] text-slate-500 pt-2 border-t border-slate-200 italic">
+        Pemeriksaan kelulusan data ditampilkan setelah proses validasi dijalankan.
+      </p>
+</div>
+</details>
+</div>
+<!-- 7. FOOTER NOTE -->
+<footer class="pt-2 pb-8 flex items-center justify-center gap-2 text-center text-[12px] text-[#64748B]">
+<span class="material-symbols-outlined text-[16px] text-slate-400">info</span>
+<span>Dokumentasi model dan metodologi dipertahankan untuk menjamin transparansi analisis pengambilan keputusan pimpinan.</span>
+</footer></main>
+<!-- Interactive script for filter controls -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const resetBtn = document.getElementById('btn-reset-historis');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          const selTahun = document.getElementById('filter-tahun');
+          const selDurasi = document.getElementById('filter-durasi');
+          const selNominal = document.getElementById('filter-nominal');
+          if (selTahun) selTahun.value = 'all';
+          if (selDurasi) selDurasi.value = 'all';
+          if (selNominal) selNominal.value = 'all';
+        });
+      }
+    });
+  </script>
+</body></html>

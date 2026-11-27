@@ -266,6 +266,7 @@ body:has(.st-key-bmt_login) [data-testid="stMainBlockContainer"] { padding: 0; m
   color: var(--bmt-white); font-family: var(--login-font);
   font-size: 16px; font-weight: 500; line-height: 1.65; text-align: center;
 }
+.bmt-login-illustration-label {display:block;margin-top:4px;font-size:12px;font-weight:600;}
 @media (max-width: 980px) { .st-key-bmt_login { border-radius: 28px; } }
 
 /* Component states remain local to login; charts intentionally have no hover action. */

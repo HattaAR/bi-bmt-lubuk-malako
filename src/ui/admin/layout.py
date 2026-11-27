@@ -44,15 +44,11 @@ def admin_sidebar(principal,on_logout,active_title):
                 if title==active_title:
                     with st.container(key='admin_current_nav',gap=None):st.page_link(ROOT/f'pages/admin/{file.removeprefix("admin_")}.py',label=label,icon=f':material/{symbol}:')
                 else:st.page_link(ROOT/f'pages/admin/{file.removeprefix("admin_")}.py',label=label,icon=f':material/{symbol}:')
-        if 'executive' in principal.roles:st.page_link(ROOT/'pages/executive/home.py',label='Beranda Pimpinan',icon=':material/dashboard:')
+        if 'executive' in principal.roles:st.page_link(ROOT/'pages/executive/home.py',label='Ringkasan Portofolio',icon=':material/dashboard:')
         with st.container(key='admin_account'):
             left,right=st.columns([5,1],gap='small',vertical_alignment='center')
             with left:st.html(f'<div class="adm-profile"><span>{escape(principal.display_name[:2].upper())}</span><div><strong>{escape(principal.display_name)}</strong><small>KSPPS BMT Lubuk Malako</small></div></div>')
             with right:st.button('Keluar',icon=':material/logout:',on_click=on_logout,help='Keluar dari sistem admin',key='admin_logout')
-
-
-def header():
-    st.html('<header class="adm-header"><div><div class="adm-breadcrumb">Admin / Unggah &amp; Validasi Data</div><h1>Unggah &amp; Validasi Data</h1><p>Periksa file pembiayaan sebelum digunakan pada dashboard.</p></div></header>')
 
 
 def stepper(stage):

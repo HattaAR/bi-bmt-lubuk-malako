@@ -2,12 +2,12 @@ import streamlit as st
 import os
 from pathlib import Path
 
-from src.auth.ui import entry_principal
+from src.auth.ui import entry_principal, page_guard
 
 PAGES = Path(__file__).resolve().parent / "pages"
 
 def main():
-    st.set_page_config(page_title="BMT Lubuk Malako BI System", layout="wide", initial_sidebar_state="expanded")
+    st.set_page_config(page_title="BMT Lubuk Malako BI System", layout="wide", initial_sidebar_state="auto")
     # The public shell is styled before authentication I/O or sidebar markup.
     from src.ui.executive.layout import load_styles
     load_styles()
@@ -17,21 +17,36 @@ def main():
     principal = entry_principal()
     if principal is None:
         return
-    from src.ui.shared.routes import ROUTES
+    from src.ui.shared.routes import ROUTES,ALIASES
     pages = {}
     for role,label in (('admin','Admin'),('executive','Pimpinan')):
         if role in principal.roles:
             pages[label]=[
-                st.Page(PAGES/source,title=title,url_path=url,
+                st.Page(PAGES/source,title=title,
+                        url_path=None if role=='admin' and index==0 else url,
                         default=index==0 and (role=='admin' or 'admin' not in principal.roles))
-                for index,(source,title,url) in enumerate(ROUTES[role])
+                for index,(source,title,url) in enumerate(ROUTES[role]+ALIASES.get(role,[]))
             ]
+    admin_bookmark = None
+    if 'admin' in principal.roles:
+        upload_source, upload_title, upload_url = ROUTES['admin'][0]
+
+        def open_admin_upload():
+            page_guard('admin')
+            st.switch_page(PAGES / upload_source)
+
+        # The default page's public path is always root in Streamlit.
+        admin_bookmark = st.Page(open_admin_upload, title=upload_title, url_path=upload_url, visibility='hidden')
+        pages['Admin'].append(admin_bookmark)
     def denied():
         st.error('Anda tidak memiliki akses ke halaman ini.')
     denied_routes=[st.Page(denied,title=title,url_path=url) for role,group in ROUTES.items()
-                   if role not in principal.roles for _,title,url in group]
+                   if role not in principal.roles for _,title,url in group+ALIASES.get(role,[])]
     if denied_routes:pages['Akses']=denied_routes
     navigation = st.navigation(pages, position="hidden")
+    if navigation is admin_bookmark or navigation.url_path in {url for role,group in ALIASES.items() if role in principal.roles for _,_,url in group}:
+        navigation.run()
+        return
     if st.session_state.pop('_bmt_login_routing',False):
         allowed=[page for group,pages_for_role in pages.items() if group!='Akses' for page in pages_for_role]
         if navigation not in allowed:
@@ -47,7 +62,10 @@ def main():
         executive_titles={page.title for page in pages['Pimpinan']}
         if navigation.title in executive_titles:
             load_motion(navigation.title,navigation.url_path)
-            with read_session(),loading_frame(navigation.title,navigation.url_path):
+            with read_session(),loading_frame(
+                navigation.title,navigation.url_path,
+                show_placeholder=navigation.url_path!='pemantauan',
+            ):
                 executive_sidebar(principal, _logout,active_title=navigation.title)
                 navigation.run()
             return

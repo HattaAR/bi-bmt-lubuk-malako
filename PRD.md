@@ -1,4 +1,7 @@
 # PRD.md
+
+Keputusan 25 November 2026: enam halaman utama pimpinan, panduan terpisah dan riwayat laporan sebagai tab Ringkasan. [Pemetaan keputusan](docs/EXECUTIVE_DECISIONS.md)
+
 # Product Requirements Document
 ## BI BMT Lubuk Malako
 
@@ -9,6 +12,43 @@
 - Fokus: Business Intelligence untuk pemantauan pembiayaan
 - Komponen pendukung: Analisis historis, skor model, dan simulasi pembayaran pokok
 - Status: Acuan implementasi, bukan pernyataan seluruh fitur telah selesai
+
+**Keputusan 24 November 2026 — tahap keenam:** Portofolio Marketing memisahkan
+komposisi kolektibilitas dari beban pemantauan dalam dua tab. Pembacaan beban
+memasangkan jumlah Perlu Ditinjau dan proporsinya dalam portofolio marketing.
+Tautan Perlu Ditinjau membawa filter serta publikasi yang sama.
+
+**Riwayat keputusan 17 November 2026 — Marketing:** Portofolio Marketing menjawab
+“Portofolio marketing mana yang membutuhkan dukungan pemantauan lebih besar?”
+Dua grafik membandingkan jumlah kontrak unik Perlu Ditinjau dan rasio tunggakan
+pokok/outstanding, dilengkapi ringkasan marketing terpilih serta tautan Semua/
+Perlu Ditinjau ke Pemantauan. Rasio tersebut bukan NPF. Jumlah kontrak/rasio
+bukan bukti kinerja individu atau penyebab pembiayaan bermasalah. Keputusan ini
+menggantikan dot plot NPF/tabel Marketing lama; aturan NPF dan layanan agregasi
+legacy tidak diubah. Lihat [MARKETING_PORTFOLIO.md](docs/MARKETING_PORTFOLIO.md).
+
+**Keputusan 15 November 2026 — tahap ketiga:** tambah halaman executive
+**Jatuh Tempo Pembiayaan** (`/jatuh-tempo`) untuk memilih kontrak outstanding
+positif yang segera/sudah melewati tanggal kontrak tercatat, terhadap tanggal
+posisi laporan terkonfirmasi. Enam kelompok waktu dan subset lama lewat tidak
+tumpang tindih. Tanpa posisi, tampilkan belum dapat dihitung; tidak mengganti
+dengan tanggal lain. Tautan ke Pemantauan terikat publikasi/filter dan tidak
+mengubah aturan Perlu Ditinjau atau kolektibilitas. Lihat [docs/MATURITY.md](docs/MATURITY.md).
+
+**Keputusan 13 November 2026 — tahap pertama:** Beranda dan Kualitas Portofolio
+digabung menjadi **Ringkasan Portofolio**. Keputusan ini menggantikan pemisahan
+dua halaman sebelumnya, tanpa mengubah KPI, aturan data, atau menu lainnya.
+Lihat [docs/PORTFOLIO_SUMMARY.md](docs/PORTFOLIO_SUMMARY.md).
+
+**Keputusan 15 November 2026 — tahap kedua:** menu/judul menjadi
+**Pemantauan Pembiayaan**, menjawab “Pembiayaan mana yang perlu ditindaklanjuti,
+dan apa alasannya?”. Aturan OR, KPI dan cakupan tidak berubah. Simulasi pokok
+bulanan menjadi asumsi eksplisit dalam detail, bukan menu terpisah; URL lama
+tetap alias ber-guard. Angsuran pokok berasal dari kolom sumber, tersedia hanya
+jika benar-benar tersimpan, tanpa menaksir jumlah periode menunggak. Panel model
+dan inferensi dihapus dari alur detail operasional; layanan/evaluasi penelitian
+dipertahankan. Keputusan ini menggantikan pemisahan navigasi dan tampilan model
+lama pada bagian berikut. Lihat [docs/MONITORING.md](docs/MONITORING.md).
 
 ---
 
@@ -70,16 +110,16 @@ Penilaian kelayakan akademik tetap melalui bimbingan dan evaluasi TA.
 ### Termasuk
 
 - Login dan pembatasan akses.
-- Beranda.
-- Kualitas Portofolio.
-- Pemantauan & Prioritas.
+- Ringkasan Portofolio (penggabungan Beranda dan Kualitas Portofolio).
+- Pemantauan Pembiayaan.
+- Jatuh Tempo Pembiayaan berbasis tanggal posisi terkonfirmasi.
 - Detail Pembiayaan.
 - Konsentrasi Portofolio.
 - Portofolio Marketing.
-- Analisis Historis.
-- Simulasi Jadwal.
-- Riwayat & Tren sesuai ketersediaan posisi laporan.
-- Model & Metodologi.
+- Evaluasi Pembiayaan Selesai, termasuk median hari pada record terlambat.
+- Simulasi pokok dalam detail Pemantauan (bukan menu terpisah).
+- Tab Riwayat & Tren dalam Ringkasan Portofolio sesuai ketersediaan posisi laporan.
+- Panduan Membaca Dashboard melalui tautan bantuan.
 - Unggah, pemeriksaan, dan penerbitan data.
 - Riwayat Unggahan.
 - Integrasi model jika artefak dan inputnya memenuhi syarat.
@@ -152,7 +192,7 @@ Ketentuan:
 - Tidak ada pendaftaran publik atau login sosial.
 - Hak akses diperiksa pada halaman dan tindakan.
 - Admin tidak otomatis memiliki hak executive.
-- Executive diarahkan ke Beranda.
+- Executive diarahkan ke Ringkasan Portofolio.
 - Admin diarahkan ke Unggah & Validasi Data.
 - Akun dengan dua hak dapat berpindah ruang kerja.
 - Logout membersihkan konteks autentikasi.
@@ -528,23 +568,23 @@ Jangan menyimpulkan kesehatan seluruh BMT dari satu rasio tersebut.
 
 ## 14. Halaman Pimpinan
 
-### Beranda
+### Ringkasan Portofolio
 
-- Konteks sumber, versi, dan tanggal posisi.
-- Filter marketing dan sektor.
-- Outstanding, tunggakan pokok, dan NPF.
-- Jumlah rekening pembiayaan sebagai konteks.
-- Komposisi kolektibilitas.
-- Daftar singkat pembiayaan untuk ditinjau.
+Pertanyaan: “Bagaimana kondisi pembiayaan BMT pada tanggal laporan, dan bagian
+mana yang perlu perhatian?”
 
-### Kualitas Portofolio
+- Nama laporan, tanggal posisi/statusnya; ID/hash dalam detail sumber.
+- Filter marketing AND sektor dengan reset; satu snapshot terpublikasi.
+- Empat KPI: kontrak aktif, sisa pokok, tunggakan pokok, NPF.
+- Konteks pembilang/penyebut NPF; tunggakan bagian dari outstanding.
+- Dua grafik batang horizontal berdampingan: jumlah dan outstanding per
+  kolektibilitas, nilai/persentase dengan penyebut cakupan yang sama.
+- Fokus pemeriksaan: kontrak menunggak, KL/D/M, serta union Perlu Ditinjau;
+  tautan ke Pemantauan mempertahankan dimensi dan memeriksa versi publikasi.
+- Tidak ada donut, tabel pengulangan komposisi, atau rekomendasi otomatis.
+- URL lama Kualitas tetap ditangani sebagai alias ber-guard, tanpa menu terpisah.
 
-- Pembilang dan penyebut NPF.
-- Komposisi jumlah dan nominal.
-- Tabel kolektibilitas.
-- Tautan ke daftar terfilter.
-
-### Pemantauan & Prioritas
+### Pemantauan Pembiayaan
 
 Pilihan:
 
@@ -560,67 +600,92 @@ Tampilkan alasan peninjauan dan tie-breaker yang konsisten.
 
 Aturan ini merupakan penyaringan prototipe, bukan klaim kebijakan resmi.
 
-Skor opsional dan bukan dasar tunggal.
+Skor model tidak dipanggil atau ditampilkan dalam detail operasional; layanan
+dan evaluasi penelitian tetap dipertahankan.
 Tidak ada bobot prioritas gabungan yang dibuat tanpa evaluasi.
+
+### Jatuh Tempo Pembiayaan
+
+Outstanding positif pada satu publikasi dan tanggal posisi terkonfirmasi,
+dikelompokkan dalam enam rentang kalender yang tidak tumpang tindih. Pengecualian
+tanggal/nominal dicatat, bukan dihilangkan atau dianggap nol. Aksi kelompok
+membuka Semua Pembiayaan dengan predicate sebelum pagination dan pengikatan
+publikasi; pergantian publikasi menolak scope lama. Lihat [docs/MATURITY.md](docs/MATURITY.md).
 
 ### Detail Pembiayaan
 
 - Identitas record dan versi.
-- Nomor rekening sesuai kebijakan akses.
+- Kode pembiayaan anonim; bukan nomor rekening asli.
 - Marketing dan sektor.
 - Informasi kontrak.
 - Saldo, tunggakan, dan kolektibilitas.
 - Alasan peninjauan.
-- Skor dan metadata jika tersedia.
+- Simulasi pokok dengan asumsi bulanan eksplisit; bukan jadwal resmi.
 - Aksi kembali dan buka simulasi.
 
 Tidak mengarang nama, kontak, atau profil nasabah.
 
 ### Konsentrasi Portofolio
 
-Pengelompokan:
+Keputusan tahap keempat, 16 November 2026, menggantikan susunan lama:
+“Pada kelompok mana dana BMT terkonsentrasi, dan di mana tunggakan terkumpul?”
 
-- sektor;
-- nominal pembiayaan awal;
-- durasi kontrak dari tanggal valid.
+Tab sektor ekonomi, tenor tercatat, dan nominal pembiayaan awal. Tenor dipisah
+berdasarkan nilai tepat dan kode periode sumber tanpa menganggap kode angsuran
+sebagai satuan tenor terverifikasi. Nominal: Rp0–<Rp10 juta, Rp10–50 juta
+inklusif, >Rp50 juta; kosong/tidak valid masuk tidak diketahui.
 
-Tampilkan porsi, ukuran kelompok, tunggakan, dan NPF.
-Batas kelompok harus eksplisit dan tidak tumpang tindih.
-Kategori tidak diketahui tetap terlihat.
+Dua grafik batang horizontal: outstanding dan tunggakan pokok per kelompok.
+Kontribusi tunggakan memakai total tunggakan cakupan; rasio tunggakan kelompok
+memakai outstanding kelompok. Keduanya bukan NPF. Penyebut nol tidak diberi
+persentase palsu. Tidak ada treemap, donut, atau tabel yang mengulang grafik.
+Pemantauan dibuka pada Semua Pembiayaan, dengan kelompok/filter/publikasi yang
+sama sebelum pagination. Tidak menyimpulkan kualitas, sebab, atau batas penyaluran
+otomatis. Definisi dan keterbatasan: docs/CONCENTRATION.md.
 
 ### Portofolio Marketing
 
-- Jumlah pembiayaan.
-- Outstanding.
-- Tunggakan pokok.
-- Outstanding KL/D/M.
-- NPF.
-- Perbandingan rasio dan nominal.
-- Tautan pembiayaan per marketing.
+**Kualitas Portofolio** menyajikan jumlah kontrak aktif dan outstanding pokok
+per marketing, beserta jumlah, porsi kontrak, dan nominal pokok menurut
+kolektibilitas. Tunggakan pokok merupakan bagian dari outstanding.
 
-Tidak menyimpulkan kinerja pegawai hanya berdasarkan NPF.
-Tidak ada leaderboard atau sanksi otomatis.
+**Beban Pemantauan** menunjukkan jumlah kontrak Perlu Ditinjau dan proporsinya
+terhadap seluruh kontrak marketing tersebut. Gunakan aturan Pemantauan dan
+tautan ke daftar Perlu Ditinjau yang terikat filter dan publikasi.
 
-### Analisis Historis
+Ukuran tersebut mendukung pertimbangan distribusi dukungan pemantauan.
+Lihat [dokumentasi Marketing](docs/MARKETING_PORTFOLIO.md).
+
+### Evaluasi Pembiayaan Selesai
+
+**Pola Penyelesaian Pembiayaan** menjawab berapa record pembiayaan selesai
+yang tepat waktu atau terlambat dalam cakupan filter historis.
 
 Sumber: SQLRESULT.
 
 Definisi:
 
-- tepat waktu: selesai <= jatuh tempo awal;
-- terlambat: selesai > jatuh tempo awal;
-- hari terlambat: max(0, selesai - jatuh tempo awal).
+- tepat waktu jika selesai sebelum atau pada jatuh tempo tercatat;
+- terlambat jika selesai setelah jatuh tempo tercatat;
+- hari terlambat dihitung sebagai max(0, tanggal selesai dikurangi jatuh tempo tercatat).
 
 Tampilkan:
 
 - jumlah record yang dapat dianalisis;
 - tepat waktu dan terlambat;
-- distribusi hari keterlambatan;
-- pola menurut durasi dan nominal;
-- filter tahun realisasi;
+- grafik dan tabel pola penyelesaian menurut durasi;
+- filter tahun realisasi, durasi, dan nominal;
 - pengecualian beserta alasan.
 
 Aktif belum selesai tidak diberi label tepat waktu.
+
+**Simulasi Cakupan Pemeriksaan** menjawab berapa kasus terlambat yang
+tercakup jika hanya sebagian data uji historis diperiksa menurut skor
+model, dibandingkan dengan ekspektasi pemilihan acak pada ukuran yang sama.
+Pilihan 5%, 10%, dan 20% memakai hasil agregat terverifikasi dari 742 record
+uji yang sama. Filter Pola Penyelesaian hanya berlaku untuk SQLRESULT.
+Hasil simulasi mendukung pertimbangan pengujian periode berikutnya ketika
+data pendukung tersedia.
 
 ### Simulasi Jadwal
 
@@ -646,14 +711,21 @@ Ketentuan:
 
 ### Riwayat & Tren
 
-Tren posisi memerlukan:
+Pertanyaan pimpinan: bagaimana kondisi pembiayaan aktif berubah antartanggal
+posisi, dan perubahan mana yang perlu ditelaah?
 
-- minimal dua tanggal posisi valid dan berbeda;
-- definisi metrik konsisten;
-- cakupan sebanding.
-
-Jika belum tersedia, tampilkan laporan yang ada dan keterbatasannya.
-Jangan memakai transaksi sebagai pengganti snapshot NPF bulanan.
+- Riwayat menampilkan laporan terpublikasi, status tanggal posisi, serta versi
+  yang digunakan dashboard. Waktu ekspor, unggah, dan publikasi dicatat terpisah.
+- Perbandingan hanya untuk posisi terkonfirmasi yang berbeda dengan bukti
+  kesetaraan cakupan dan definisi KPI. Koreksi tetap tercatat sebagai versi pada
+  posisi yang sama. Versi efektif ditentukan oleh rantai publikasi aktif.
+- Bandingkan jumlah kontrak, outstanding pokok, tunggakan pokok, dan komposisi
+  kolektibilitas masing-masing posisi. Sajikan perubahan NPF dalam poin
+  persentase bila kedua nilainya dapat dihitung. Agregat tidak menunjukkan
+  sebab perubahan atau perpindahan status kontrak individual.
+- Jika syarat belum terpenuhi, riwayat tetap tersedia dan alasannya dijelaskan.
+  Transaksi tidak menggantikan snapshot posisi. Tahap ketujuh menguji
+  perbandingan dengan bukti sintetis tanpa aktivasi produksi.
 
 ### Model & Metodologi
 

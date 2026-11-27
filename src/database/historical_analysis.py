@@ -1,5 +1,6 @@
 """Single published historical snapshot, validated dates only; no Excel in UI."""
 from collections import Counter
+from statistics import median
 import json
 from src.database.connection import get_connection
 from src.database.active_kpis import _percentage
@@ -34,12 +35,16 @@ def aggregate_historical(rows,*,year=None,duration=None,nominal=None):
     for row in eligible:
         d=row['completion_delay_days']
         if row['target_late']==1:buckets[0 if d<=7 else 1 if d<=30 else 2 if d<=90 else 3]+=1
+    def median_late(records):
+        days = [row["completion_delay_days"] for row in records if row["target_late"] == 1]
+        return median(days) if days else None
+
     groups=[]
     for key,label in DURATIONS.items():
         part=[r for r in eligible if duration_group(r['contract_duration_days'])==key];l=sum(r['target_late']==1 for r in part)
-        groups.append(dict(key=key,label=label,contracts=len(part),late=l,on_time=len(part)-l,late_percent=_percentage(l,len(part))))
+        groups.append(dict(key=key,label=label,contracts=len(part),late=l,on_time=len(part)-l,late_percent=_percentage(l,len(part)),median_late_days=median_late(part)))
     return dict(status='available' if n else 'no_eligible_dates' if selected else 'empty_selection',
-        contracts=n,on_time=n-late,late=late,on_time_percent=_percentage(n-late,n),late_percent=_percentage(late,n),
+        median_late_days=median_late(eligible),contracts=n,on_time=n-late,late=late,on_time_percent=_percentage(n-late,n),late_percent=_percentage(late,n),
         delays=[dict(label=k,contracts=v,percent=_percentage(v,late)) for k,v in zip(DELAYS,buckets)],duration_groups=groups,
         quality=dict(source_rows=len(rows),in_scope=len(selected),excluded_dates=len(selected)-n,excluded_filters=out,
                      unassignable_filters=unassignable,invalid_nominal=sum(r['original_principal'] is None for r in selected),

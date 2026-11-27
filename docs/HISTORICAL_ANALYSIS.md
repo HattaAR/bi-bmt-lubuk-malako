@@ -1,5 +1,61 @@
 # Analisis Historis
 
+Nama menu terkini adalah Evaluasi Pembiayaan Selesai. Median hari terlambat dihitung setelah filter dari record selesai setelah jatuh tempo tercatat. Jika kelompok tidak memiliki record terlambat, tampilkan —. [Pemetaan keputusan](EXECUTIVE_DECISIONS.md)
+
+
+Perapian 25 November 2026 menghapus panel teknis dari halaman pimpinan. Nama
+kolom, aturan validasi, definisi indikator, dan versi publikasi tetap tercatat
+di dokumen ini. Jumlah record yang dikecualikan tetap tersedia di ringkasan.
+Bagian Simulasi Cakupan Pemeriksaan memakai label singkat untuk data uji historis.
+
+## Tahap kelima — dua pertanyaan keputusan
+
+Menu **Analisis Historis** pada `/analisis-historis` tersedia untuk pimpinan.
+
+| Bagian | Pertanyaan keputusan | Sumber dan batas |
+|---|---|---|
+| Pola Penyelesaian Pembiayaan | Pada kelompok pembiayaan yang sudah selesai, berapa yang selesai tepat waktu dan berapa yang terlambat? | Publikasi historis SQLRESULT. Tahun realisasi, durasi, dan nominal mengatur bagian ini. KPI, grafik durasi, tabel, dan pengecualian mengikuti aturan historis. Hitungan berbasis record karena identitas kontrak unik belum terverifikasi. |
+| Simulasi Cakupan Pemeriksaan | Jika hanya sebagian pembiayaan dapat diperiksa, berapa kasus terlambat yang tercakup ketika data historis diurutkan menurut skor model? | Agregat 742 record uji historis selesai, terdiri dari 285 terlambat dan 457 tepat waktu. Pilihan 5%, 10%, atau 20% membaca tiga hasil tersimpan pada data uji yang sama. Pilihan awal 10% adalah contoh. Hasil membantu mempertimbangkan pengujian periode berikutnya jika data pendukung tersedia. |
+
+Pola Penyelesaian memakai penyelesaian setelah jatuh tempo tercatat sebagai
+definisi terlambat. Analisis BI tetap mengikuti publikasi historis lengkap,
+termasuk record tenor 300 yang dikecualikan dari eksperimen model.
+
+Simulasi membaca `docs/analysis/lightgbm-ranking-first/results.json` dan
+memeriksa SHA-256 dari penutupan eksperimen. Pilihan cakupan mengubah
+jumlah dipilih, tercakup, di luar pilihan, dan ekspektasi acak. Penjelasan
+menyebut penyebut pada kelompok terpilih serta pada seluruh kasus terlambat,
+beserta dampak skor seri. Berkas yang hilang atau berubah menampilkan pesan
+di bagian simulasi. Perhitungan dan akses model berada di luar alur halaman
+ini. Lihat [laporan eksplorasi](MODEL_RANKING_EXPLORATION.md) dan
+[audit kelayakan temporal](MODEL_TEMPORAL_FEASIBILITY.md).
+
+Dari root proyek, jalankan `.\dev`, masuk sebagai pimpinan, lalu buka
+**Analisis Historis**.
+
+Pengujian tahap kelima mencakup dua tes agregat dan tiga tes presentasi
+historis. Browser Chrome melalui launcher resmi memakai publikasi sintetis
+dan port terpisah. Pemeriksaan memverifikasi ketiga pilihan beserta angkanya,
+pemisahan filter tahun/durasi/nominal dalam kedua arah, pesan lokal untuk
+salinan berkas agregat yang hilang atau rusak, pemulihan, dan akses pimpinan.
+Perubahan cakupan menggerakkan batang dalam mode biasa dan menghormati
+reduced-motion. Viewport yang diperiksa adalah 1440×900, 982×776 pada DPR 1,25,
+dan 480×860. Akun sintetis dinonaktifkan dan proses tes ditutup.
+
+- [Pola Penyelesaian, desktop](screenshots/historical-stage5/historis-1440.png)
+- [Simulasi, desktop](screenshots/historical-stage5/simulasi-1440.png)
+- [Simulasi, layar sempit](screenshots/historical-stage5/simulasi-480.png)
+- [Hasil pemeriksaan browser](screenshots/historical-stage5/browser.json)
+
+Perintah tes terarah dari root proyek:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest tests.test_historical_coverage tests.test_historical_redesign.HistoricalPresentationTests -v
+.\.venv\Scripts\python.exe -B -m scripts.check_historical_coverage_browser
+```
+
+## Cakupan publikasi historis
+
 Pemeriksaan kesiapan terbaru **3 November 2026**:
 [HISTORICAL_READINESS.md](HISTORICAL_READINESS.md). Seluruh 3.709 record tetap
 dipertahankan; **BMT sudah mengonfirmasi 44 kelompok bernilai identik merupakan
@@ -9,8 +65,11 @@ Aturan v3 mencatat konfirmasi sesuai hash/sheet dan menghapus penahanan terkait,
 tanpa mengurangi validasi/guard/rekonsiliasi. Record tenor 300 tetap masuk bila
 tanggal layak; eksklusi notebook merupakan filter eksperimen tersendiri.
 Penerapan berizin berikutnya pada 3 November 2026 menambahkan fakta historis
-dan kandidat **53 ready**; rekonsiliasi/preview lulus, belum ada publikasi.
-Backup dan bukti aktual: [HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
+dan kandidat 53; sesudah rekonsiliasi/preview lulus dan izin publikasi terpisah,
+**dataset 53 published melalui publikasi 2**. Pembaca aktual menghasilkan 3.709
+record, 2.286 tepat waktu dan 1.423 terlambat tanpa membuka Excel.
+Hasil publikasi: [HISTORICAL_PRODUCTION_PUBLICATION.md](HISTORICAL_PRODUCTION_PUBLICATION.md).
+Backup dan tahap kandidat: [HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
 
 Redesign dan verifikasi terbaru 30 Oktober 2026:
 [HISTORICAL_REDESIGN.md](HISTORICAL_REDESIGN.md). Grafik utama kini batang
@@ -44,8 +103,9 @@ DDL MySQL auto-commit; penerapan operator adalah langkah terpisah.
 
 Pada pengembangan awal, migrasi/load/publikasi hanya diuji pada database terpisah.
 Setelah izin lanjutan 3 November 2026, skema produksi dan load kandidat 53 telah
-selesai, sedangkan publikasi tetap belum dilakukan. Halaman `/analisis-historis`
-menampilkan belum tersedia selama pointer historis belum ada. Tidak ada
+selesai, kemudian publikasi historis 2 diotorisasi dan dijalankan. Halaman
+`/analisis-historis` kini membaca dataset 53 melalui pointer historical. Pada
+database tanpa pointer, kondisi belum tersedia tetap dipertahankan. Tidak ada
 fallback ke aktif, kandidat ready terbaru, MAX(id), atau Excel saat interaksi UI.
 
 ## Aturan dan penyebut
@@ -104,40 +164,23 @@ Agregasi/filter berada di layanan; UI tidak berisi query atau klasifikasi tangga
 Tidak ada cache global identitas/hasil. Guard executive diperiksa pada halaman
 dan sebelum/sesudah tindakan baca. Admin saja tidak memperoleh halaman pimpinan.
 
-## Langkah operator (skema/load sudah selesai; publikasi belum diizinkan)
+## Langkah operator (skema/load/publikasi sudah selesai)
 
-Status terbaru dan perintah aktual: [HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
-Kandidat 53 ready telah di-preview dan direkonsiliasi. Jangan mengulang
-`--apply-schema` pada tabel yang sudah ada. Blok di bawah merupakan catatan
-prosedur awal, bukan instruksi menerapkan skema lagi. Untuk peninjauan saat ini:
-`--status` dan `--preview 53 --admin-id 1`.
-
-Periksa konfigurasi DB_NAME dan tinjau/backup database sebelum DDL. Perintah
-berikut mendokumentasikan alur yang kini sudah dijalankan sampai preview di bi_bmt;
-publish belum dijalankan. Jangan memakai konfigurasi DB pengujian
-pada server aplikasi produksi.
+Status terbaru: [HISTORICAL_PRODUCTION_PUBLICATION.md](HISTORICAL_PRODUCTION_PUBLICATION.md).
+Dataset 53 sudah published melalui publikasi 2. Jangan mengulang migrasi,
+load atau publish. Riwayat penerapan dan backup ada pada
+[HISTORICAL_PRODUCTION_CANDIDATE.md](HISTORICAL_PRODUCTION_CANDIDATE.md).
+Untuk memeriksa pointer dan membuka aplikasi dari root proyek:
 
 ```powershell
-# Validasi tanpa koneksi/penulisan DB (default juga dry-run).
-.venv/Scripts/python.exe -m src.etl.load_historical --dry-run
-
-# Sekali, setelah review migrasi: tambah satu tabel dan trigger historis.
-.venv/Scripts/python.exe -m src.etl.load_historical --status
-$adminId = [long](Read-Host 'ID admin aktif dari --status')
-.venv/Scripts/python.exe -m src.etl.load_historical --apply-schema --admin-id $adminId
-
-# Kandidat baru saja; belum publikasi. Catat ID hasil perintah ini.
-.venv/Scripts/python.exe -m src.etl.load_historical --load --admin-id $adminId
-
-$candidateId = [long](Read-Host 'ID kandidat historis dari hasil load')
-.venv/Scripts/python.exe -m src.etl.load_historical --preview $candidateId --published-by $adminId
-
-# Hanya setelah preview can_publish=true dan izin publikasi produksi terpisah.
-# Konfirmasi BMT sudah dicatat; belum ada publikasi produksi pada pekerjaan ini.
-.venv/Scripts/python.exe -m src.etl.load_historical --publish $candidateId --published-by $adminId
-
+.\.venv\Scripts\python.exe -m src.etl.load_historical --status
 .\dev
 ```
+
+Jika server sudah berjalan, gunakan server tersebut. Login sebagai executive
+dan buka `/analisis-historis`, lalu reset filter. Pastikan 3.709 record,
+2.286 tepat waktu dan 1.423 terlambat. Jangan memakai konfigurasi DB pengujian
+pada server aplikasi produksi.
 
 CLI juga mendukung --file dan --sheet yang eksplisit. Tidak membuat akun atau
 password. Log hanya agregat/kode error aman, tanpa nilai mentah, rekening,

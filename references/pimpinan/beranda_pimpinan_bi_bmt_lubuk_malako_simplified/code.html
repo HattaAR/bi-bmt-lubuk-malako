@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Beranda Pimpinan — BI BMT Lubuk Malako</title>
+<!-- External Tailwind CSS v3 CDN with forms & container queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration to replicate OripioFin visual aesthetics and green branding -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              hero: '#134e2a',      /* Deep institutional forest green from logo & hero card */
+              herolight: '#255434',
+              accent: '#2f6d41',
+              canvas: '#f4f7f4',    /* Soft warm-tinted grey background matching reference canvas */
+              card: '#ffffff',
+              border: '#e4eae2',
+              charcoal: '#18201a',
+              muted: '#627065'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          boxShadow: {
+            card: '0 1px 3px 0 rgba(20, 35, 25, 0.04), 0 1px 2px -1px rgba(20, 35, 25, 0.04)',
+            hero: '0 8px 24px -4px rgba(19, 78, 42, 0.28)'
+          }
+        }
+      }
+    }
+  </script>
+<!-- Style for Custom Typography & Polish -->
+<style data-purpose="typography">
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    body {
+      background-color: #f4f7f4;
+      color: #18201a;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style>
+<!-- Style for Layout Details -->
+<style data-purpose="layout-adjustments">
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f4f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5cb;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9aa99c;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans bg-brand-canvas text-brand-charcoal flex antialiased">
+<!-- BEGIN: Sidebar -->
+<aside class="w-64 bg-white border-r border-brand-border flex flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto" data-purpose="sidebar">
+<!-- Top Branding & Navigation -->
+<div class="p-5">
+<!-- BMT Institution Header -->
+<div class="flex items-center gap-3 pb-6 border-b border-brand-border/70">
+<img alt="Logo BMT El-Itqan Lubuk Malako" class="w-10 h-10 object-contain rounded-full border border-emerald-100 shadow-sm" src="https://lh3.googleusercontent.com/aida/AEtjO1WdLp02-4pVPhKGLN6de7HGl32KY-3KZqtq4EE6cmvriylYu4BpRgi-22_VWWjmyprcoCrqClNQJQ8jWpVAJFd6Rvo05z3hlRgRYG-qBPkt6M2klpBwpEWQSjEwuig_WjyyzNk-vKqVofOaVu69Jw7MN9nGBnc5bG_z_Dv_5AtTHPeJfaQYx1fLP4aq0o5ej9lLkSaYXzmdrtiGneWpvOiH-WKCMfQxPPoQ4cwKWZ62-OvVIX4Eq1nLvp3_7QuL5JZd9dTaeqLCpz0"/>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-sm tracking-tight text-brand-charcoal truncate">BI BMT Lubuk Malako</span>
+<span class="text-xs text-brand-muted font-medium">Pimpinan / Eksekutif</span>
+</div>
+</div>
+<!-- Search Menu Pill Input (Matching OripioFin layout) -->
+<div class="mt-4 mb-5">
+<div class="relative">
+<svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-slate-50 border border-brand-border text-brand-charcoal placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-brand-accent focus:border-brand-accent transition-all" placeholder="Cari menu &amp; laporan..." type="text"/>
+</div>
+</div>
+<!-- Main Menu Section -->
+<div class="space-y-1">
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 mb-2">Navigasi Utama</p>
+<!-- Active Item: Beranda (Dark charcoal/green pill matching reference) -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-brand-charcoal text-white font-medium text-xs shadow-sm transition-colors" href="#beranda">
+<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="3"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="14" y="14"></rect>
+<rect height="7" rx="1.5" stroke-width="2" width="7" x="3" y="14"></rect>
+</svg>
+<span class="truncate">Beranda</span>
+</a>
+<!-- Inactive Menu Items -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#kualitas-portofolio">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Kualitas Portofolio</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#pemantauan-prioritas">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Pemantauan &amp; Prioritas</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#konsentrasi-portofolio">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Konsentrasi Portofolio</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#portofolio-marketing">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Portofolio Marketing</span>
+</a>
+<p class="text-[10px] font-semibold tracking-wider uppercase text-gray-400 px-3 pt-4 mb-2">Analisis &amp; Proyeksi</p>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#analisis-historis">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Analisis Historis</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#simulasi-jadwal">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Simulasi Jadwal</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#riwayat-tren">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Riwayat &amp; Tren</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-brand-muted hover:bg-slate-100/70 hover:text-brand-charcoal font-medium text-xs transition-colors" href="#model-metodologi">
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="truncate">Model &amp; Metodologi</span>
+</a>
+</div>
+</div>
+<!-- Institutional Sidebar Footer: User Profile & Logout (No consumer banners) -->
+<div class="p-4 border-t border-brand-border bg-slate-50/50">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-emerald-900 text-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 ring-2 ring-emerald-100">
+            PM
+          </div>
+<div class="truncate">
+<div class="text-xs font-semibold text-brand-charcoal truncate">Pimpinan Utama</div>
+<div class="text-[10px] text-brand-muted truncate">KSPPS BMT Lubuk Malako</div>
+</div>
+</div>
+<button class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Keluar dari sistem" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+</div>
+</aside>
+<!-- END: Sidebar -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 flex flex-col min-w-0 max-w-[1440px] px-8 py-6">
+<!-- BEGIN: HeaderSection -->
+<header class="mb-6 space-y-4" data-purpose="dashboard-header">
+<!-- Breadcrumb & Status Info Bar -->
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<div>
+<nav aria-label="Breadcrumb" class="text-xs text-brand-muted flex items-center gap-1.5 mb-1">
+<span>Pimpinan</span>
+<svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="font-medium text-brand-charcoal">Beranda</span>
+</nav>
+<h1 class="text-2xl font-bold tracking-tight text-brand-charcoal">Beranda</h1>
+<p class="text-xs text-brand-muted mt-0.5">Pantau kualitas portofolio dan pembiayaan yang perlu ditinjau secara berkala.</p>
+</div>
+<!-- Right Side Institutional Metadata Badges -->
+<div class="flex items-center gap-2 flex-wrap justify-end">
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-brand-border rounded-lg text-xs font-medium text-brand-charcoal shadow-card">
+<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Ekspor data: <strong>Juli 2026</strong></span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-brand-border rounded-lg text-xs font-medium text-brand-charcoal shadow-card">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span>Tanggal posisi: <span class="text-brand-muted italic">belum dikonfirmasi</span></span>
+</div>
+<span class="px-2 py-1 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-md text-[11px] font-semibold">
+            Data ilustrasi
+          </span>
+</div>
+</div>
+<!-- Quick Filter Bar -->
+<section class="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-brand-border shadow-card" data-purpose="filter-bar">
+<div class="flex items-center gap-2.5 flex-wrap">
+<!-- Marketing Filter -->
+<div class="flex items-center gap-1.5 text-xs text-brand-muted">
+<label class="font-medium text-brand-charcoal" for="filter-marketing">Marketing:</label>
+<select class="text-xs font-medium py-1 px-2.5 rounded-lg border-brand-border bg-slate-50 text-brand-charcoal focus:ring-1 focus:ring-brand-accent focus:border-brand-accent" id="filter-marketing">
+<option value="all">Semua Marketing</option>
+<option value="A">Marketing A</option>
+<option value="B">Marketing B</option>
+<option value="C">Marketing C</option>
+<option value="D">Marketing D</option>
+</select>
+</div>
+<span class="text-gray-300">|</span>
+<!-- Sektor Filter -->
+<div class="flex items-center gap-1.5 text-xs text-brand-muted">
+<label class="font-medium text-brand-charcoal" for="filter-sektor">Sektor:</label>
+<select class="text-xs font-medium py-1 px-2.5 rounded-lg border-brand-border bg-slate-50 text-brand-charcoal focus:ring-1 focus:ring-brand-accent focus:border-brand-accent" id="filter-sektor">
+<option value="all">Semua Sektor</option>
+<option value="pertanian">Perkebunan &amp; Pertanian</option>
+<option value="perdagangan">Perdagangan / UMKM</option>
+<option value="jasa">Jasa &amp; Konsumsi</option>
+</select>
+</div>
+</div>
+<!-- Action: Reset Filter -->
+<button class="inline-flex items-center gap-1 text-xs font-medium text-brand-muted hover:text-brand-charcoal px-2.5 py-1 rounded-md hover:bg-slate-100 transition-colors" type="button">
+<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+          Reset Filter
+        </button>
+</section>
+</header>
+<!-- END: HeaderSection -->
+<!-- BEGIN: TopKpiCards (ROW 1) -->
+<!-- 3 top cards composition (1 hero green card + 2 crisp white cards) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6" data-purpose="top-kpi-summary">
+<!-- Card 1: Hero Green Card (Total Outstanding) -->
+<article class="bg-[#134e2a] text-white rounded-2xl p-5 md:p-6 shadow-hero flex flex-col justify-between relative overflow-hidden group">
+<!-- Subtle background watermark ornament -->
+<div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-emerald-500/10 pointer-events-none blur-xl"></div>
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-emerald-700/60 flex items-center justify-center">
+<svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="text-xs font-medium text-emerald-100/90">Total Outstanding</span>
+</div>
+<span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-800/80 text-emerald-200 border border-emerald-600/30 rounded-full">
+              427 kontrak aktif
+            </span>
+</div>
+<div class="my-2">
+<h2 class="text-3xl font-extrabold tracking-tight tabular-nums text-white">Rp842,5 juta</h2>
+<p class="text-xs text-emerald-200/80 mt-1">Saldo pokok pembiayaan dalam cakupan data</p>
+</div>
+</div>
+<div class="pt-4 mt-2 border-t border-emerald-800/60 flex items-center justify-between">
+<a class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200 hover:text-white transition-colors" href="#kualitas-portofolio">
+            Lihat portofolio
+            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+<span class="text-[10px] text-emerald-300/60 uppercase tracking-widest font-mono">BMT-LM</span>
+</div>
+</article>
+<!-- Card 2: Tunggakan Pokok (Crisp White Card) -->
+<article class="bg-white rounded-2xl p-5 md:p-6 border border-brand-border shadow-card flex flex-col justify-between group hover:border-gray-300 transition-colors">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 flex items-center justify-center">
+<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="text-xs font-medium text-brand-muted">Tunggakan Pokok</span>
+</div>
+<span class="px-2 py-0.5 text-[11px] font-semibold bg-amber-50 text-amber-700 rounded-full border border-amber-200/60">
+              Perlu Penagihan
+            </span>
+</div>
+<div class="my-2">
+<h2 class="text-3xl font-extrabold tracking-tight tabular-nums text-brand-charcoal">Rp28,4 juta</h2>
+<p class="text-xs text-brand-muted mt-1">Pokok tertagih yang belum dibayar anggota</p>
+</div>
+</div>
+<div class="pt-4 mt-2 border-t border-brand-border/60 flex items-center justify-between">
+<a class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-charcoal hover:text-emerald-700 transition-colors" href="#pemantauan-prioritas">
+            Tinjau pembiayaan
+            <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-700 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</div>
+</article>
+<!-- Card 3: Rasio NPF (Crisp White Card) -->
+<article class="bg-white rounded-2xl p-5 md:p-6 border border-brand-border shadow-card flex flex-col justify-between group hover:border-gray-300 transition-colors">
+<div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-rose-50 border border-rose-100 flex items-center justify-center">
+<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+<span class="text-xs font-medium text-brand-muted">Rasio NPF</span>
+</div>
+<span class="px-2 py-0.5 text-[11px] font-semibold bg-rose-50 text-rose-700 rounded-full border border-rose-200/60">
+              35 kontrak KL, D, M
+            </span>
+</div>
+<div class="my-2">
+<div class="flex items-baseline gap-2">
+<h2 class="text-3xl font-extrabold tracking-tight tabular-nums text-rose-700">6,85%</h2>
+<span class="text-xs font-medium text-rose-700 bg-rose-50/80 border border-rose-100 px-1.5 py-0.5 rounded">Di atas acuan 5%</span>
+</div>
+<p class="text-[11px] text-brand-muted leading-tight mt-1" title="Outstanding KL, D, dan M dibagi total outstanding pada cakupan data yang sama">
+              Outstanding KL, D, M dibagi total outstanding cakupan data
+            </p>
+</div>
+</div>
+<div class="pt-4 mt-2 border-t border-brand-border/60 flex items-center justify-between">
+<a class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-charcoal hover:text-emerald-700 transition-colors" href="#kualitas-portofolio">
+            Lihat kolektibilitas
+            <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-emerald-700 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</div>
+</article>
+</section>
+<!-- END: TopKpiCards -->
+<!-- BEGIN: KomposisiKolektibilitas (Full Width Panel) -->
+<section class="bg-white rounded-2xl p-5 md:p-6 border border-brand-border shadow-card mb-6" data-purpose="komposisi-kolektibilitas-section">
+<!-- Header with Segmented Pills & Link -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-brand-border/60">
+<div>
+<h2 class="font-bold text-sm md:text-base text-brand-charcoal">Komposisi Kolektibilitas</h2>
+<p class="text-xs text-brand-muted mt-0.5">Proporsi portofolio berdasarkan kolektibilitas</p>
+</div>
+<div class="flex items-center gap-3">
+<!-- Segmented Pill Buttons -->
+<div aria-label="Tampilan Komposisi" class="inline-flex p-1 bg-slate-100 rounded-lg text-xs self-start sm:self-auto" role="group">
+<button aria-pressed="true" class="px-3 py-1 font-semibold rounded-md bg-white text-brand-charcoal shadow-sm transition-all" id="toggle-kontrak" type="button">
+                Jumlah Kontrak
+              </button>
+<button aria-pressed="false" class="px-3 py-1 font-medium text-brand-muted hover:text-brand-charcoal transition-all" id="toggle-outstanding" type="button">
+                Outstanding
+              </button>
+</div>
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors" href="#kualitas-portofolio">
+<span>Lihat Kualitas Portofolio</span>
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</div>
+</div>
+<!-- Horizontal Proportional Bars -->
+<div class="space-y-4 my-5">
+<!-- Row 1: Lancar -->
+<div>
+<div class="flex justify-between text-xs mb-1.5">
+<span class="font-medium text-brand-charcoal flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-[#134e2a]"></span>
+<span>Lancar</span>
+</span>
+<span class="font-semibold tabular-nums text-brand-charcoal">392 kontrak (91,8%) • Rp784,8 juta (93,2%)</span>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+<div class="bg-[#134e2a] h-2.5 rounded-full transition-all duration-700" style="width: 91.8%"></div>
+</div>
+</div>
+<!-- Row 2: Kurang Lancar -->
+<div>
+<div class="flex justify-between text-xs mb-1.5">
+<span class="font-medium text-brand-charcoal flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+<span>Kurang Lancar</span>
+</span>
+<span class="font-semibold tabular-nums text-brand-charcoal">20 kontrak (4,7%) • Rp32,5 juta (3,9%)</span>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+<div class="bg-amber-500 h-2.5 rounded-full transition-all duration-700" style="width: 4.7%"></div>
+</div>
+</div>
+<!-- Row 3: Diragukan -->
+<div>
+<div class="flex justify-between text-xs mb-1.5">
+<span class="font-medium text-brand-charcoal flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+<span>Diragukan</span>
+</span>
+<span class="font-semibold tabular-nums text-brand-charcoal">10 kontrak (2,3%) • Rp16,2 juta (1,9%)</span>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+<div class="bg-orange-500 h-2.5 rounded-full transition-all duration-700" style="width: 2.3%"></div>
+</div>
+</div>
+<!-- Row 4: Macet -->
+<div>
+<div class="flex justify-between text-xs mb-1.5">
+<span class="font-medium text-brand-charcoal flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+<span>Macet</span>
+</span>
+<span class="font-semibold tabular-nums text-rose-700">5 kontrak (1,2%) • Rp9,0 juta (1,1%)</span>
+</div>
+<div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+<div class="bg-rose-500 h-2.5 rounded-full transition-all duration-700" style="width: 1.2%"></div>
+</div>
+</div>
+</div>
+<!-- Bottom Note -->
+<div class="pt-3 border-t border-brand-border/60 flex items-center justify-between text-[11px] text-brand-muted">
+<span>*Perhitungan rasio mengacu pada data snapshot yang telah dibukukan.</span>
+<span class="font-semibold text-emerald-900">Total: 427 Kontrak (100%) • Rp842,5 juta saldo pokok</span>
+</div>
+</section>
+<!-- END: KomposisiKolektibilitas -->
+<!-- BEGIN: MonitoringTable (Full-width Panel) -->
+<section class="bg-white rounded-2xl border border-brand-border shadow-card overflow-hidden mb-6" data-purpose="monitoring-table-section">
+<!-- Section Header -->
+<div class="p-5 md:p-6 border-b border-brand-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+<div>
+<h2 class="text-base font-bold text-brand-charcoal">Pembiayaan untuk Ditinjau</h2>
+<p class="text-xs text-brand-muted mt-0.5">Daftar awal pemeriksaan, diurutkan berdasarkan tunggakan pokok terbesar.</p>
+</div>
+<div class="flex items-center gap-2">
+<a class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950 px-3 py-1.5 rounded-lg border border-brand-border hover:bg-slate-50 transition-colors" href="#pemantauan-prioritas">
+            Lihat Semua Pemantauan
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</div>
+</div>
+<!-- Table Container -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-xs">
+<thead>
+<tr class="bg-slate-50/80 text-brand-muted font-semibold border-b border-brand-border">
+<th class="py-3 px-4" scope="col">Kode Pembiayaan</th>
+<th class="py-3 px-4" scope="col">Marketing</th>
+<th class="py-3 px-4" scope="col">Kolektibilitas</th>
+<th class="py-3 px-4 text-right" scope="col">Outstanding</th>
+<th class="py-3 px-4 text-right" scope="col">Tunggakan Pokok</th>
+<th class="py-3 px-4 text-center" scope="col">Jatuh Tempo</th>
+<th class="py-3 px-4" scope="col">Alasan Ditampilkan</th>
+<th class="py-3 px-4 text-right" scope="col">Aksi</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-brand-border/60">
+<!-- Row 1: PB-2026-0891 (Macet) -->
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-brand-charcoal">
+                PB-2026-0891
+              </td>
+<td class="py-3.5 px-4 text-brand-charcoal font-medium">
+                Marketing A
+              </td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                  Macet
+                </span>
+</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-brand-charcoal">
+                Rp6.000.000
+              </td>
+<td class="py-3.5 px-4 text-right tabular-nums font-bold text-rose-700">
+                Rp4.000.000
+              </td>
+<td class="py-3.5 px-4 text-center text-gray-400">
+                —
+              </td>
+<td class="py-3.5 px-4 text-brand-muted max-w-xs">
+                Tunggakan pokok tercatat; kolektibilitas Macet
+              </td>
+<td class="py-3.5 px-4 text-right">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950" href="#detail-pb-2026-0891">
+                  Lihat Detail
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</td>
+</tr>
+<!-- Row 2: PB-2026-0412 (Diragukan) -->
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-brand-charcoal">
+                PB-2026-0412
+              </td>
+<td class="py-3.5 px-4 text-brand-charcoal font-medium">
+                Marketing B
+              </td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">
+                  Diragukan
+                </span>
+</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-brand-charcoal">
+                Rp8.000.000
+              </td>
+<td class="py-3.5 px-4 text-right tabular-nums font-bold text-orange-700">
+                Rp3.500.000
+              </td>
+<td class="py-3.5 px-4 text-center text-gray-400">
+                —
+              </td>
+<td class="py-3.5 px-4 text-brand-muted max-w-xs">
+                Tunggakan pokok tercatat; kolektibilitas Diragukan
+              </td>
+<td class="py-3.5 px-4 text-right">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950" href="#detail-pb-2026-0412">
+                  Lihat Detail
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</td>
+</tr>
+<!-- Row 3: PB-2026-0772 (Kurang Lancar) -->
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-brand-charcoal">
+                PB-2026-0772
+              </td>
+<td class="py-3.5 px-4 text-brand-charcoal font-medium">
+                Marketing C
+              </td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                  Kurang Lancar
+                </span>
+</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-brand-charcoal">
+                Rp12.000.000
+              </td>
+<td class="py-3.5 px-4 text-right tabular-nums font-bold text-amber-800">
+                Rp3.000.000
+              </td>
+<td class="py-3.5 px-4 text-center text-gray-400">
+                —
+              </td>
+<td class="py-3.5 px-4 text-brand-muted max-w-xs">
+                Terdapat tunggakan pokok berjalan
+              </td>
+<td class="py-3.5 px-4 text-right">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950" href="#detail-pb-2026-0772">
+                  Lihat Detail
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</td>
+</tr>
+<!-- Row 4: PB-2026-0219 (Diragukan) -->
+<tr class="hover:bg-slate-50/70 transition-colors">
+<td class="py-3.5 px-4 font-mono font-semibold text-brand-charcoal">
+                PB-2026-0219
+              </td>
+<td class="py-3.5 px-4 text-brand-charcoal font-medium">
+                Marketing D
+              </td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">
+                  Diragukan
+                </span>
+</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-brand-charcoal">
+                Rp5.000.000
+              </td>
+<td class="py-3.5 px-4 text-right tabular-nums font-bold text-orange-700">
+                Rp2.000.000
+              </td>
+<td class="py-3.5 px-4 text-center text-gray-400">
+                —
+              </td>
+<td class="py-3.5 px-4 text-brand-muted max-w-xs">
+                Tunggakan pokok tercatat; kolektibilitas Diragukan
+              </td>
+<td class="py-3.5 px-4 text-right">
+<a class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950" href="#detail-pb-2026-0219">
+                  Lihat Detail
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Subtitle / Internal Notice Footer -->
+<div class="px-5 py-3 bg-slate-50/50 border-t border-brand-border flex items-center justify-between text-[11px] text-brand-muted">
+<span>*Kode merupakan ID internal tampilan untuk proteksi privasi anggota.</span>
+<span>Contoh 4 baris pembiayaan</span>
+</div>
+</section>
+<!-- END: MonitoringTable -->
+<!-- BEGIN: FooterMethodology -->
+<!-- Secondary Institutional Notice -->
+<footer class="mt-auto pt-2 pb-6" data-purpose="institutional-methodology-footer">
+<div class="bg-emerald-50/40 border border-emerald-900/10 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-emerald-950">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span class="text-brand-muted">
+<strong class="text-emerald-900 font-semibold">Catatan Kebijakan:</strong> Skor model merupakan informasi pendukung pemeriksaan dan tidak menentukan keputusan pembiayaan.
+          </span>
+</div>
+<a class="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:text-emerald-950 whitespace-nowrap" href="#model-metodologi">
+          Lihat Model &amp; Metodologi
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</a>
+</div>
+</footer>
+<!-- END: FooterMethodology -->
+</main>
+<!-- END: MainContent -->
+<!-- Interactivity Script for Toggle Buttons -->
+<script data-purpose="toggle-handling">
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnKontrak = document.getElementById('toggle-kontrak');
+      const btnOutstanding = document.getElementById('toggle-outstanding');
+
+      if (btnKontrak && btnOutstanding) {
+        btnKontrak.addEventListener('click', () => {
+          btnKontrak.className = 'px-3 py-1 font-semibold rounded-md bg-white text-brand-charcoal shadow-sm transition-all';
+          btnKontrak.setAttribute('aria-pressed', 'true');
+          btnOutstanding.className = 'px-3 py-1 font-medium text-brand-muted hover:text-brand-charcoal transition-all';
+          btnOutstanding.setAttribute('aria-pressed', 'false');
+        });
+
+        btnOutstanding.addEventListener('click', () => {
+          btnOutstanding.className = 'px-3 py-1 font-semibold rounded-md bg-white text-brand-charcoal shadow-sm transition-all';
+          btnOutstanding.setAttribute('aria-pressed', 'true');
+          btnKontrak.className = 'px-3 py-1 font-medium text-brand-muted hover:text-brand-charcoal transition-all';
+          btnKontrak.setAttribute('aria-pressed', 'false');
+        });
+      }
+    });
+  </script>
+</body></html>
