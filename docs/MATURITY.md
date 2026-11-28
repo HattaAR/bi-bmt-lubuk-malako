@@ -67,8 +67,11 @@ ditemukan di folder referensi. CSS khusus halaman dibatasi pada marker maturity.
 - Konteks nama laporan dan tanggal posisi yang jujur.
 - Tiga KPI: sudah lewat, tepat pada posisi, dan 1–30 hari; masing-masing jumlah
   kontrak dan outstanding. Kelompok lain tersedia di grafik.
-- Batang outstanding enam kelompok dengan skala dimulai nol, label jumlah dan
-  nominal serta tooltip nilai lengkap.
+- Kolom sisa pokok berurutan dari sudah lewat jatuh tempo hingga lebih dari
+  90 hari. Kelompok tepat pada tanggal laporan ditampilkan bila berisi kontrak.
+  Tinggi kolom memakai skala rupiah dari nol. Jumlah kontrak dan nominal ringkas
+  terlihat pada setiap kolom, dengan nilai lengkap di tooltip. Pada layar
+  sempit, grafik dapat digeser di dalam panel.
 - Batang bertumpuk kolektibilitas per kelompok lama lewat: **nominal outstanding**,
   skala rupiah yang sama antarkelompok, bukan 100% dengan panjang yang sama.
   Tooltip persentase memakai outstanding kelompok tersebut sebagai penyebut,
@@ -95,6 +98,9 @@ dari state widget pada saat tindakan; publikasi dan dimensi tetap berasal dari
 snapshot terkait. Tidak ada sleep/retry aplikasi atau perubahan autentikasi.
 
 ## Verifikasi aktual
+
+[Bukti Gelombang B](screenshots/viz-final-wave-b/verifikasi-browser.json)
+memuat pemeriksaan tinggi kolom, label, reflow, dan cakupan Semua Pembiayaan.
 
 Data seluruhnya sintetis, database `bi_bmt_test_*` baru; aplikasi asli memakai
 `scripts.run_dashboard.create_app` dan middleware cookie yang sama dengan `.\dev`,

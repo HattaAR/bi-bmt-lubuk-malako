@@ -57,8 +57,9 @@ class PortfolioQualityTests(unittest.TestCase):
         self.assertFalse(app.exception)
         markup='\n'.join(x.value for x in app.get('html') if not x.value.lstrip().startswith('<style>'))
         self.assertIn('<h1>Ringkasan Portofolio</h1>',markup)
-        self.assertEqual(markup.count('class="ps-chart"'),2)
-        self.assertNotIn('qp-donut',markup);self.assertNotIn('<table',markup)
+        self.assertEqual(markup.count('<table'),1)
+        self.assertIn('<table class="ps-comparison"',markup)
+        self.assertNotIn('qp-donut',markup)
         return markup
 
     def test_legacy_navigation_keeps_filters_and_has_no_separate_quality_menu(self):

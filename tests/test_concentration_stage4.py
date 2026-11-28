@@ -2,12 +2,29 @@
 import unittest,os
 from unittest.mock import patch
 from decimal import Decimal as D
+from html import escape
+from html.parser import HTMLParser
 from src.services.concentration_groups import summarize, group_identity, sql_group_scope
 
 
 def row(nominal='10000000',tenor='12',unit='B',out='100',arrears='10',sector=1,label='Sektor A'):
     return dict(original_principal=nominal,recorded_tenor=tenor,installment_unit_code=unit,
                 outstanding_principal=out,overdue_principal=arrears,sector_id=sector,sector_name=label)
+
+
+class RankingNodes(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.groups = []
+        self.widths = []
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == 'tr' and 'data-group' in values:
+            self.groups.append(values['data-group'])
+        if tag == 'span' and values.get('class') == 'ca-fill':
+            self.widths.append(D(values['style'].removeprefix('width:').removesuffix('%')))
 
 
 class GroupingTests(unittest.TestCase):
@@ -40,19 +57,62 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(second['arrears_contribution_percent'],D('80'))
         self.assertEqual(second['arrears_ratio_percent'],D('80')/D('900')*100)
 
-    def test_both_arrears_denominators_are_visible_in_each_tab(self):
-        from src.ui.executive.concentration_analysis import charts_html
+    def test_each_tab_ranks_by_arrears_and_scales_each_column(self):
+        from src.ui.executive.concentration_analysis import ranking_html
 
         result = dict(publication={'publication_id': 1}, filters={}, **summarize([
-            row(nominal='1000000', tenor='6', out='100', arrears='20'),
-            row(nominal='20000000', tenor='12', out='900', arrears='80', sector=2),
-            row(nominal='60000000', tenor='18', out='0', arrears='0', sector=3),
+            row(nominal='1000000', tenor='6', out='750', arrears='15'),
+            row(nominal='20000000', tenor='12', out='250', arrears='30', sector=2, label='Sektor B'),
+            row(nominal='60000000', tenor='18', out='0', arrears='15', sector=3, label='Sektor C'),
         ]))
-        for dimension in result['dimensions']:
-            html = charts_html(result, dimension)
-            self.assertIn('80,00% dari total tunggakan', html)
-            self.assertIn('Rasio 8,89% terhadap sisa pokok kelompok', html)
-            self.assertIn('Rasio tidak tersedia', html)
+        for dimension, heading in (('sector','sektor'), ('tenor','tenor'), ('nominal','nominal awal')):
+            with self.subTest(dimension=dimension):
+                html = ranking_html(result, dimension)
+                parsed = RankingNodes(html)
+                groups = result['dimensions'][dimension]
+                self.assertEqual(parsed.groups, [groups[i]['key'] for i in (1,0,2)])
+                self.assertEqual(parsed.widths, [D(250)/D(750)*100, D(100), D(100), D(50), D(0), D(50)])
+                self.assertIn(f'Peringkat sisa pokok dan tunggakan per {heading}',html)
+                self.assertIn(escape(f'Dana terbesar ada di {groups[0]["label"]} (Rp750,00). '
+                                     f'Tunggakan terbesar ada di {groups[1]["label"]} (Rp30,00).'),html)
+                self.assertIn('title="Rp250,00"',html)
+                self.assertIn('50,00% dari total',html)
+                self.assertIn('aria-sort="descending"',html)
+                self.assertNotIn('ca-dumbbell',html)
+                self.assertNotIn('Tunggakan ÷ sisa pokok kelompok',html)
+
+    def test_summary_scenarios_for_all_dimensions(self):
+        from src.ui.executive.concentration_analysis import ranking_html
+
+        for arrears in ('20','0'):
+            result = dict(publication={'publication_id':1}, filters={}, **summarize([
+                row(out='75',arrears=arrears), row(out='25',arrears='0',nominal='100',tenor='4',sector=2,label='Sektor B'),
+            ]))
+            for dimension, groups in result['dimensions'].items():
+                with self.subTest(arrears=arrears, dimension=dimension):
+                    html=ranking_html(result,dimension)
+                    leader=groups[0]['label']
+                    if arrears=='0':
+                        self.assertIn(f'Dana terbesar ada di {leader} (Rp75,00). Tidak ada tunggakan pada filter aktif.',html)
+                        self.assertIn('>0,00%</',html)
+                        self.assertEqual(RankingNodes(html).widths[1::2],[0,0])
+                    else:
+                        self.assertIn(f'{leader} memegang sisa pokok terbesar (Rp75,00) sekaligus tunggakan terbesar (Rp20,00).',html)
+                    self.assertIn('title="Rp0,00"',html)
+                    self.assertIn('>Rp0</',html)
+
+    def test_partial_values_preserve_unknown_and_no_false_leader(self):
+        from src.ui.executive.concentration_analysis import ranking_html
+
+        result=dict(publication={'publication_id':1}, filters={}, **summarize([
+            row(out=None,arrears='bad'), row(out='100',arrears='20',sector=2,label='Sektor <B>'),
+        ]))
+        html=ranking_html(result,'sector')
+        self.assertEqual(RankingNodes(html).groups,['2','1'])
+        self.assertEqual(RankingNodes(html).widths,[100,100])
+        self.assertIn('belum lengkap',html)
+        self.assertNotIn('Tidak ada tunggakan',html)
+        self.assertIn('Sektor &lt;B&gt;',html)
 
     def test_missing_invalid_money_is_not_zero(self):
         result=summarize([row(out=None,arrears='bad'),row(out='0',arrears='0')])
@@ -164,7 +224,7 @@ class ConcentrationDatabaseTests(unittest.TestCase):
         from src.database.active_kpis import get_active_kpis
         r=self.read();app=self.app();app.switch_page('pages/executive/concentration.py').run()
         self.assertFalse(app.exception)
-        self.assertTrue(any('ca-charts' in e.value for e in app.get('html')))
+        self.assertTrue(any('ca-ranking' in e.value for e in app.get('html')))
         self.assertTrue(any('Tanggal posisi belum dikonfirmasi' in e.value for e in app.get('html')))
         from src.auth.session import SESSION_KEY
         # Exercise the callback with valid native state; do not mutate a sector
@@ -190,8 +250,8 @@ class ConcentrationDatabaseTests(unittest.TestCase):
         self.portfolio([('L','0','0','0',0,0)])
         r=self.read();g=r['dimensions']['nominal'][0]
         self.assertIsNone(g['outstanding_share_percent']);self.assertIsNone(g['arrears_contribution_percent']);self.assertIsNone(g['arrears_ratio_percent'])
-        from src.ui.executive.concentration_analysis import charts_html
-        self.assertIn('Tidak ada tunggakan pokok tercatat',charts_html(r,'nominal'))
+        from src.ui.executive.concentration_analysis import ranking_html
+        self.assertIn('Tidak ada tunggakan pada filter aktif',ranking_html(r,'nominal'))
         with self.factory() as c:
             with c.cursor() as q:q.execute("DELETE FROM current_publications WHERE dataset_kind='active'")
             c.commit()
@@ -206,7 +266,7 @@ class ConcentrationDatabaseTests(unittest.TestCase):
     def test_group_picker_updates_when_filter_removes_selected_group(self):
         app=self.app();app.switch_page('pages/executive/concentration.py').run()
         original=app.selectbox(key='concentration_selected_group').value
-        app.selectbox(key='executive_sector').select(self.stored['sectors'][1]).run()
+        app.selectbox(key='concentration_sector').select(self.stored['sectors'][1]).run()
         self.assertFalse(app.exception)
         selected=app.selectbox(key='concentration_selected_group').value
         self.assertNotEqual(selected,original)

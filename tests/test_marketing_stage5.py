@@ -125,9 +125,10 @@ class MarketingDatabaseTests(unittest.TestCase):
         empty=self.read();self.assertEqual(empty['status'],'no_publication');self.assertIsNone(empty['totals']['contracts'])
 
     def test_native_selected_state_callbacks_reset_and_account_isolation(self):
-        from src.ui.executive.layout import FILTER_KEYS
+        from src.ui.executive.layout import MARKETING_FILTERS, MONITOR_FILTERS
         from src.auth.session import SESSION_KEY
         app=self.app();app.switch_page('pages/executive/marketing.py').run();self.assertFalse(app.exception)
+        self.assertNotIn('marketing_composition_metric',app.session_state)
         a,b,empty,zero=self.stored['marketing']
         app.selectbox(key='marketing_selected').select(b).run()
         with patch('src.ui.executive.marketing.st.switch_page') as navigate:
@@ -135,13 +136,25 @@ class MarketingDatabaseTests(unittest.TestCase):
             from src.ui.shared.paths import ROOT
             navigate.assert_called_once_with(ROOT/'pages/executive/monitoring.py')
         self.assertFalse(app.exception)
-        self.assertEqual(app.session_state[FILTER_KEYS[0]],b)
+        self.assertEqual(app.session_state[MONITOR_FILTERS[0]],b)
         self.assertEqual(app.session_state['monitor_scope'],'Perlu Ditinjau')
         self.assertEqual(app.session_state['monitor_expected_publication'],self.stored['publication'])
         next(x for x in app.button if x.label=='Reset filter').click().run()
-        self.assertIsNone(app.session_state[FILTER_KEYS[0]])
+        self.assertIsNone(app.session_state[MARKETING_FILTERS[0]])
+        self.assertEqual(app.session_state[MONITOR_FILTERS[0]],b)
+        source_sector=self.stored['sectors'][0]
+        app.selectbox(key=MARKETING_FILTERS[1]).select(source_sector).run()
+        with patch('src.ui.executive.marketing.st.switch_page') as navigate:
+            app.button(key=f'marketing_open_quality_{a}').click().run()
+            navigate.assert_called_once_with(ROOT/'pages/executive/monitoring.py')
+        self.assertEqual(app.session_state['monitor_scope'],'Semua Pembiayaan')
+        self.assertEqual(app.session_state[MONITOR_FILTERS[0]],a)
+        self.assertEqual(app.session_state[MONITOR_FILTERS[1]],source_sector)
+        self.assertEqual(app.session_state[MARKETING_FILTERS[1]],source_sector)
+        self.assertEqual(app.session_state['monitor_expected_publication'],self.stored['publication'])
+        next(x for x in app.button if x.label=='Reset filter').click().run()
         app.selectbox(key='marketing_selected').select(empty).run()
-        app.selectbox(key=FILTER_KEYS[0]).select(a).run()
+        app.selectbox(key=MARKETING_FILTERS[0]).select(a).run()
         self.assertEqual(app.session_state['marketing_selected'],a)
         with patch('src.ui.executive.marketing.st.switch_page') as navigate:
             app.button(key='marketing_open_review').click().run()
@@ -158,24 +171,28 @@ class MarketingPresentationTests(unittest.TestCase):
         from src.ui.executive.marketing import workload_html
         r=dict(publication=dict(publication_id=1),filters={},**summarize([row(1,arrears='10'),row(2,code='KL',arrears='20')]))
         html=workload_html(r)
-        self.assertNotIn('<table',html);self.assertNotIn('NPF Gabungan',html)
+        self.assertNotIn('<table',html)
+        self.assertIn('mk-quadrant-svg',html)
+        self.assertEqual(html.count('class="mk-bubble-label"'),1)
+        self.assertNotIn('NPF Gabungan',html)
         self.assertIn('2 dari 2 kontrak perlu ditinjau (100,00%)',html)
-        self.assertIn('data-bmt-stage-bar',html);self.assertIn('data-marketing="1"',html)
+        self.assertIn('data-marketing="1"',html)
 
     def test_missing_ratio_is_dash_and_source_html_escaped(self):
         from src.services.marketing_groups import summarize
-        from src.ui.executive.marketing import composition_html,OUTSTANDING
+        from src.ui.executive.marketing import quality_card_html
         r=dict(publication={},filters={},**summarize([row(1,label='<script>private</script>',out='0')]))
-        html=composition_html(r,OUTSTANDING)
+        html=quality_card_html(r['groups'][0])
         self.assertNotIn('<script>',html);self.assertIn('&lt;script&gt;',html)
-        self.assertIn('Sisa pokok nol',html);self.assertNotIn('data-bmt-geometry="None',html)
+        self.assertIn('Sisa pokok nol',html);self.assertIn('T/A',html)
 
     def test_invalid_amounts_and_unknown_review_are_visible_without_fake_zero(self):
         from src.services.marketing_groups import summarize
-        from src.ui.executive.marketing import composition_html,workload_html,OUTSTANDING
+        from src.ui.executive.marketing import quality_card_html,workload_html
         r=dict(publication={},filters={},**summarize([row(1,out=None,arrears='bad')]))
-        html=composition_html(r,OUTSTANDING)+workload_html(r)
+        html=quality_card_html(r['groups'][0])+workload_html(r)
         self.assertIn('belum dapat dipastikan',html)
         self.assertIn('sisa pokok tidak valid atau kosong',html)
-        self.assertNotIn('0,00%',html)
-        self.assertNotIn('data-bmt-stage-bar',html)
+        self.assertIn('<strong>T/A</strong><span>NPF (KL/D/M)</span>',html)
+        self.assertIn('<dt>Kontrak KL/D/M</dt><dd>0 kontrak (0,00%)</dd>',html)
+        self.assertNotIn('mk-quadrant-svg',html)

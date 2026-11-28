@@ -17,7 +17,7 @@ didesain ulang.
 | Kebutuhan keputusan | Informasi/visual | Tindakan tersedia |
 |---|---|---|
 | Mengetahui kondisi laporan | Nama laporan, tanggal posisi/status, empat KPI | Filter marketing AND sektor / reset |
-| Membandingkan jumlah dan nominal kolektibilitas | Dua batang horizontal per kategori; nilai dan porsi terhadap total cakupan | Tooltip nilai tepat; kategori UNKNOWN tetap terpisah |
+| Membandingkan jumlah dan nominal kolektibilitas | Satu baris per kategori dengan kolom Jumlah kontrak dan Sisa pokok | Pita menunjukkan porsi terhadap total cakupan. Tooltip menampilkan nilai tepat dan penyebut. |
 | Memilih kontrak untuk diperiksa | Menunggak, KL/D/M, union unik Perlu Ditinjau | Tiga tautan Pemantauan dengan predikat yang sesuai |
 | Menelusuri sumber | Metadata versi/sumber/hash dan ringkasan temuan dalam expander lazy | Buka Detail sumber laporan |
 
@@ -41,6 +41,9 @@ transaksi baca-saja/snapshot yang sama. Tidak membaca Excel.
 - Porsi jumlah: jumlah kategori / seluruh kontrak cakupan. Porsi nominal:
   outstanding kategori / seluruh outstanding cakupan. Batang memakai skala
   0–100%, tidak dinormalisasi terhadap kategori terbesar.
+- Komposisi Gelombang B menyandingkan nominal dan porsi pada baris yang sama.
+  Ringkasan gabungan KL/D/M memakai porsi kategori sebelum dibulatkan.
+  Kolektibilitas yang tidak dikenali tampil pada baris terpisah jika ada.
 - Perlu Ditinjau: `tunggakan_pokok > 0 OR kolektibilitas IN (KL,D,M)` dari
   layanan existing. Setiap identitas kontrak dihitung sekali meski beririsan.
 - Tidak ada publikasi: nilai `—`; filter kosong: jumlah/nominal hasil agregat
@@ -61,8 +64,8 @@ Tidak ada rekomendasi otomatis, ambang sehat/aman, tren atau skor model di sini.
 
 - `pages/executive/home.py`: orkestrasi halaman dan satu pembacaan layanan.
 - `src/ui/executive/portfolio_summary.py`: presentasi, fokus dan drilldown.
-- `assets/css/portfolio_summary.css`: CSS scoped; desktop dua grafik, ruang
-  konten ≤800 px menumpuk grafik dan memakai dua kolom KPI.
+- `assets/css/portfolio_summary.css` menata dua kolom metrik sejajar serta
+  menyesuaikan jarak sel dan kartu KPI dengan lebar konten.
 - `src/ui/shared/routes.py`, `app.py`, `src/auth/ui.py`: katalog + alias resmi.
 - `pages/executive/quality.py`: alias guarded, tanpa implementasi ganda.
 
@@ -70,6 +73,10 @@ Animasi memakai controller existing, tanpa controller/observer baru. Label dan
 tooltip memuat hasil final; reduced-motion langsung menampilkan hasil akhir.
 
 ## Verifikasi
+
+[Bukti Gelombang B](screenshots/viz-final-wave-b/verifikasi-browser.json)
+mencakup komposisi sejajar, fokus keyboard, reflow, dan ketiga tautan
+Fokus pemeriksaan. Catatan di bawah mendokumentasikan tahap penggabungan.
 
 Tes data menggunakan fixture terpisah; browser memakai `app.py` melalui
 `scripts/run_dashboard.create_app` dengan middleware sesi resmi dan akun

@@ -53,18 +53,37 @@ class MethodologyMySQLTests(unittest.TestCase):
     def page(self):
         app=self.app();return app.switch_page('pages/executive/methodology.py').run()
 
-    def test_tabs_unavailable_evaluation_and_definition_search(self):
+    def test_two_tabs_with_definition_search_and_no_removed_sections(self):
         from src.ui.executive.methodology import TABS
         app=self.page();self.assertFalse(app.exception)
         self.assertTrue(app.get('download_button'))
-        self.assertEqual([t.label for t in app.tabs],list(TABS))
-        for tab in TABS:
-            app.session_state['methodology_tabs']=tab;app.run();self.assertFalse(app.exception)
+        self.assertEqual([t.label.split(': ')[-1] for t in app.tabs],['Penggunaan Skor','Data & Definisi'])
+        app.session_state['methodology_tabs']=TABS[1];app.run();self.assertFalse(app.exception)
+        html=' '.join(x.value for x in app.get('html'))
+        self.assertIn('Arti Indikator Dashboard',html)
+        self.assertIn('Simulasi pokok',html)
+        for label in ('Evaluasi Model Historis','Data yang Digunakan','Memahami tanggal laporan',
+                      'Bagaimana data diolah?','Ketentuan membaca hasil'):
+            self.assertNotIn(label,html)
+        self.assertEqual(len(app.expander),0)
         search=next(t for t in app.text_input if t.label=='Cari indikator')
         search.set_value('TINGKAT KETERLAMBATAN HISTORIS').run();self.assertFalse(app.exception)
+        html=' '.join(x.value for x in app.get('html'))
+        self.assertIn('Tingkat keterlambatan historis',html)
+        self.assertNotIn('Simulasi pokok',html)
         search=next(t for t in app.text_input if t.label=='Cari indikator')
         search.set_value('<script>no match</script>').run();self.assertFalse(app.exception)
         self.assertTrue(any('Tidak ada indikator' in x.value for x in app.info))
+
+    def test_removed_tab_state_falls_back_to_usage(self):
+        from src.ui.executive.methodology import TABS
+        app=self.page()
+        app.query_params['methodology_tabs']='Evaluasi Model'
+        app.session_state['methodology_tabs']=':material/analytics: Evaluasi Model'
+        app.run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state['methodology_tabs'],TABS[0])
+        self.assertFalse(any(x.label=='Cari indikator' for x in app.text_input))
 
     def test_guard_direct_admin_and_revoked_role(self):
         with self.assertRaises(ValueError):self.app(self.actor).switch_page('pages/executive/methodology.py')
@@ -82,8 +101,8 @@ class MethodologyMySQLTests(unittest.TestCase):
         with patch('src.database.history_trends.get_history_trends',return_value=result):
             app=self.page();self.assertFalse(app.exception)
             from src.ui.executive.methodology import TABS
-            app.session_state['methodology_tabs']=TABS[2];app.run();self.assertFalse(app.exception)
-            html=' '.join(x.proto.body for x in app.get('html'))
+            app.session_state['methodology_tabs']=TABS[1];app.run();self.assertFalse(app.exception)
+            html=' '.join(x.value for x in app.get('html') if x.value.startswith(('<header','<div class="mm-summary"')))
             self.assertIn('Belum ada publikasi aktif',html)
             self.assertIn('Belum tercatat',html)
         with patch('src.database.history_trends.get_history_trends',side_effect=pymysql.OperationalError(2003,'PRIVATE_CONNECTION')):

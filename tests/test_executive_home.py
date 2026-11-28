@@ -47,8 +47,8 @@ class ExecutiveHomeTests(unittest.TestCase):
         self.assertNotIn('Catatan Interpretasi', html)
         self.assertNotIn('Catatan Kebijakan', html)
         self.assertNotIn('bmt-table-footer', html)
-        self.assertNotIn('<table',html)
-        self.assertEqual(html.count('class="ps-chart"'),2)
+        self.assertEqual(html.count('<table'), 1)
+        self.assertIn('<table class="ps-comparison"', html)
         for row in expected['composition']:
             if row['code']=='UNKNOWN' and row['contracts']==0:continue
             self.assertIn(CATEGORIES[row['code']][0],html)
@@ -85,6 +85,29 @@ class ExecutiveHomeTests(unittest.TestCase):
             self.assertEqual(result['npf_reason'], reason)
             self.assertTrue(app.info)
             self.assertTrue(any('—' in el.value for el in app.get('html')))
+
+    def test_sidebar_visits_preserve_only_each_pages_filters(self):
+        app = self.app()
+        marketing, sector = self.stored['marketing'][0], self.stored['sectors'][1]
+
+        def dimension(label):
+            return next(widget for widget in app.selectbox if widget.label == label)
+
+        dimension('Marketing').select(marketing).run()
+        app.switch_page('pages/executive/concentration.py').run()
+        self.assertIsNone(dimension('Marketing').value)
+        dimension('Sektor').select(sector).run()
+        app.switch_page('pages/executive/marketing.py').run()
+        self.assertIsNone(dimension('Marketing').value)
+        self.assertIsNone(dimension('Sektor').value)
+        app.switch_page('pages/executive/concentration.py').run()
+        self.assertEqual(dimension('Sektor').value, sector)
+        next(button for button in app.button if button.label == 'Reset filter').click().run()
+        self.assertIsNone(dimension('Sektor').value)
+        app.switch_page('pages/executive/home.py').run()
+        self.assertEqual(dimension('Marketing').value, marketing)
+        self.assertIsNone(dimension('Sektor').value)
+        self.assert_data(app, marketing_id=marketing)
 
     def test_no_publication_and_failure_are_safe(self):
         with self.factory() as conn:
@@ -138,11 +161,11 @@ class ExecutiveHomeTests(unittest.TestCase):
         self.assertEqual(len({r['financing_code'] for r in review['rows']}), 4)
         self.assertTrue(all('account_number' not in r and 'recorded_account_number' not in r for r in review['rows']))
 
-    def test_two_compositions_keep_kpis_and_review_scope(self):
+    def test_paired_composition_keeps_kpis_and_review_scope(self):
         app = self.app()
         before = self.assert_data(app)
         self.assertFalse(app.segmented_control)
-        self.assertEqual('\n'.join(h.value for h in app.get('html')).count('class="ps-chart"'),2)
+        self.assertEqual('\n'.join(h.value for h in app.get('html')).count('<table class="ps-comparison"'), 1)
         self.assert_data(app)
         after = get_active_kpis(connection_factory=self.factory, include_context=True)
         self.assertEqual(before['context']['review'], after['context']['review'])

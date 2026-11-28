@@ -1,19 +1,18 @@
 """Compact leader-facing methodology, separate from unverified model integration."""
 from html import escape
 import streamlit as st
-from src.services.methodology import (ALGORITHMS,METRICS,EVALUATIONS,ANALYSES,
-    evaluation_rows,inspect_evidence,filter_definitions,public_documentation)
+from src.services.methodology import ANALYSES,inspect_evidence,filter_definitions,public_documentation
 from src.auth.ui import protected_action
 from src.auth.actions import read_history_trends
 from src.ui.shared.assets import asset_text
 from src.ui.shared.design import scrollable_table
 from src.ui.shared.paths import ROOT
 from src.ui.executive.layout import modern_shell_css
-from src.ui.executive.history_trends import position_text,export_text
+from src.ui.executive.history_trends import export_text
 from src.ui.shared.header import page_header
 from src.ui.executive.motion import scope_attributes
 
-TABS=(':material/verified_user: Penggunaan Skor',':material/analytics: Evaluasi Model',':material/dataset: Data & Definisi')
+TABS=(':material/verified_user: Penggunaan Skor',':material/dataset: Data & Definisi')
 
 
 def table(headers,rows,*,label,cls=''):
@@ -58,29 +57,6 @@ def feature_html(evidence):
     return table(('Informasi','Status / Penjelasan'),[[escape(v) for v in row] for row in values],label='Status bukti model')
 
 
-def metrics_html(evidence,mode):
-    rows=[[escape(row['algorithm']),*['<span class="mm-missing" title="Hasil belum terverifikasi">—</span>' if row[key] is None else f'<span title="{row[key]:.16g}">{row[key]:.4f}</span>' for key in METRICS]] for row in evaluation_rows(evidence,mode)]
-    return table(('Algoritma','Accuracy','Precision','Recall','F1-score','ROC-AUC'),rows,label='Hasil evaluasi '+mode,cls='mm-evaluation-table')
-
-
-def configuration_html(evidence=None):
-    if evidence and evidence['status']=='verified':
-        return table(('Model','Fitur','Tuning','Parameter'),[['LightGBM','6','F1 kelas 1, CV stratified 5-fold',
-            'class_weight=balanced; learning_rate=0,05; max_depth=7; n_estimators=50; num_leaves=15']],label='Konfigurasi LightGBM terverifikasi')
-    rows=[[escape(name),*['<span class="mm-missing">—</span>']*4] for name in ALGORITHMS]
-    return table(('Algoritma','Paket Fitur','Sasaran Tuning','Threshold','Parameter'),rows,label='Konfigurasi belum terverifikasi')
-
-
-def sources_html(current_report):
-    actual=' / '.join(s['filename']+' · '+s['sheet'] for s in current_report['sources']) if current_report else ''
-    active=actual or ('Sumber aktif belum tercatat' if current_report else '1.XLS (sumber aktif yang ditetapkan)')
-    note='Mengikuti publikasi aktif; tanggal posisi: '+position_text(current_report) if current_report else 'Belum ada publikasi aktif. Kandidat ready bukan pengganti.'
-    rows=[[escape(active),'Pembiayaan aktif','KPI dan pemantauan',escape(note)],
-          ['SQLRESULT.XLS','Record pembiayaan selesai','Analisis historis dan sumber penelitian','Publikasi terpisah; bukan data aktif atau bukti model terlatih.'],
-          ['SQLRESULT1.XLS','Kamus marketing/sektor','Pemetaan kode ke deskripsi','Join kode many-to-one; baris kontrak tidak digabung dengan sumber aktif.']]
-    return table(('Sumber','Isi','Penggunaan','Catatan'),rows,label='Sumber data dan perannya',cls='mm-source-table')
-
-
 def definitions_html(rows):
     return table(('Indikator','Pengertian / Perhitungan','Cakupan dan Batas'),[[escape(v) for v in row] for row in rows],label='Definisi indikator',cls='mm-definition-table')
 
@@ -100,10 +76,12 @@ def render():
             title,download=st.columns([4,1],vertical_alignment='center')
             with title:page_header('Panduan Membaca Dashboard',publication=report,show_position=True)
             with download:st.download_button('Dokumentasi Model',public_documentation(),file_name='model-metodologi.md',mime='text/markdown',icon=':material/description:')
-        evidence=inspect_evidence()
         st.html('<div class="mm-summary"><span>Dasar pembacaan: <strong>publikasi dan filter yang sama</strong></span><span>Ekspor: <strong>'+escape(export_text(report) if report else 'Belum tercatat')+'</strong></span></div>')
-        use,evaluate,data=st.tabs(TABS,key='methodology_tabs',on_change='rerun')
+        if st.session_state.get('methodology_tabs', TABS[0]) not in TABS:
+            st.session_state['methodology_tabs'] = TABS[0]
+        use,data=st.tabs(TABS,key='methodology_tabs',on_change='rerun')
         if use.open:
+            evidence=inspect_evidence()
             with use,st.container(key='methodology_usage_content'):
                 with st.container(key='methodology_usage',border=True):st.html(section_html(context,'guide',usage_html()))
                 with st.container(key='methodology_links',horizontal=True):
@@ -113,36 +91,6 @@ def render():
                     st.html(metadata_html(evidence))
                     with st.expander('Fitur, preprocessing dan sumber bukti',key='methodology_features',on_change='rerun') as features:
                         if features.open:st.html(section_html(context,'features',feature_html(evidence),detail=True))
-        if evaluate.open:
-            with evaluate,st.container(key='methodology_evaluation_content'):
-                with st.container(key='methodology_evaluation',border=True):
-                    st.html(section_html(context,'evaluation','<h2>Evaluasi Model Historis</h2><p class="mm-muted">Hasil terverifikasi: LightGBM enam fitur pada data uji historis.</p>'))
-                    mode=st.segmented_control('Pilihan Evaluasi',list(EVALUATIONS),default='Data Uji' if evidence['status']=='verified' else 'OOF Training',selection_mode='single',required=True,key='methodology_evaluation_choice')
-                    st.html('<p class="mm-mode-help">'+escape(EVALUATIONS[mode])+'</p>'+metrics_html(evidence,mode)+'<p class="mm-note">Tanda — berarti hasil mode tersebut belum tersedia, bukan nol atau peringkat algoritma.</p>')
-                    if evidence['status']=='verified':
-                        evaluation=evidence['evaluation']
-                        st.caption(f'{evaluation["model_records"]:,} record eksperimen · Training {evaluation["train_records"]:,} · Uji {evaluation["test_records"]} · Split acak stratified 80/20, seed {evaluation["seed"]}.')
-                        if mode=='Data Uji':
-                            matrix=evaluation['confusion_matrix']
-                            st.html('<div class="mm-verified-evaluation">'+table(('Aktual → Prediksi','Kelas 0','Kelas 1'),[[f'Kelas {i}',*[str(v) for v in row]] for i,row in enumerate(matrix)],label='Confusion matrix LightGBM data uji')+'</div>')
-                            st.caption('kelas 1 = penyelesaian setelah jatuh tempo awal; kelas 0 = penyelesaian sebelum atau tepat jatuh tempo awal. Bukan kolektibilitas atau keterlambatan angsuran bulanan. Precision, recall dan F1 untuk kelas 1; ROC-AUC memakai skor kontinu.')
-                        st.caption('Sebagian metrik belum mencapai 0,70; belum ada validasi temporal atau kalibrasi. Tenor 300 dikecualikan pada eksperimen, bukan dari data BI. Identitas kontrak/nasabah historis tidak tersedia untuk validasi entitas.')
-                with st.container(key='methodology_evaluation_details'):
-                    with st.expander('Konfigurasi per algoritma',key='methodology_configuration',on_change='rerun') as configuration:
-                        if configuration.open:
-                            st.html(section_html(context,'configuration',configuration_html(evidence),detail=True))
-                            st.caption('Tidak menetapkan pemenang lima algoritma atau threshold operasional baru. Konfigurasi algoritma tanpa bukti tetap tidak tersedia.')
-                    with st.expander('Cara membaca metrik',key='methodology_metrics',on_change='rerun') as metrics:
-                        if metrics.open:
-                            st.html(section_html(context,'metrics',table(('Metrik','Cara Membaca'),[
-                                ['Accuracy','Proporsi seluruh prediksi benar.'],['Precision','Proporsi benar-benar terlambat dari prediksi terlambat.'],
-                                ['Recall','Proporsi kontrak terlambat yang terdeteksi.'],['F1-score','Rata-rata harmonik precision dan recall.'],
-                                ['ROC-AUC','Kemampuan membedakan kelas memakai skor kontinu; bukan bukti kalibrasi.']],label='Penjelasan metrik'),detail=True))
-                            st.caption('Precision, recall dan F1-score merujuk kelas 1 sesuai target proyek; ini definisi, bukan hasil eksperimen.')
-                    with st.expander('Prosedur dan keterbatasan',key='methodology_procedures',on_change='rerun') as procedures:
-                        if procedures.open:
-                            st.write('Eksperimen LightGBM: split acak stratified 80/20, pencarian parameter dengan CV stratified 5-fold dan sasaran F1 kelas 1. Tabel hanya memuat hasil data uji terverifikasi; tidak ada prediksi OOF atau uji temporal yang ditambahkan.')
-                            st.write('OOF untuk seleksi berulang bukan evaluasi independen. Data uji yang berulang dipakai mengambil keputusan pengembangan perlu dilaporkan eksploratif. Tidak mencampur metrik terbaik dari eksperimen berbeda.')
         if data.open:
             with data,st.container(key='methodology_data_content'):
                 with st.container(key='methodology_definitions',border=True):
@@ -152,25 +100,3 @@ def render():
                     definitions=filter_definitions(query)
                     if definitions:st.html(definitions_html(definitions))
                     else:st.info('Tidak ada indikator yang cocok dengan pencarian.')
-                with st.container(key='methodology_sources',border=True):
-                    st.html('<h2>Data yang Digunakan</h2>'+sources_html(report))
-                with st.container(key='methodology_data_notes'):
-                    with st.expander('Memahami tanggal laporan',key='methodology_dates',on_change='rerun') as dates:
-                        if dates.open:
-                            position=position_text(report) if report else 'Belum ada publikasi aktif'
-                            st.html(section_html(context,'dates',table(('Tanggal / Waktu','Makna'),[
-                                ['Tanggal posisi',escape(position)+' — kondisi yang direpresentasikan laporan.'],
-                                ['Waktu ekspor',escape(export_text(report) if report else 'Belum tercatat')+' — file diambil dari aplikasi BMT.'],
-                                ['Waktu unggah','File dimasukkan ke BI.'],['Waktu publikasi','Versi diaktifkan untuk dashboard.']],label='Jenis tanggal dan waktu'),detail=True))
-                            st.caption('Posisi unknown tidak diganti tanggal unggah, publikasi, transaksi atau hari ini. Tren dan pengingat berbasis posisi belum tersedia tanpa tanggal/cakupan yang valid.')
-                    with st.expander('Bagaimana data diolah?',key='methodology_pipeline',on_change='rerun') as pipeline:
-                        if pipeline.open:
-                            st.html(section_html(context,'pipeline','<ol class="mm-pipeline"><li>Sumber asli</li><li>Pemetaan dan validasi</li><li>Kandidat dan rekonsiliasi</li><li>Publikasi atomik</li><li>Dashboard</li></ol>',detail=True))
-                            st.write('Unggah/validasi tidak otomatis menerbitkan data. Dashboard memakai versi terpublikasi, bukan kandidat siap terbaru. Jika publikasi gagal, sumber sebelumnya dipertahankan.')
-                            st.write('Rekening/kode tetap teks. Kamus dipetakan melalui kode many-to-one; kontrak aktif/historis tidak digabung tanpa kunci yang sah. Pembaruan aplikasi sumber tidak otomatis muncul di BI.')
-                    with st.expander('Ketentuan membaca hasil',key='methodology_limits',on_change='rerun') as limits:
-                        if limits.open:
-                            st.write('Tunggakan pokok merupakan bagian outstanding; tidak ditambahkan lagi dan bukan pembilang NPF. Pembilang NPF adalah outstanding KL/D/M. Penyebut marketing adalah outstanding marketing itu; gabungan dihitung dari total nominal, bukan rata-rata rasio.')
-                            st.write('Kategori UNKNOWN tidak dianggap Lancar; NPF lengkap tidak tersedia jika kategori belum dikenali atau penyebut nol. NPF <5% bukan bukti BMT sehat/aman. Perlu Ditinjau memakai OR sehingga kontrak yang memenuhi dua kondisi tetap muncul sekali.')
-                            st.write('Anomali tanggal tidak menghapus saldo valid dari KPI nominal. Nilai mentah/lineage dan temuan disimpan; tanggal analitik serta input model terkait dapat tidak layak. Tidak memperbaiki tahun atau tenor dengan tebakan.')
-                            st.write('Simulasi hanya pokok bulanan. Tanggal input adalah pembayaran pertama; reguler dibulatkan turun ke Rp0,01, sisa dibayar terakhir. Tidak mencakup margin/biaya/penghematan akad lama dan tidak mengubah kontrak, NPF, kolektibilitas atau skor.')

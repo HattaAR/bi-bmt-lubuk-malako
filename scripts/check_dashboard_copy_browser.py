@@ -351,13 +351,13 @@ async def check(ws_url, url, users, workbook, *, admin_only=False, reminder_code
             await contains('.ps-kpis','Kontrak aktif')
             await route("model-metodologi", ".st-key-methodology_tabs")
             for tab, expected in (("Penggunaan Skor", ".st-key-methodology_status"),
-                                  ("Evaluasi Model", ".st-key-methodology_evaluation_details"),
-                                  ("Data & Definisi", ".st-key-methodology_data_notes")):
+                                  ("Data & Definisi", ".st-key-methodology_definitions")):
                 await click_text(".st-key-methodology_tabs [role=tab]", tab)
                 await wait(f'!!document.querySelector("{expected}")')
                 await capture(f"metodologi-{tab.split()[0].lower()}-{width}", expected)
-            await click(".st-key-methodology_dates summary")
-            await contains(".st-key-methodology_dates", "Waktu publikasi")
+            await contains(".st-key-methodology_definitions", "Arti Indikator Dashboard", "Simulasi pokok")
+            assert await c.evaluate('document.querySelectorAll(".st-key-methodology_tabs [role=tab]").length===2')
+            assert not await c.evaluate('document.querySelector(".st-key-methodology_data_content")?.innerText.includes("Data yang Digunakan")')
 
         async def admin_pages(width, height, dpr):
             await login("admin")

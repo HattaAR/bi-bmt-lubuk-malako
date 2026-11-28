@@ -5,7 +5,7 @@ import streamlit as st
 from src.services.maturity import RANGES, STATUS_FILTERS, confirmed_position
 from src.services.review_criteria import REVIEW_CATEGORIES
 from src.ui.shared.paths import ROOT
-from src.ui.executive.layout import FILTER_KEYS, CATEGORIES, dimension_filter, reset_filters,modern_shell_css
+from src.ui.executive.layout import MONITOR_FILTERS, CATEGORIES, filter_args, dimension_filter, reset_filters,modern_shell_css
 from src.ui.shared.formatters import number, rupiah, compact_rupiah
 from src.ui.shared.assets import asset_text
 from src.ui.shared.header import calendar_date
@@ -50,7 +50,9 @@ def reset_page():
 
 
 def reset_monitor():
-    reset_filters()
+    reset_filters(MONITOR_FILTERS)
+    if '_simulation_monitor_return' in st.session_state:
+        del st.session_state['_simulation_monitor_return']
     for key,value in DEFAULTS.items():st.session_state[key]=value
 
 
@@ -65,8 +67,8 @@ def open_group_monitoring(raw, scope):
     if scope['group_by']=='sector':sector=identifier
     else:marketing=identifier
     reset_monitor()
-    st.session_state[FILTER_KEYS[0]]=marketing
-    st.session_state[FILTER_KEYS[1]]=sector
+    st.session_state[MONITOR_FILTERS[0]]=marketing
+    st.session_state[MONITOR_FILTERS[1]]=sector
     st.session_state['monitor_scope']='Semua Pembiayaan'
     st.session_state['monitor_expected_publication']=scope['publication_id']
     st.switch_page(ROOT/'pages/executive/monitoring.py')
@@ -77,7 +79,7 @@ def request_args():
     concentration=st.session_state.get('monitor_concentration') or {}
     maturity_group = st.session_state['monitor_maturity']
     status = st.session_state['monitor_maturity_status']
-    return dict(marketing_id=st.session_state.get(FILTER_KEYS[0]),sector_id=st.session_state.get(FILTER_KEYS[1]),
+    return dict(**filter_args(MONITOR_FILTERS),
                 scope=SCOPES[st.session_state['monitor_scope']],search=st.session_state['monitor_search'],
                 collectibility=st.session_state['monitor_category'],condition=st.session_state['monitor_condition'],
                 sort=st.session_state['monitor_sort'],page=st.session_state['monitor_page'],
@@ -105,7 +107,7 @@ def _maturity_filter(publication, linked_scope):
         st.session_state[key] = None
     has_position = confirmed_position(publication)
     st.selectbox('Status Jatuh Tempo', list(labels), key=key, format_func=labels.get,
-                 placeholder='Semua', disabled=not has_position, on_change=_change_maturity_status,
+                 placeholder='Semua', disabled=not has_position, on_change=_change_maturity_status, persist_state='session',
                  help=('Dihitung pada tanggal posisi. Belum jatuh tempo mencakup semua tanggal setelah posisi.'
                        if has_position else 'Tersedia setelah tanggal posisi laporan dikonfirmasi.'))
 
@@ -117,7 +119,7 @@ def controls(context,*,publication,maturity=None,concentration=None):
         st.caption('Filter jatuh tempo aktif: '+maturity['label']+' · Tanggal posisi: '+calendar_date(maturity['position_date'])+' · sisa pokok > 0.')
     with st.container(key='monitor_tabs'):
         left,right=st.columns([3,1],vertical_alignment='center')
-        with left:st.segmented_control('Cakupan daftar',list(SCOPES),key='monitor_scope',selection_mode='single',required=True,label_visibility='collapsed',on_change=reset_page)
+        with left:st.segmented_control('Cakupan daftar',list(SCOPES),key='monitor_scope',selection_mode='single',required=True,label_visibility='collapsed',on_change=reset_page,persist_state='session')
         with right:
             with st.popover('Dasar daftar',icon=':material/info:',width='content'):
                 st.write('Perlu Ditinjau: tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet. Kontrak Lancar dengan tunggakan juga masuk.')
@@ -125,9 +127,9 @@ def controls(context,*,publication,maturity=None,concentration=None):
     with st.container(key='monitor_filters',gap=None):
       with st.container(key='monitor_filter_primary'):
         first=st.columns([1.2,1,1,0.55],vertical_alignment='center')
-        with first[0]:st.text_input('Cari kode pembiayaan',key='monitor_search',placeholder='Cari kode pembiayaan…',max_chars=64,icon=':material/search:',label_visibility='collapsed',on_change=reset_page)
-        with first[1]:dimension_filter('Marketing',context['marketing'],FILTER_KEYS[0],on_change=reset_page)
-        with first[2]:dimension_filter('Sektor',context['sectors'],FILTER_KEYS[1],on_change=reset_page)
+        with first[0]:st.text_input('Cari kode pembiayaan',key='monitor_search',placeholder='Cari kode pembiayaan…',max_chars=64,icon=':material/search:',label_visibility='collapsed',on_change=reset_page,persist_state='session')
+        with first[1]:dimension_filter('Marketing',context['marketing'],MONITOR_FILTERS[0],on_change=reset_page)
+        with first[2]:dimension_filter('Sektor',context['sectors'],MONITOR_FILTERS[1],on_change=reset_page)
         with first[3]:st.button('Reset filter',on_click=reset_monitor,icon=':material/restart_alt:',width='content')
       with st.container(key='monitor_filter_secondary'):
         second=st.columns([1,1,1.15,1.25],vertical_alignment='bottom')
@@ -135,9 +137,9 @@ def controls(context,*,publication,maturity=None,concentration=None):
         if any(entry['id'] in REVIEW_CATEGORIES for entry in categories):
             categories=[{'id': 'NPF', 'label': 'Kolektibilitas KL/D/M'},*categories]
         with second[0]:dimension_filter('Kolektibilitas',categories,'monitor_category',on_change=reset_page)
-        with second[1]:st.selectbox('Tunggakan Pokok',list(CONDITIONS),index=None,format_func=CONDITIONS.get,key='monitor_condition',on_change=reset_page)
+        with second[1]:st.selectbox('Tunggakan Pokok',list(CONDITIONS),index=None,format_func=CONDITIONS.get,key='monitor_condition',on_change=reset_page,persist_state='session')
         with second[2]:_maturity_filter(publication,maturity)
-        with second[3]:st.selectbox('Urutkan',list(SORTS),index=None,format_func=SORTS.get,key='monitor_sort',on_change=reset_page)
+        with second[3]:st.selectbox('Urutkan',list(SORTS),index=None,format_func=SORTS.get,key='monitor_sort',on_change=reset_page,persist_state='session')
 
 
 def badge(code, label=None):
@@ -221,7 +223,7 @@ def render_list(result):
         with previous:st.button('Sebelumnya',disabled=result['page']==1,on_click=page_move,args=(-1,))
         with middle:st.caption(f'Halaman {result["page"]} / {result["pages"]}')
         with next_col:st.button('Berikutnya',disabled=result['page']==result['pages'],on_click=page_move,args=(1,))
-        with size:st.selectbox('Baris per halaman',[5,10,25,50],index=None,key='monitor_page_size',label_visibility='collapsed',on_change=reset_page)
+        with size:st.selectbox('Baris per halaman',[5,10,25,50],index=None,key='monitor_page_size',label_visibility='collapsed',on_change=reset_page,persist_state='session')
 
 
 def principal_condition(outstanding, overdue):

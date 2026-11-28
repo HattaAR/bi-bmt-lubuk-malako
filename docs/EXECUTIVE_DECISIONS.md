@@ -2,12 +2,12 @@
 
 | Halaman | Pertanyaan pimpinan | Bukti dan tindakan |
 |---|---|---|
-| Ringkasan Portofolio | Bagian mana perlu perhatian dan apa yang berubah sejak laporan sebelumnya? | Kondisi Portofolio membuka daftar sesuai kelompok. Riwayat & Tren memisahkan riwayat versi dari perbandingan dua posisi resmi dengan cakupan dan definisi terverifikasi. |
+| Ringkasan Portofolio | Bagian mana perlu perhatian dan apa yang berubah sejak laporan sebelumnya? | Donat sisa pokok dengan NPF di tengah dan rincian kolektibilitas. Fokus pemeriksaan membuka daftar sesuai kelompok. Riwayat & Tren memisahkan riwayat versi dari perbandingan dua posisi resmi dengan cakupan dan definisi terverifikasi. |
 | Pemantauan Pembiayaan | Kontrak mana perlu dikonfirmasi, mengapa, dan siapa marketingnya? | Tunggakan positif atau kolektibilitas KL/D/M. Detail memuat kondisi pokok, marketing, setoran terakhir jika tersedia dan simulasi pokok. |
 | Jatuh Tempo Pembiayaan | Kontrak mana perlu diingatkan atau sudah melewati jatuh tempo dengan sisa pokok? | Posisi terkonfirmasi dan sisa pokok positif. Kelompok membuka Semua Pembiayaan, termasuk Lancar tanpa tunggakan. |
-| Konsentrasi Portofolio | Di mana sisa pokok dan tunggakan terkonsentrasi? | Sektor, tenor per kode periode sumber, nominal awal. Pilih kelompok untuk melihat kontraknya. |
-| Portofolio Marketing | Siapa perlu dukungan setelah memperhitungkan ukuran portofolio? | Kualitas Portofolio dan Beban Pemantauan memperlihatkan jumlah kontrak dan proporsinya. |
-| Evaluasi Pembiayaan Selesai | Kelompok mana lebih sering terlambat dan mana lebih lama? | Proporsi terlambat dan median hari pada record terlambat per kelompok durasi. Simulasi cakupan memakai test historis tersendiri. |
+| Konsentrasi Portofolio | Di mana sisa pokok dan tunggakan terkonsentrasi? | Ringkasan temuan dan tabel peringkat Sektor, Tenor tercatat, serta Nominal awal. Pilih kelompok untuk melihat kontraknya. |
+| Portofolio Marketing | Siapa perlu dukungan setelah memperhitungkan ukuran portofolio? | Kartu menampilkan cincin NPF berbasis sisa pokok dan porsi kontrak KL/D/M. Kuadran membandingkan kasus perlu ditinjau, tunggakan, dan sisa pokok. |
+| Evaluasi Pembiayaan Selesai | Kelompok mana lebih sering terlambat dan mana lebih lama? | Proporsi terlambat dan median hari pada record terlambat per kelompok durasi. Kurva simulasi menunjukkan porsi kasus historis yang tercakup pada setiap porsi pemeriksaan. |
 
 ## Progres 25 November 2026
 
@@ -48,10 +48,21 @@ Launcher resmi diuji pada 1440×900 dan 982×776 (DPR 1,25 pada 982). Pemeriksa 
 | Evaluasi Pembiayaan Selesai | Grafik durasi memuat jumlah, proporsi, penyebut, dan median hari dari record terlambat per kelompok. Skala grafik simulasi cakupan memakai 0 hingga K untuk setiap skenario. |
 | Header | Halaman pimpinan dan admin memakai komponen yang sama. Halaman berbasis posisi memakai format panjang Bahasa Indonesia dan menampilkan status jika tanggal belum dikonfirmasi. Profil tetap berada di sidebar. |
 
-Filter marketing dan sektor memakai persistensi sesi Streamlit yang sama
-di halaman asal dan tujuan. Browser sempat menunjukkan pilihan marketing
-lama muncul kembali ketika mode grafik diganti setelah reset di Pemantauan.
-Persistensi yang seragam menjaga posisi reset pada pergantian halaman dan rerun.
+Filter disimpan per halaman selama sesi. Saat membuka halaman untuk pertama
+kali lewat sidebar atau pencarian menu, halaman memakai nilai bawaannya
+sendiri. Kunjungan ulang memakai pilihan halaman itu. Reset hanya berlaku
+untuk halaman aktif.
+
+Aksi eksplisit dari Ringkasan, Jatuh Tempo, tiga dimensi Konsentrasi, dan
+kedua tab Marketing mengganti cakupan Pemantauan dengan filter sumber dan
+versi publikasi terkait. Pemantauan memeriksa cakupan sebelum pagination dan
+menolak konteks jika publikasi berubah. Reset Pemantauan menghapus filter
+kiriman dan mengembalikan tab Perlu Ditinjau.
+
+Panduan Membaca Dashboard memiliki tab Penggunaan Skor dan Data & Definisi.
+Arti Indikator Dashboard dapat dicari di tab Data & Definisi. Unduhan
+Dokumentasi Model tetap tersedia. Evaluasi Pembiayaan Selesai tetap
+merupakan halaman utama tersendiri dengan simulasi cakupan historisnya.
 
 ### Berkas revisi
 
@@ -86,3 +97,115 @@ Persistensi yang seragam menjaga posisi reset pada pergantian halaman dan rerun.
   serta 17 lewat jatuh tempo. Fingerprint isi fakta, dimensi, metadata
   publikasi, 16 berkas terlindungi, dan staging Git cocok dengan baseline awal.
   [Rekonsiliasi](screenshots/ui-indicators-2026-11-27/read-only-reconciliation.json)
+
+### Verifikasi filter lokal dan Panduan, 28 November 2026
+
+- Suite Python lengkap lulus 482 tes tanpa skip. Tes JavaScript untuk
+  controller animasi juga lulus. [Hasil Python](screenshots/final-polish-filter-panduan/python-suite.json)
+- Chromium melalui launcher resmi memeriksa sembilan aksi drill-down pada
+  1440×900. Cakupan dan urutan baris Pemantauan cocok dengan publikasi, filter,
+  dan kelompok sumber. Saat filter Jatuh Tempo berubah, pemilih kelompok
+  menyegarkan angka pada label sambil mempertahankan pilihan yang masih sah.
+  [Bukti drill-down](screenshots/final-polish-filter-panduan/browser.json)
+- Navigasi dan drill-down Marketing diperiksa juga pada 1366×768 dan
+  390×844. Konteks lama ditolak setelah publikasi sintetis berganti.
+  [Bukti layar desktop dan sempit](screenshots/final-polish-filter-panduan/filters-narrow-browser.json)
+- Dua tab Panduan dan reflow diperiksa pada ketiga viewport. Pemeriksaan
+  mencakup fokus keyboard, pencarian indikator, tautan dari pencarian menu,
+  unduhan Markdown, dan fallback URL lama. Grafik durasi dan tiga kapasitas
+  simulasi di Evaluasi Pembiayaan Selesai juga diuji di browser.
+  [Bukti Panduan](screenshots/final-polish-filter-panduan/guide-browser.json)
+- Rekonsiliasi baca-saja kembali cocok dengan publikasi 3 pada 24 Juli 2026.
+  Proses pengujian ditutup dan akun sintetis dinonaktifkan.
+  [Hasil rekonsiliasi](screenshots/final-polish-filter-panduan/read-only-reconciliation.json)
+
+### Keputusan visualisasi Konsentrasi Portofolio
+
+Ketiga tab memakai strip temuan yang mengikuti filter aktif dan tabel tiga
+kolom. Tabel memuat kelompok dan jumlah kontrak, sisa pokok, serta tunggakan
+pokok. Baris diurutkan dari tunggakan terbesar, lalu sisa pokok terbesar
+jika tunggakan sama. Nominal penuh tersedia pada tooltip, sedangkan
+persentase menunjukkan porsi terhadap total indikator sejenis dalam cakupan.
+
+Batang mini memakai skala maksimum masing-masing kolom. Nilai terbesar
+mengisi lintasan dan Rp0 memiliki batang kosong. Penanda tipis membantu
+menunjukkan nilai positif yang sangat kecil. Tampilan ini menggantikan
+grafik dua titik serta kolom rasio tunggakan terhadap sisa pokok kelompok.
+Filter lokal dan aksi Lihat pembiayaan mengikat kelompok yang dipilih ke
+Semua Pembiayaan pada publikasi yang sama.
+
+Browser melalui launcher resmi memeriksa ketiga tab pada 1440×900, 1366×768,
+390×844, dan 320×844 CSS px. Urutan, nominal penuh dan geometri batang cocok
+dengan data sintetis. Rasio kontras terendah pada teks tabel, strip temuan
+dan tab yang diukur adalah 5,47:1. Fokus keyboard, reduced motion, ketiga
+drill-down desktop dan drill-down sektor pada 390 px juga lulus.
+[Bukti browser](screenshots/konsentrasi-ranking-table/browser.json)
+
+Rekonsiliasi baca-saja posisi 24 Juli 2026 kembali cocok dengan publikasi 3.
+[Hasil rekonsiliasi](screenshots/konsentrasi-ranking-table/read-only-reconciliation.json)
+
+Suite lengkap lulus 483 tes Python tanpa skip dan 1 tes JavaScript. Proses
+browser dan launcher tes ditutup serta akun sintetis dinonaktifkan.
+[Hasil suite Python](screenshots/konsentrasi-ranking-table/python-suite.json)
+
+### Diversifikasi visual pada tiga halaman
+
+- **Ringkasan Portofolio.** Donat memakai porsi sisa pokok tiap kolektibilitas
+  dari publikasi dan filter aktif. Angka tengah mengikuti NPF dari KPI,
+  dengan T/A untuk data yang belum memenuhi syarat. Daftar sejajar memuat
+  jumlah kontrak, nominal penuh melalui tooltip, dan porsi masing-masing.
+- **Portofolio Marketing.** Kualitas Portofolio memakai satu tampilan
+  kartu tanpa toggle. Setiap marketing, termasuk yang memiliki satu kontrak,
+  mendapat cincin NPF berbasis sisa pokok dengan porsi Lancar, KL/D/M, dan
+  kategori tidak dikenali bila ada. Pusat cincin menampilkan T/A jika sisa
+  pokok nol, nominal tidak tersedia, atau terdapat kolektibilitas tidak
+  dikenali. Setiap kartu juga menampilkan jumlah dan porsi kontrak KL/D/M
+  terhadap kontrak aktif marketing tersebut. Kartu diurutkan dari sisa pokok
+  terbesar, lalu jumlah kontrak aktif terbanyak jika sisa pokok sama.
+  Rincian kolektibilitas memuat kedua ukuran. Tombol kartu membuka Semua
+  Pembiayaan sesuai marketing, sektor, dan publikasi.
+  Kuadran beban memakai jumlah kasus Perlu Ditinjau pada sumbu X dan tunggakan
+  pada sumbu Y. Luas gelembung mengikuti sisa pokok dengan batas ukuran.
+  Rata-rata dihitung berdasarkan marketing yang memiliki kedua nilai sumbu.
+  Label individual dan garis penghubung tetap terlihat saat titik berdekatan.
+- **Evaluasi Pembiayaan Selesai.** Kurva memakai 101 titik dari agregat
+  LightGBM terverifikasi. Titik aktif memakai jumlah dipilih dibagi 742 pada
+  sumbu X dan kasus terlambat tercakup dibagi 285 pada sumbu Y. Pilihan 5%,
+  10%, dan 20% serta ekspektasi kasus acak tetap tersedia.
+  [Agregat verifikasi](analysis/lightgbm-ranking-first/results.json)
+
+SVG disematkan sebagai data URI pada gambar dalam `st.html()`, sesuai
+sanitizer HTML Streamlit. Label tetap berupa HTML dan tombol drill-down
+tetap memakai kontrol native Streamlit.
+
+#### Verifikasi setelah penyatuan kartu Marketing, 28 November 2026
+
+- Suite lengkap lulus **484 tes Python dan 1 tes JavaScript**, tanpa skip.
+  Tes mencakup geometri SVG, dua penyebut, serta tampilan kosong, tunggal,
+  dan nol. Kasus seri sisa pokok diuji ulang dengan urutan nama yang
+  berlawanan untuk memastikan jumlah kontrak menjadi pemecah seri.
+  [Hasil suite Python](screenshots/diversifikasi-visual-non-batang/python-suite.json)
+- Chromium melalui launcher resmi dan akun sintetis memeriksa empat visual
+  pada 1440×900, 1366×768, 390×844, dan 320×844 CSS px. Ketiga pilihan
+  cakupan, fokus keyboard, reduced motion, dan reflow lulus. Kontras terendah
+  pada sampel teks grafik yang diukur adalah 5,47:1. Kesembilan aksi
+  drill-down cocok dengan kontrak dan cakupan sumber, filter tetap terisolasi,
+  dan kedua tab Panduan dapat dibuka.
+  Kartu Marketing diperiksa untuk urutan, NPF, porsi kontrak KL/D/M, dan
+  jarak label 100% dari tepi dalam cincin. Rincian kartu dengan satu kontrak
+  juga diperiksa pada 390 px.
+  [Bukti browser](screenshots/diversifikasi-visual-non-batang/browser.json)
+- Rekonsiliasi baca-saja publikasi 3, dataset 54, pada posisi 24 Juli 2026
+  kembali menghasilkan 427 kontrak, sisa pokok Rp6.497.629.974, tunggakan
+  Rp213.735.116 (3,29%), NPF 4,00%, 62 Perlu Ditinjau, dan 17 lewat jatuh
+  tempo.
+  [Hasil rekonsiliasi](screenshots/diversifikasi-visual-non-batang/read-only-reconciliation.json)
+- Proses, profil browser, dan berkas sementara pengujian dibersihkan. Akun
+  sintetis pengujian dinonaktifkan dan hash kata sandinya dibersihkan.
+  [Bukti pembersihan](screenshots/diversifikasi-visual-non-batang/cleanup.json)
+
+[Donat Ringkasan](screenshots/diversifikasi-visual-non-batang/ringkasan-1440.png) ·
+[Kartu Marketing](screenshots/diversifikasi-visual-non-batang/marketing-kualitas-1366.png) ·
+[Kartu satu kontrak](screenshots/diversifikasi-visual-non-batang/marketing-kualitas-satu-kontrak-390.png) ·
+[Kuadran beban](screenshots/diversifikasi-visual-non-batang/marketing-beban-390.png) ·
+[Kurva cakupan](screenshots/diversifikasi-visual-non-batang/kurva-cakupan-320.png)

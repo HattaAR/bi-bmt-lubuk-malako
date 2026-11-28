@@ -3,7 +3,8 @@ from decimal import Decimal
 from html import escape
 import streamlit as st
 from src.auth.ui import page_guard
-from src.ui.executive.layout import CATEGORIES,FILTER_KEYS,modern_shell_css
+from src.ui.executive.chart_svg import ring_image
+from src.ui.executive.layout import CATEGORIES,MONITOR_FILTERS,modern_shell_css
 from src.ui.executive.motion import stage_attributes,number_markup,percent_markup
 from src.ui.shared.assets import asset_text
 from src.ui.shared.paths import ROOT
@@ -55,33 +56,60 @@ def kpi_html(result):
 
 
 def charts_html(result):
-    charts=[];k=result['kpis']
-    for contracts in (True,False):
-        field='contracts' if contracts else 'outstanding_principal'
-        share='contract_share_percent' if contracts else 'outstanding_share_percent'
-        total=k['active_contracts'] if contracts else k['outstanding_principal']
-        total_text=number(total)+' kontrak' if contracts else rupiah(total)
-        title='Jumlah kontrak per kolektibilitas' if contracts else 'Sisa pokok per kolektibilitas'
-        rows=[]
-        for row in result['composition']:
-            code=row['code']
-            if code=='UNKNOWN' and row['contracts']==0:continue
-            label,color=CATEGORIES.get(code,CATEGORIES['UNKNOWN'])
-            value=row[field];percentage=row[share]
-            exact=number(value)+' kontrak' if contracts else rupiah(value)
-            displayed=number(value) if contracts else compact_rupiah(value)
-            tip=f'{label}: {exact}; {percent(percentage)} dari total {total_text} dalam filter yang sama.'
-            width=max(Decimal(0),min(Decimal(100),percentage)) if percentage is not None else Decimal(0)
-            visual=field+':'+code
-            bar=f'<div data-bmt-stage-bar data-bmt-visual-key="{visual}" data-bmt-geometry="{value}|{width}" style="width:{width}%;background:{color}"></div>' if width>0 else ''
-            rows.append('<div class="ps-bar-row" tabindex="0" data-category="'+escape(code)+'" data-value="'+str(value)+'" title="'+escape(tip,quote=True)+'" aria-label="'+escape(tip,quote=True)+'">'
-                '<div class="ps-bar-label"><span><i style="background:'+color+'"></i>'+escape(label)+'</span><strong>'+escape(displayed)+' <small>· '+percent(percentage)+'</small></strong></div>'
-                '<div class="bmt-track">'+bar+'</div></div>')
-        if not total:rows.append('<p class="ps-unavailable">'+('Tidak ada kontrak dalam filter ini.' if contracts else 'Total sisa pokok nol; persentase nominal tidak tersedia.')+'</p>')
-        charts.append('<article class="ps-chart"><h2>'+title+'</h2>'+''.join(rows)+
-            '<div class="ps-axis"><span>'+('0 kontrak' if contracts else 'Rp0')+'</span><span>'+escape(total_text)+'</span></div></article>')
-    entry=' data-bmt-stage-enter' if k['active_contracts'] else ''
-    return '<section '+_scope(result,'summary-composition')+entry+' class="ps-composition" aria-label="Komposisi kolektibilitas"><h2>Komposisi kolektibilitas</h2><div class="ps-chart-grid">'+''.join(charts)+'</div></section>'
+    kpis = result['kpis']
+    composition = result['composition']
+    metrics = (
+        ('contracts', 'contract_share_percent', number(kpis['active_contracts']) + ' kontrak'),
+        ('outstanding_principal', 'outstanding_share_percent', rupiah(kpis['outstanding_principal'])),
+    )
+    rows, segments = [], []
+    for row in composition:
+        code = row['code']
+        if code == 'UNKNOWN' and not row['contracts']:
+            continue
+        label, color = CATEGORIES.get(code, CATEGORIES['UNKNOWN'])
+        segments.append((code, color, row['outstanding_share_percent']))
+        cells = []
+        for field, share, total in metrics:
+            value, percentage = row[field], row[share]
+            is_count = field == 'contracts'
+            exact = number(value) + ' kontrak' if is_count else rupiah(value)
+            shown = number(value) if is_count else compact_rupiah(value, include_thousands=True)
+            caption = f'{percent(percentage)} dari total {total}' if percentage is not None else 'porsi tidak tersedia'
+            tip = escape(f'{label}: {exact}. {caption}.', quote=True)
+            cells.append(
+                f'<td class="ps-metric" tabindex="0" data-metric="{field}" data-value="{value}" title="{tip}" aria-label="{tip}">'
+                f'<div class="ps-metric-value"><strong>{shown}</strong><small>{percent(percentage)}</small></div></td>'
+            )
+        rows.append(
+            f'<tr data-category="{escape(code)}"><th scope="row"><span class="ps-category">'
+            f'<i style="background:{color}" aria-hidden="true"></i>{escape(label)}</span></th>{"".join(cells)}</tr>'
+        )
+    guide = 'Irisan donat menunjukkan porsi sisa pokok. Daftar merinci jumlah kontrak dan nominal tiap kolektibilitas.'
+    subtotal = ''
+    if not kpis['active_contracts']:
+        guide = 'Tidak ada kontrak dalam filter ini.'
+    elif not kpis['outstanding_principal']:
+        guide = 'Total sisa pokok nol. Persentase nominal tidak tersedia.'
+    else:
+        problem = [row for row in composition if row['code'] in ('KL', 'D', 'M')]
+        contract_share = sum(row['contract_share_percent'] for row in problem)
+        balance_share = sum(row['outstanding_share_percent'] for row in problem)
+        subtotal = (f'<div class="ps-subtotal"><strong>Gabungan KL/D/M</strong><span>{percent(contract_share)} kontrak</span>'
+                    f'<span>{percent(balance_share)} sisa pokok</span></div>')
+    entry = ' data-bmt-stage-enter' if kpis['active_contracts'] else ''
+    npf = kpis['npf_percent']
+    center = percent(npf) if npf is not None else 'T/A'
+    ring = (f'<div class="ps-ring">{ring_image(segments, "ps-donut")}'
+            f'<div class="ps-ring-label"><strong>{center}</strong><span>NPF (KL/D/M)</span></div></div>')
+    return (
+        f'<section {_scope(result, "summary-composition")}{entry} class="ps-composition" aria-labelledby="ps-composition-title">'
+        '<div class="ps-composition-heading"><h2 id="ps-composition-title">Komposisi kolektibilitas</h2>'
+        f'{subtotal}</div><p class="ps-guide">{guide}</p><div class="ps-composition-body">{ring}'
+        '<table class="ps-comparison" aria-labelledby="ps-composition-title">'
+        '<thead><tr><th scope="col">Kolektibilitas</th><th scope="col">Jumlah kontrak</th>'
+        f'<th scope="col">Sisa pokok</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>'
+    )
 
 
 def open_monitoring(result,kind):
@@ -91,9 +119,8 @@ def open_monitoring(result,kind):
     from src.ui.executive.monitoring import reset_monitor
     selected=result['filters'].copy()
     reset_monitor()
-    st.session_state.pop('_simulation_monitor_return',None)
-    st.session_state[FILTER_KEYS[0]]=selected['marketing_id']
-    st.session_state[FILTER_KEYS[1]]=selected['sector_id']
+    st.session_state[MONITOR_FILTERS[0]]=selected['marketing_id']
+    st.session_state[MONITOR_FILTERS[1]]=selected['sector_id']
     st.session_state['monitor_expected_publication']=result['publication']['publication_id']
     if kind in ('arrears', 'unknown_arrears'):
         st.session_state['monitor_condition']='arrears'

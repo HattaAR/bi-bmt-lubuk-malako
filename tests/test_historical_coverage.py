@@ -2,6 +2,7 @@ import unittest
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
+from tests.svg_support import chart_svg
 
 
 class HistoricalCoverageTests(unittest.TestCase):
@@ -25,16 +26,26 @@ class HistoricalCoverageTests(unittest.TestCase):
                 )
                 self.assertIsInstance(row.random_late, Decimal)
 
-    def test_axis_and_width_follow_selected_capacity(self):
+    def test_curve_and_active_coordinates_match_verified_evidence(self):
         from src.ui.executive.historical_coverage import _comparison_html, load_coverage
 
         evidence = load_coverage()
         for coverage, capacity in ((5, 38), (10, 75), (20, 149)):
             with self.subTest(coverage=coverage):
                 html = _comparison_html(evidence, coverage)
-                self.assertIn(f'<span>{capacity} kasus</span>', html)
-                width = Decimal(evidence.scenarios[coverage].late) * 100 / capacity
-                self.assertIn(f'style="width:{width}%"', html)
+                chart = chart_svg(html, "hi-capture-svg")
+                curve = next(line for line in chart.findall('{*}polyline') if line.get('id')=='score')
+                points = [tuple(map(Decimal, pair.split(','))) for pair in curve.get('points').split()]
+                self.assertEqual(len(points),101)
+                self.assertEqual((points[0],points[-1]),((Decimal(0),Decimal(100)),(Decimal(100),Decimal(0))))
+                for (x, y), (inspected, captured) in zip(points, evidence.curve):
+                    self.assertAlmostEqual(x, inspected * 100, places=4)
+                    self.assertAlmostEqual(y, (1-captured) * 100, places=4)
+                highlight=next(path for path in chart.findall('{*}path') if path.get('id')=='active')
+                x = Decimal(capacity) / evidence.total * 100
+                y = (1-Decimal(evidence.scenarios[coverage].late) / evidence.late) * 100
+                self.assertEqual(highlight.get('d'),f'M0 {y:.5f}H{x:.5f}V100')
+                self.assertIn('Acuan acak tanpa skor', html)
 
     def test_count_cards_render_final_integers_without_percentage_animation(self):
         from src.ui.executive.historical_coverage import _comparison_html, load_coverage
@@ -47,7 +58,7 @@ class HistoricalCoverageTests(unittest.TestCase):
                 for count in counts:
                     self.assertIn(f'<strong>{count}</strong>', cards)
                 self.assertNotIn('data-bmt-count', cards)
-                self.assertIn('data-bmt-stage-bar', html)
+                self.assertNotIn('data-bmt-stage-bar', html)
 
     def test_missing_malformed_and_unverified_artifact_are_unavailable(self):
         from src.ui.executive.historical_coverage import COVERAGE_ARTIFACT, load_coverage

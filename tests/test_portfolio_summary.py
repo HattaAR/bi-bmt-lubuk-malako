@@ -2,10 +2,12 @@
 from datetime import date
 from decimal import Decimal
 import os
+import re
 import unittest
 from unittest.mock import patch
 from src.database.active_kpis import _summarize
 from src.ui.executive.portfolio_summary import charts_html,kpi_html,open_monitoring
+from tests.svg_support import chart_svg
 from src.ui.shared.header import report_label
 
 
@@ -19,15 +21,25 @@ def example(groups=None):
 
 
 class SummaryTextTests(unittest.TestCase):
-    def test_two_horizontal_charts_and_correct_denominators(self):
+    def test_one_row_per_category_pairs_the_two_scoped_shares(self):
         data=example();html=charts_html(data)
-        self.assertEqual(html.count('class="ps-chart"'),2)
-        self.assertNotIn('<table',html);self.assertNotIn('donut',html)
-        self.assertIn('dari total 6 kontrak',html)
-        self.assertIn('Rp390,00',html)
-        self.assertIn('170',html);self.assertIn('43,59%',html)
-        self.assertEqual(html.count('data-category="L"'),2)
-        self.assertIn('Sisa pokok per kolektibilitas',html)
+        rows = re.findall(r'<tr data-category="([^"]+)">(.*?)</tr>', html, re.S)
+        self.assertEqual([category for category, _ in rows], ['L', 'KL', 'D', 'M'])
+        lancar = rows[0][1]
+        self.assertIn('2 kontrak', lancar)
+        self.assertIn('33,33% dari total 6 kontrak', lancar)
+        self.assertIn('Rp170,00', lancar)
+        self.assertIn('43,59% dari total Rp390,00', lancar)
+        self.assertIn('66,67% kontrak', html)
+        self.assertIn('56,41% sisa pokok', html)
+        donut = chart_svg(html, 'ps-donut')
+        segments = {arc.get('data-category'): Decimal(arc.get('data-share'))
+                    for arc in donut.findall('{*}circle') if arc.get('data-category')}
+        self.assertAlmostEqual(segments['L'], Decimal(170)/390*100)
+        self.assertAlmostEqual(sum(segments.values()), Decimal(100))
+        self.assertLess(Decimal(next(arc for arc in donut.findall('{*}circle') if arc.get('data-category')=='L')
+                                .get('stroke-dasharray').split()[0]), segments['L'])
+        self.assertIn('NPF (KL/D/M)', html)
         self.assertNotIn('<p>Porsi terhadap total',html)
         self.assertNotIn('<p>',kpi_html(data))
 
@@ -45,7 +57,10 @@ class SummaryTextTests(unittest.TestCase):
         for data in (example([]),example([dict(category='L',contracts=1,original_principal=Decimal(0),
                     outstanding_principal=Decimal(0),overdue_principal=Decimal(0),contracts_with_arrears=0)])):
             self.assertIsNone(data['kpis']['npf_percent'])
-            self.assertIn('—',kpi_html(data));self.assertNotIn('width:1%',charts_html(data))
+            self.assertIn('—',kpi_html(data))
+            html=charts_html(data)
+            self.assertIn('T/A',html)
+            self.assertTrue(all(arc.get('data-category') is None for arc in chart_svg(html,'ps-donut').findall('{*}circle')))
         unknown=example([dict(category='UNKNOWN',contracts=1,original_principal=Decimal(10),
                     outstanding_principal=Decimal(10),overdue_principal=Decimal(0),contracts_with_arrears=0)])
         self.assertEqual(unknown['npf_reason'],'unknown_collectibility')
@@ -70,15 +85,16 @@ class SummaryTextTests(unittest.TestCase):
 
     def test_drilldown_retains_dimensions_clears_stale_context_and_uses_real_predicates(self):
         from src.ui.executive import portfolio_summary as ui
-        from src.ui.executive.layout import FILTER_KEYS
+        from src.ui.executive.layout import MONITOR_FILTERS, SUMMARY_FILTERS
         for kind,condition,category in (('arrears','arrears','L'),('npf','all','NPF'),('review','all',None),
                                         ('unknown_arrears','arrears','UNKNOWN')):
-            state={'_simulation_monitor_return':{'old':True}}
+            state={'_simulation_monitor_return':{'old':True}, SUMMARY_FILTERS[0]: 99}
             with patch.object(ui,'page_guard') as guard,patch.object(ui.st,'session_state',state),\
                     patch('src.ui.executive.monitoring.st.session_state',state),patch.object(ui.st,'switch_page') as switch:
                 open_monitoring(example(),kind)
                 guard.assert_called_once_with('executive');switch.assert_called_once()
-            self.assertEqual((state[FILTER_KEYS[0]],state[FILTER_KEYS[1]]),(3,4))
+            self.assertEqual((state[MONITOR_FILTERS[0]],state[MONITOR_FILTERS[1]]),(3,4))
+            self.assertEqual(state[SUMMARY_FILTERS[0]], 99)
             self.assertEqual(state['monitor_scope'],'Perlu Ditinjau')
             self.assertEqual(state['monitor_condition'],condition);self.assertEqual(state['monitor_category'],category)
             self.assertEqual(state['monitor_expected_publication'],10)

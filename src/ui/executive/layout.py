@@ -6,7 +6,11 @@ from src.ui.shared.assets import asset_text,asset_uri
 from src.ui.shared.paths import ROOT
 from src.ui.shared.design import workspace_css
 CATEGORIES = {"L": ("Lancar", "#134e2a"), "KL": ("Kurang Lancar", "#F59E0B"), "D": ("Diragukan", "#F97316"), "M": ("Macet", "#F43F5E"), "UNKNOWN": ("Tidak dikenali", "#64748B")}
-FILTER_KEYS = ("executive_marketing", "executive_sector")
+SUMMARY_FILTERS = ('summary_marketing', 'summary_sector')
+MONITOR_FILTERS = ('monitor_marketing', 'monitor_sector')
+MATURITY_FILTERS = ('maturity_marketing', 'maturity_sector')
+CONCENTRATION_FILTERS = ('concentration_marketing', 'concentration_sector')
+MARKETING_FILTERS = ('marketing_filter_marketing', 'marketing_filter_sector')
 
 def modern_shell_css():
     """Approved opt-in shell; other executive pages and login keep their styling."""
@@ -47,8 +51,12 @@ def executive_sidebar(principal, on_logout,active_title='Ringkasan Portofolio'):
             with action:
                 st.button('Keluar', icon=':material/logout:', on_click=on_logout, help='Keluar dari sesi', width='content')
 
-def reset_filters():
-    for key in FILTER_KEYS:
+def filter_args(keys):
+    return dict(marketing_id=st.session_state.get(keys[0]), sector_id=st.session_state.get(keys[1]))
+
+
+def reset_filters(keys):
+    for key in keys:
         st.session_state[key] = None
 
 
@@ -57,18 +65,18 @@ def dimension_filter(label, options, key, *, on_change=None):
     counts = Counter(labels.values())
     labels = {identifier: (f'{label} · #{identifier}' if counts[label] > 1 else label) for identifier,label in labels.items()}
     if st.session_state.get(key) not in {None, *labels}:
-        reset_filters()
+        st.session_state[key] = None
         if on_change:on_change()
         st.rerun()
     return st.selectbox(label, [None, *labels], key=key, placeholder='Semua ' + label,
-                       on_change=on_change, persist_state='session' if key in FILTER_KEYS else None,
+                       on_change=on_change, persist_state='session',
                        format_func=lambda value: 'Semua ' + label if value is None else labels[value])
 
-def filters(context):
+def filters(context, keys):
     with st.container(key='executive_filters', border=True):
         columns = st.columns([1, 1, 1], vertical_alignment='center')
-        for column, label, options, key in zip(columns, ('Marketing','Sektor'), (context['marketing'],context['sectors']), FILTER_KEYS):
+        for column, label, options, key in zip(columns, ('Marketing','Sektor'), (context['marketing'],context['sectors']), keys):
             with column:
                 dimension_filter(label, options, key)
         with columns[2]:
-            st.button('Reset filter', on_click=reset_filters, width='content', icon=':material/restart_alt:')
+            st.button('Reset filter', on_click=reset_filters, args=(keys,), width='content', icon=':material/restart_alt:')

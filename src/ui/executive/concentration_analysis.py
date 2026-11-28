@@ -1,19 +1,29 @@
-"""Concentration decision page: two complementary distributions, no duplicate table."""
-from decimal import Decimal
+"""Concentration decision page: rank groups by recorded principal arrears."""
 from html import escape
 import streamlit as st
 from src.auth.ui import page_guard
 from src.services.concentration_groups import DIMENSIONS
-from src.ui.executive.layout import FILTER_KEYS,filters
-from src.ui.shared.formatters import number,rupiah,compact_rupiah,percent
+from src.ui.executive.layout import CONCENTRATION_FILTERS,MONITOR_FILTERS,filters
+from src.ui.shared.formatters import compact_rupiah,number,rupiah,percent
 from src.ui.shared.paths import ROOT
 from src.ui.executive.motion import motion_scope,stage_attributes
+
+
+DIMENSION_HEADINGS = {
+    'sector': ('sektor', 'Sektor'),
+    'tenor': ('tenor', 'Tenor'),
+    'nominal': ('nominal awal', 'Nominal awal'),
+}
+METRICS = (
+    ('outstanding_principal', 'outstanding_share_percent', 'Sisa pokok', 'outstanding'),
+    ('overdue_principal', 'arrears_contribution_percent', 'Tunggakan pokok', 'arrears'),
+)
 
 
 def controls(context):
     # Keep unknown source labels selectable without a blank dropdown entry.
     display=dict(context,**{key:[dict(row,label=row['label'] or 'Tidak diketahui') for row in context[key]] for key in ('marketing','sectors')})
-    filters(display)
+    filters(display, CONCENTRATION_FILTERS)
 
 
 def summary_html(result):
@@ -22,35 +32,85 @@ def summary_html(result):
     return '<div class="ca-summary"'+empty+' data-concentration-scope="'+motion_scope(result)+'"><strong>'+number(t['contracts'])+' kontrak</strong><span>Sisa pokok <b>'+rupiah(t['outstanding_principal'])+'</b></span><span>Tunggakan pokok <b>'+rupiah(t['overdue_principal'])+'</b></span></div>'
 
 
-def _pct(value):return percent(value) if value is not None else '— (penyebut nol atau nominal tidak tersedia)'
+def _amount(value):
+    return 'Rp0' if value == 0 else compact_rupiah(value)
 
 
-def charts_html(result,dimension):
-    groups=result['dimensions'][dimension]
-    panels=[]
-    for field,title in (('outstanding_principal','Distribusi sisa pokok'),('overdue_principal','Tunggakan pokok per kelompok')):
-        maximum=max((g[field] for g in groups if g[field] is not None),default=Decimal(0))
-        rows=[]
-        for g in groups:
-            value=g[field]
-            width=value/maximum*100 if value is not None and maximum>0 else Decimal(0)
-            if field=='outstanding_principal':
-                detail='Porsi dari total sisa pokok: '+_pct(g['outstanding_share_percent'])+'.'
-                metrics=(percent(g['outstanding_share_percent']),)
-            else:
-                detail='Porsi dari total tunggakan: '+_pct(g['arrears_contribution_percent'])+'. Rasio terhadap sisa pokok kelompok: '+_pct(g['arrears_ratio_percent'])+'.'
-                contribution, ratio = g['arrears_contribution_percent'], g['arrears_ratio_percent']
-                metrics=(
-                    percent(contribution)+' dari total tunggakan' if contribution is not None else 'Porsi total tunggakan tidak tersedia',
-                    'Rasio '+percent(ratio)+' terhadap sisa pokok kelompok' if ratio is not None else 'Rasio tidak tersedia',
-                )
-            tip=g['label']+'; '+number(g['contracts'])+' kontrak; '+rupiah(value)+'. '+detail
-            annotations=''.join(f'<small>{escape(metric)}</small>' for metric in metrics)
-            rows.append('<div class="ca-row" tabindex="0" data-group="'+escape(g['key'],quote=True)+'" data-amount="'+escape(str(value),quote=True)+'" data-count="'+str(g['contracts'])+'" title="'+escape(tip,quote=True)+'" aria-label="'+escape(tip,quote=True)+'"><div class="ca-label"><span>'+escape(g['label'])+'</span><b>'+compact_rupiah(value)+'</b></div><div class="ca-track"><i data-bmt-stage-bar data-bmt-visual-key="'+escape(g['key'],quote=True)+'" data-bmt-geometry="'+str(value)+'|'+str(width)+'" style="width:'+str(width)+'%"></i></div><div class="ca-metrics">'+annotations+'</div></div>')
-        note='<p>Tidak ada tunggakan pokok tercatat. Porsi tidak dapat dihitung.</p>' if field=='overdue_principal' and result['totals'][field]==0 else ''
-        scoped=dict(result,group_by=dimension,metric=field)
-        panels.append('<article class="ca-panel" data-chart="'+field+'" data-bmt-stage-enter '+stage_attributes(scoped,'Konsentrasi Portofolio','concentration-'+dimension+'-'+field)+'><h2>'+title+'</h2>'+note+''.join(rows)+'<div class="ca-axis"><span>Rp0</span><span>'+compact_rupiah(maximum)+'</span></div></article>')
-    return '<section class="ca-charts" data-dimension="'+dimension+'">'+''.join(panels)+'</section>'
+def _finding(totals, outstanding, arrears):
+    if totals['outstanding_principal'] is None:
+        funding = 'Nilai sisa pokok belum lengkap.'
+    else:
+        funding = f'Dana terbesar ada di {outstanding["label"]} ({_amount(outstanding["outstanding_principal"])}).'
+
+    if totals['overdue_principal'] is None:
+        return f'{funding} Nilai tunggakan belum lengkap.'
+    if totals['overdue_principal'] == 0:
+        return f'{funding} Tidak ada tunggakan pada filter aktif.'
+
+    overdue_amount = _amount(arrears['overdue_principal'])
+    if totals['outstanding_principal'] is not None and outstanding['key'] == arrears['key']:
+        return (f'{outstanding["label"]} memegang sisa pokok terbesar ({_amount(outstanding["outstanding_principal"])}) '
+                f'sekaligus tunggakan terbesar ({overdue_amount}).')
+    return f'{funding} Tunggakan terbesar ada di {arrears["label"]} ({overdue_amount}).'
+
+
+def _metric_cell(group, metric, maximum, total):
+    field, share_key, label, kind = metric
+    amount = group[field]
+    share = group[share_key]
+    strongest = amount is not None and amount == maximum and (kind == 'outstanding' or amount > 0)
+    value_tag = 'strong' if strongest else 'span'
+    contribution = (f'{percent(share)} dari total' if share is not None else
+                    '0,00%' if kind == 'arrears' and amount == total == 0 else 'Porsi tidak tersedia')
+    bar = ''
+    if amount is not None:
+        width = amount / maximum * 100 if maximum else 0
+        track = 'ca-track ca-positive' if amount > 0 else 'ca-track'
+        bar = (f'<span class="{track}" aria-hidden="true">'
+               f'<span class="ca-fill" style="width:{width:f}%"></span></span>')
+    return (f'<td role="cell" class="ca-metric ca-{kind}">'
+            f'<span class="ca-mobile-label" aria-hidden="true">{label}</span>'
+            f'<div class="ca-amount"><{value_tag} class="ca-value" title="{rupiah(amount)}">'
+            f'<span aria-hidden="true">{_amount(amount)}</span><span class="ca-visually-hidden">{rupiah(amount)}</span>'
+            f'</{value_tag}><small>{contribution}</small></div>{bar}</td>')
+
+
+def ranking_html(result, dimension):
+    groups = sorted(result['dimensions'][dimension], key=lambda group: (
+        group['overdue_principal'] is None, -(group['overdue_principal'] or 0),
+        group['outstanding_principal'] is None, -(group['outstanding_principal'] or 0),
+        group['label'].casefold(), group['key'],
+    ))
+    if not groups:
+        return ''
+    totals = result['totals']
+    maxima = {field: max((g[field] for g in groups if g[field] is not None), default=None)
+              for field, *_ in METRICS}
+    outstanding_leader = next(g for g in groups if g['outstanding_principal'] == maxima['outstanding_principal'])
+    finding = escape(_finding(totals, outstanding_leader, groups[0]))
+
+    rows = []
+    for group in groups:
+        cells = ''.join(_metric_cell(group, metric, maxima[metric[0]], totals[metric[0]]) for metric in METRICS)
+        rows.append(f'<tr role="row" class="ca-row" data-group="{escape(group["key"], quote=True)}" '
+                    f'data-count="{group["contracts"]}">'
+                    f'<th scope="row" role="rowheader" class="ca-label"><strong>{escape(group["label"])}</strong>'
+                    f'<small>{number(group["contracts"])} kontrak</small></th>{cells}</tr>')
+
+    subject, column = DIMENSION_HEADINGS[dimension]
+    attributes = stage_attributes(dict(result, group_by=dimension, metric='ranking'),
+                                  'Konsentrasi Portofolio', f'concentration-{dimension}-ranking')
+    return f"""<section class="ca-panel ca-ranking" data-dimension="{dimension}" data-bmt-stage-enter
+                       {attributes} aria-labelledby="ca-ranking-title">
+      <h2 id="ca-ranking-title">Peringkat sisa pokok dan tunggakan per {subject}</h2>
+      <p class="ca-finding">{finding}</p>
+      <table role="table" aria-labelledby="ca-ranking-title">
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{column}</th>
+        <th scope="col" role="columnheader">Sisa pokok</th>
+        <th scope="col" role="columnheader" aria-sort="descending">Tunggakan pokok <span aria-hidden="true">↓</span></th></tr></thead>
+        <tbody role="rowgroup">{''.join(rows)}</tbody>
+      </table>
+    </section>"""
 
 
 def open_monitoring(result,dimension):
@@ -60,7 +120,7 @@ def open_monitoring(result,dimension):
     if not any(g['key']==key for g in result['dimensions'][dimension]):return
     from src.ui.executive.monitoring import reset_monitor
     reset_monitor()
-    for field,value in zip(FILTER_KEYS,(result['filters']['marketing_id'],result['filters']['sector_id'])):st.session_state[field]=value
+    for field,value in zip(MONITOR_FILTERS,(result['filters']['marketing_id'],result['filters']['sector_id'])):st.session_state[field]=value
     st.session_state['monitor_scope']='Semua Pembiayaan'
     st.session_state['monitor_expected_publication']=result['publication']['publication_id']
     st.session_state['monitor_concentration']=dict(dimension=dimension,key=key)
@@ -83,7 +143,7 @@ def render(result):
                 st.info('Satuan tenor belum dikonfirmasi. Kelompok memakai angka tenor dan kode periode sumber.')
             elif dimension=='nominal':
                 st.caption('Kelompok nominal memakai pokok awal. Nilai kosong atau tidak valid masuk kelompok Tidak diketahui.')
-            st.html(charts_html(result,dimension))
+            st.html(ranking_html(result,dimension))
             groups=result['dimensions'][dimension];labels={g['key']:g['label'] for g in groups}
             if st.session_state.get('concentration_selected_group') not in labels:
                 # Explicit replacement also updates the live native widget.

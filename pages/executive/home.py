@@ -1,7 +1,7 @@
 import streamlit as st
 from src.auth.actions import read_executive_kpis
 from src.auth.ui import page_guard,protected_action
-from src.ui.executive.layout import FILTER_KEYS,filters
+from src.ui.executive.layout import SUMMARY_FILTERS,filter_args,filters
 from src.ui.executive.portfolio_summary import load_styles,kpi_html,charts_html,focus
 from src.ui.shared.header import page_header
 
@@ -16,14 +16,13 @@ with st.container(key='executive_home'),st.container(key='home_redesign',gap=Non
             render_history_tab()
     if condition.open:
         with condition:
-            result=protected_action(read_executive_kpis,marketing_id=st.session_state.get(FILTER_KEYS[0]),
-                sector_id=st.session_state.get(FILTER_KEYS[1]),include_context=True)
+            result=protected_action(read_executive_kpis,include_context=True, **filter_args(SUMMARY_FILTERS))
             page_header('Ringkasan Portofolio',publication=result['publication'],show_position=True)
             if result['publication'] is None:
                 st.info('Belum ada publikasi aktif. Ringkasan tersedia setelah data diterbitkan administrator.')
                 st.html(kpi_html(result))
             else:
-                filters(result['context'])
+                filters(result['context'], SUMMARY_FILTERS)
                 reasons={'empty_selection':'Tidak ada kontrak pada kombinasi filter ini. Ubah pilihan atau reset filter.',
                          'zero_outstanding':'NPF tidak tersedia karena total sisa pokok nol.',
                          'unknown_collectibility':'NPF belum lengkap: terdapat kategori kolektibilitas tidak dikenali; kategori tersebut tetap masuk total sisa pokok.'}

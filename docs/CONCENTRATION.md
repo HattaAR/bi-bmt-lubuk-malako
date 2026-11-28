@@ -58,11 +58,13 @@ outstanding, tidak ditambahkan kembali. Penyebut nol/tidak tersedia menghasilkan
 “—” beserta alasan. Seluruh tunggakan nol diberi keterangan tidak ada tunggakan
 tercatat; kontribusinya tidak dibuat 0%. Tidak ada threshold, skor atau tren.
 
-Dua grafik horizontal per tab memakai skala rupiah mulai nol. Nilai tepat,
-jumlah kontrak, dan penyebut tersedia pada tooltip native (`title`) dan
-`aria-label`, termasuk saat fokus keyboard. Nilai ringkas dan kontribusi
-terlihat pada grafik. Grafik kedua memakai urutan kelompok yang sama agar mudah
-dibandingkan. Tidak ada tabel yang mengulang grafik.
+Setiap tab membandingkan porsi sisa pokok dan porsi tunggakan dengan dua titik
+per kelompok pada satu sumbu persentase mulai 0%. Batas atas mencakup titik
+terbesar pada tab aktif. Titik terisi menunjukkan porsi sisa pokok dan titik
+cincin menunjukkan porsi tunggakan. Keduanya tetap terlihat saat nilainya sama.
+Nominal rupiah dan rasio tunggakan terhadap sisa pokok kelompok ditampilkan
+di luar skala grafik. Tooltip dan label aksesibilitas menyebut penyebut
+masing-masing porsi.
 
 ## Pemantauan
 

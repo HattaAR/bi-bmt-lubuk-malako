@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 from src.auth.ui import page_guard
 from src.services.maturity import RANGES
-from src.ui.executive.layout import FILTER_KEYS,CATEGORIES,modern_shell_css
+from src.ui.executive.layout import MONITOR_FILTERS,CATEGORIES,modern_shell_css
 from src.ui.shared.formatters import number,rupiah,compact_rupiah,percent
 from src.ui.shared.paths import ROOT
 from src.ui.shared.assets import asset_text
@@ -27,21 +27,48 @@ def kpis_html(result):
     return '<section class="mt-kpis" '+attributes+' aria-label="Ringkasan jatuh tempo">'+''.join(cards)+'</section>'
 
 
-def _width(value,maximum):
+def _scale_percent(value,maximum):
     return Decimal(100)*value/maximum if maximum>0 else Decimal(0)
+
+
+def _maturity_columns(groups):
+    labels = {
+        'overdue': 'Lewat jatuh tempo', 'due': 'Tepat tanggal laporan', 'next30': '1–30 hari',
+        'next60': '31–60 hari', 'next90': '61–90 hari', 'later': '>90 hari',
+    }
+    maximum = max(g['outstanding_principal'] for g in groups)
+    columns = []
+    for group in groups:
+        key = group['key']
+        count = group['contracts']
+        if key == 'due' and not count:
+            continue
+        amount = group['outstanding_principal']
+        contracts = number(count) + ' kontrak'
+        tip = escape(f'{group["label"]}: {contracts}. Sisa pokok {rupiah(amount)}.', quote=True)
+        height = _scale_percent(amount, maximum)
+        columns.append(
+            f'<li class="mt-column" data-group="{key}" data-count="{count}" data-amount="{amount}" '
+            f'tabindex="0" title="{tip}" aria-label="{tip}">'
+            f'<div class="mt-column-plot"><div class="mt-column-bar" style="--mt-height:{height}%">'
+            f'<div class="mt-column-value"><strong>{compact_rupiah(amount, include_thousands=True)}</strong>'
+            f'<small>{contracts}</small></div>'
+            f'</div></div><span class="mt-column-label">{escape(labels[key])}</span></li>'
+        )
+    ticks = ''.join(f'<span>{label}</span>' for label in (
+        (compact_rupiah(maximum, include_thousands=True),
+         compact_rupiah(maximum / 2, include_thousands=True), 'Rp0') if maximum else ('Rp0',)
+    ))
+    return (
+        '<small class="mt-scroll-hint">Geser grafik untuk melihat semua kelompok.</small>'
+        '<div class="mt-column-scroll" role="region" tabindex="0" aria-labelledby="mt-distribution-title">'
+        f'<div class="mt-column-chart"><div class="mt-column-axis" aria-hidden="true">{ticks}</div>'
+        f'<ol class="mt-column-series">{"".join(columns)}</ol></div></div>'
+    )
 
 
 def charts_html(result):
     if not result['groups']:return ''
-    max_group=max((g['outstanding_principal'] for g in result['groups']),default=Decimal(0))
-    main=[]
-    for g in result['groups']:
-        text=number(g['contracts'])+' kontrak · '+rupiah(g['outstanding_principal'])
-        label=g['label']
-        tip=label+': '+text+'. Sisa pokok positif; tanggal kontrak dibanding tanggal posisi laporan.'
-        main.append('<div class="mt-row" tabindex="0" data-group="'+g['key']+'" data-count="'+str(g['contracts'])+'" data-amount="'+str(g['outstanding_principal'])+'" title="'+escape(tip,quote=True)+'" aria-label="'+escape(tip,quote=True)+'">'+
-            '<div class="mt-row-caption"><span>'+label+'</span><b>'+number(g['contracts'])+' kontrak · '+compact_rupiah(g['outstanding_principal'])+'</b></div>'+
-            '<div class="mt-track"><i data-bmt-stage-bar data-bmt-visual-key="'+g['key']+'" data-bmt-geometry="'+str(g['outstanding_principal'])+'|'+str(max_group)+'" style="width:'+str(_width(g['outstanding_principal'],max_group))+'%"></i></div></div>')
     maximum=max((g['outstanding_principal'] for g in result['aging']),default=Decimal(0))
     aging=[]
     for g in result['aging']:
@@ -51,10 +78,10 @@ def charts_html(result):
             label,color=CATEGORIES[code]
             share=c['outstanding_principal']/g['outstanding_principal']*100
             tip=label+': '+number(c['contracts'])+' kontrak; '+rupiah(c['outstanding_principal'])+'; '+percent(share)+' dari sisa pokok kelompok '+g['label']+'.'
-            parts.append('<i tabindex="0" aria-label="'+escape(tip,quote=True)+'" title="'+escape(tip,quote=True)+'" data-category="'+code+'" style="width:'+str(_width(c['outstanding_principal'],maximum))+'%;background:'+color+'"></i>')
+            parts.append('<i tabindex="0" aria-label="'+escape(tip,quote=True)+'" title="'+escape(tip,quote=True)+'" data-category="'+code+'" style="width:'+str(_scale_percent(c['outstanding_principal'],maximum))+'%;background:'+color+'"></i>')
         aging.append('<div class="mt-row" data-aging="'+g['key']+'"><div class="mt-row-caption"><span>'+g['label']+'</span><b>'+number(g['contracts'])+' kontrak · '+compact_rupiah(g['outstanding_principal'])+'</b></div><div class="mt-track mt-stack" data-bmt-stage-bar data-bmt-visual-key="'+g['key']+'" data-bmt-geometry="'+str(g['outstanding_principal'])+'|'+str(maximum)+'|'+escape(str(g['categories']),quote=True)+'">'+''.join(parts)+'</div></div>')
     legend=''.join('<span><i style="background:'+color+'"></i>'+label+'</span>' for label,color in CATEGORIES.values())
-    return '<section class="mt-chart-grid"><article class="mt-panel" data-bmt-stage-enter '+stage_attributes(result,'Jatuh Tempo Pembiayaan','maturity-distribution')+'><h2>Sisa pokok menurut jatuh tempo</h2>'+''.join(main)+'<div class="mt-axis"><span>Rp0</span><span>'+compact_rupiah(max_group)+'</span></div></article>'+\
+    return '<section class="mt-chart-grid"><article class="mt-panel" data-bmt-stage-enter '+stage_attributes(result,'Jatuh Tempo Pembiayaan','maturity-distribution')+'><h2 id="mt-distribution-title">Sisa pokok menurut jatuh tempo</h2>'+_maturity_columns(result['groups'])+'</article>'+\
         '<article class="mt-panel" data-bmt-stage-enter '+stage_attributes(result,'Jatuh Tempo Pembiayaan','maturity-aging')+'><h2>Kolektibilitas kontrak yang sudah lewat jatuh tempo</h2><div class="mt-legend">'+legend+'</div>'+''.join(aging)+'<div class="mt-axis"><span>Rp0</span><span>'+compact_rupiah(maximum)+'</span></div></article></section>'
 
 
@@ -64,7 +91,7 @@ def open_monitoring(result,key=None):
     if key not in RANGES or result.get('status') not in {'available','empty_selection','no_eligible_records'}:return
     from src.ui.executive.monitoring import reset_monitor
     reset_monitor()
-    for k,v in zip(FILTER_KEYS,(result['filters']['marketing_id'],result['filters']['sector_id'])):st.session_state[k]=v
+    for k,v in zip(MONITOR_FILTERS,(result['filters']['marketing_id'],result['filters']['sector_id'])):st.session_state[k]=v
     st.session_state['monitor_scope']='Semua Pembiayaan'
     st.session_state['monitor_maturity']=key
     st.session_state['monitor_expected_publication']=result['publication']['publication_id']

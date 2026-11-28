@@ -65,7 +65,7 @@ class MarketingPortfolioTests(unittest.TestCase):
                 self.assertEqual(detail['summary']['outstanding_principal'],g['kpis']['outstanding_principal'])
 
     def test_empty_zero_unknown_and_safe_markup(self):
-        from src.ui.executive.marketing import composition_html,OUTSTANDING
+        from src.ui.executive.marketing import quality_card_html
         from src.database.marketing_analysis import get_marketing_analysis
         r=self.read(marketing_id=18446744073709551615)
         self.assertEqual(r['status'],'empty_selection')
@@ -74,13 +74,14 @@ class MarketingPortfolioTests(unittest.TestCase):
         r=self.read();self.assertIsNone(r['totals']['npf_percent'])
         self.assertTrue(any(g['npf_reason']=='zero_outstanding' for g in r['groups']))
         current=get_marketing_analysis(connection_factory=self.factory)
-        html=composition_html(current,OUTSTANDING)
+        html=''.join(quality_card_html(g) for g in current['groups'])
         self.assertIn('Sisa pokok nol',html)
-        self.assertIn('Tidak dikenali: Rp100,00. Porsi 100,00%.',html)
+        self.assertIn('Rp100,00 (100,00% sisa pokok).',html)
         self.assertNotIn('NPF Gabungan (0,00%)',html)
         current['groups'][0]['label']='<script>secret</script>'
-        self.assertNotIn('<script>secret',composition_html(current,OUTSTANDING))
-        self.assertIn('&lt;script&gt;',composition_html(current,OUTSTANDING))
+        html=quality_card_html(current['groups'][0])
+        self.assertNotIn('<script>secret',html)
+        self.assertIn('&lt;script&gt;',html)
 
     def test_snapshot_once_and_no_publication(self):
         from src.database.active_portfolio import current_active_publication
@@ -97,13 +98,17 @@ class MarketingPortfolioTests(unittest.TestCase):
         self.assertFalse(app.exception);self.assertTrue(app.info)
 
     def test_ui_reset_access_and_safe_connection_failure(self):
+        from src.ui.executive.layout import MARKETING_FILTERS, MONITOR_FILTERS
+
         app=self.app();app.switch_page('pages/executive/marketing.py').run()
         self.assertFalse(app.exception)
         next(x for x in app.selectbox if x.label=='Marketing').select(self.stored['marketing'][0]).run()
         next(x for x in app.selectbox if x.label=='Sektor').select(self.stored['sectors'][1]).run()
-        self.assertEqual(app.session_state['executive_marketing'],self.stored['marketing'][0])
+        self.assertEqual(app.session_state[MARKETING_FILTERS[0]],self.stored['marketing'][0])
         next(x for x in app.button if x.label=='Reset filter').click().run()
-        self.assertIsNone(app.session_state['executive_marketing']);self.assertIsNone(app.session_state['executive_sector'])
+        self.assertIsNone(app.session_state[MARKETING_FILTERS[0]])
+        self.assertIsNone(app.session_state[MARKETING_FILTERS[1]])
+        self.assertTrue(all(key not in app.session_state for key in MONITOR_FILTERS))
         admin,_,_=self.user(('admin',))
         with self.assertRaises(ValueError):self.app(admin).switch_page('pages/executive/marketing.py')
         direct=AppTest.from_file(str(ROOT/'pages/executive/marketing.py')).run();self.assertTrue(direct.warning)

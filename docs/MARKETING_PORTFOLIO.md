@@ -8,8 +8,8 @@ pembiayaan yang dikelola dan kondisinya?
 
 | Pertanyaan pimpinan | Indikator dan penyebut | Tampilan | Tindak lanjut |
 |---|---|---|---|
-| Seberapa besar dan bagaimana kondisi portofolio tiap marketing? | Jumlah kontrak aktif dan outstanding pokok. Porsi kontrak tiap kolektibilitas dibagi seluruh kontrak marketing yang sama. Porsi nominal dibagi total outstanding pokok marketing tersebut. Tunggakan pokok merupakan bagian dari outstanding. | Tab Kualitas Portofolio. Satu grafik komposisi dengan pilihan Jumlah kontrak atau Outstanding pokok. Rincian per marketing menampilkan jumlah, porsi kontrak, dan nominal setiap kategori. | Baca komposisi bersama ukuran portofolio untuk memahami cakupan yang dikelola. |
-| Berapa kontrak yang perlu diperiksa dan sebesar apa bagiannya? | Kontrak dengan tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet. Setiap kontrak dihitung sekali. Porsi dibagi seluruh kontrak marketing dalam filter yang sama. | Tab Beban Pemantauan. Label menampilkan jumlah dan penyebut seperti 8 dari 40 (20%). Panjang batang menunjukkan porsi. | Pilih marketing dan klik Lihat pembiayaan untuk membuka Perlu Ditinjau pada publikasi serta filter yang sama. |
+| Seberapa besar dan bagaimana kondisi portofolio tiap marketing? | Jumlah kontrak aktif dan sisa pokok. Porsi tiap kolektibilitas dibagi total marketing yang sama menurut satuan pilihan. | Tab Kualitas Portofolio. Jumlah kontrak dan sisa pokok tercantum di samping nama marketing. Batang 100% diurutkan menurut ukuran dalam mode aktif. | Baca komposisi bersama ukuran portofolio untuk memahami cakupan yang dikelola. |
+| Berapa kontrak yang perlu diperiksa dan berapa nominal tunggakannya? | Kontrak dengan tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet dihitung sekali. Porsi dibagi seluruh kontrak marketing dalam filter yang sama. | Tab Beban Pemantauan. Batang jumlah Perlu Ditinjau sejajar dengan batang nominal tunggakan pokok. Setiap kolom memakai skala dari nol hingga nilai terbesar di kolomnya. Porsi kontrak tetap terlihat. | Pilih marketing dan klik Lihat pembiayaan untuk membuka Perlu Ditinjau pada publikasi serta filter yang sama. |
 
 Pada contoh sintetis, Marketing A mempunyai **8 dari 40 (20%)** dan Marketing B
 **4 dari 10 (40%)**. A mempunyai lebih banyak kontrak yang perlu diperiksa. B
@@ -30,6 +30,9 @@ Aturan peninjauan ada di `src/services/review_criteria.py` dan dibagikan oleh
 Marketing, Ringkasan, serta Pemantauan. Tautan membawa ID marketing, filter
 sektor, serta ID publikasi yang dibaca. Pemantauan menerapkan semuanya sebelum
 pagination dan meminta pemilihan ulang apabila publikasi sudah berganti.
+
+[Bukti Gelombang B](screenshots/viz-final-wave-b/verifikasi-browser.json)
+memuat kedua mode komposisi, dua skala Beban Pemantauan, dan tautan kedua tab.
 
 Untuk meninjau, jalankan `.\dev` dari root proyek, masuk sebagai pimpinan,
 lalu buka **Portofolio Marketing** (`/portofolio-marketing`).

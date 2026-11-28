@@ -5,7 +5,7 @@ from html import escape
 import streamlit as st
 from src.auth.ui import page_guard
 from src.ui.shared.paths import ROOT
-from src.ui.executive.layout import FILTER_KEYS, dimension_filter, reset_filters
+from src.ui.executive.layout import CONCENTRATION_FILTERS, dimension_filter, reset_filters
 from src.ui.shared.formatters import number, rupiah, compact_rupiah, percent
 from src.ui.executive.treemap import treemap_rectangles
 from src.ui.executive.motion import motion_scope,scope_attributes,number_markup,percent_markup
@@ -26,7 +26,7 @@ def initialize():
 
 
 def reset_concentration():
-    reset_filters()
+    reset_filters(CONCENTRATION_FILTERS)
     st.session_state['concentration_group']='sector'
     st.session_state['concentration_metric']='outstanding'
 
@@ -34,8 +34,8 @@ def reset_concentration():
 def controls(context):
     with st.container(key='concentration_filters',border=True):
         marketing,sector,group,reset=st.columns([1,1,1.5,.6],vertical_alignment='center')
-        with marketing:dimension_filter('Marketing',context['marketing'],FILTER_KEYS[0])
-        with sector:dimension_filter('Sektor',context['sectors'],FILTER_KEYS[1])
+        with marketing:dimension_filter('Marketing',context['marketing'],CONCENTRATION_FILTERS[0])
+        with sector:dimension_filter('Sektor',context['sectors'],CONCENTRATION_FILTERS[1])
         with group:st.selectbox('Kelompokkan berdasarkan',list(GROUPS),format_func=GROUPS.get,key='concentration_group')
         with reset:st.button('Reset filter',on_click=reset_concentration,icon=':material/restart_alt:')
 

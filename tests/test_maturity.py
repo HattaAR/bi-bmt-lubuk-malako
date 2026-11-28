@@ -1,11 +1,52 @@
 """Calendar maturity semantics, independent expected counts and exact amounts."""
 from datetime import date,timedelta
 from decimal import Decimal
+from html.parser import HTMLParser
 import unittest,os
 from unittest.mock import patch
 
 
 class MaturityRulesTests(unittest.TestCase):
+    def test_columns_use_chronological_groups_and_proportional_heights(self):
+        from src.services.maturity import summarize
+        from src.ui.executive.maturity import charts_html
+
+        class Columns(HTMLParser):
+            def __init__(self, html):
+                super().__init__()
+                self.columns = []
+                self.heights = []
+                self.feed(html)
+
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs)
+                if tag == 'li' and 'data-group' in a:
+                    self.columns.append((a['data-group'], int(a['data-count']), Decimal(a['data-amount'])))
+                if a.get('class') == 'mt-column-bar':
+                    self.heights.append(Decimal(a['style'].removeprefix('--mt-height:').removesuffix('%')))
+
+        position = date(2026, 7, 24)
+        publication = dict(position_date=position, position_date_status='confirmed')
+        records = [
+            dict(outstanding_principal=Decimal(amount), maturity_date=position + timedelta(days=days),
+                 realization_date=date(2020, 1, 1), collectibility_code='L')
+            for days, amount in ((91, '400.08'), (-1, '200.04'), (61, '100.02'), (30, '300.06'), (31, '200.04'))
+        ]
+        html = charts_html(summarize(records, publication))
+        columns = Columns(html)
+        self.assertEqual(columns.columns, [
+            ('overdue', 1, Decimal('200.04')), ('next30', 1, Decimal('300.06')),
+            ('next60', 1, Decimal('200.04')), ('next90', 1, Decimal('100.02')),
+            ('later', 1, Decimal('400.08')),
+        ])
+        self.assertEqual(columns.heights, [Decimal(n) for n in (50, 75, 50, 25, 100)])
+        self.assertIn('Rp400,08', html)
+        self.assertIn('1 kontrak', html)
+        larger = dict(records[0], outstanding_principal=Decimal('500000.00'))
+        html = charts_html(summarize([larger], publication))
+        self.assertIn('<strong>Rp500 ribu</strong>', html)
+        self.assertIn('Sisa pokok Rp500.000,00.', html)
+
     def test_page_copy_keeps_dates_labels_and_amounts(self):
         from src.services.maturity import summarize
         from src.ui.executive.maturity import charts_html, kpis_html
@@ -211,7 +252,7 @@ class MaturityDatabaseTests(unittest.TestCase):
         self.assertEqual(state['monitor_scope'],'Semua Pembiayaan');self.assertEqual(state['monitor_maturity'],'overdue')
         app.switch_page('pages/executive/monitoring.py').run()
         self.assertFalse(app.exception)
-        self.assertEqual(state['executive_marketing'],self.stored['marketing'][0])
+        self.assertEqual(state['monitor_marketing'],self.stored['marketing'][0])
         self.assertTrue(any('Sudah lewat jatuh tempo' in e.value for e in app.caption))
         next(b for b in app.button if b.label=='Reset filter').click().run()
         self.assertIsNone(state['monitor_maturity']);self.assertIsNone(state['monitor_expected_publication'])

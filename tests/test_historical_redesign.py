@@ -22,13 +22,18 @@ class Nodes(HTMLParser):
 
 
 class HistoricalPresentationTests(unittest.TestCase):
-    def test_median_remains_visible_per_group_without_a_duplicate_table(self):
+    def test_median_rate_and_record_count_have_separate_values_per_group(self):
         from src.ui.executive.historical import analysis_html
         html = analysis_html(summary())
         self.assertNotIn('Rincian Durasi Kontrak', html)
         self.assertIn('Median hari terlambat', html)
-        self.assertIn('median 8 hari', html)
-        self.assertIn('median —', analysis_html(summary(year=1900)))
+        self.assertRegex(html, r'class="hi-stat hi-late-rate">[^<]*<span[^>]*>[^<]+</span>\s*<strong>35,71%</strong>')
+        self.assertRegex(html, r'class="hi-stat hi-median">[^<]*<span[^>]*>[^<]+</span>\s*<strong>8 hari</strong>')
+        self.assertRegex(html, r'class="hi-stat hi-records">[^<]*<span[^>]*>[^<]+</span>\s*<strong>n=14</strong>')
+        empty = analysis_html(summary(year=1900))
+        self.assertRegex(empty, r'class="hi-stat hi-median">[^<]*<span[^>]*>[^<]+</span>\s*<strong>—</strong>')
+        only_on_time = analysis_html(summary(year=2021))
+        self.assertRegex(only_on_time, r'class="hi-stat hi-median">[^<]*<span[^>]*>[^<]+</span>\s*<strong>—</strong>')
 
     def test_stack_uses_each_groups_eligible_denominator_and_exact_counts(self):
         from src.ui.executive.historical import analysis_html

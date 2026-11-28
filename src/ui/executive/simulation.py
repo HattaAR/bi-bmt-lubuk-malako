@@ -6,6 +6,7 @@ import streamlit as st
 from src.auth.ui import page_guard
 from src.ui.shared.paths import ROOT
 from src.ui.shared.formatters import number, rupiah, percent,compact_rupiah
+from src.ui.executive.layout import MONITOR_FILTERS
 from src.ui.executive.monitoring import badge
 from src.ui.executive.motion import scope_attributes
 
@@ -47,7 +48,7 @@ def open_from_monitoring(result):
     # explicit detail return context separately, and consume it once on return.
     keys=('monitor_scope','monitor_search','monitor_category','monitor_condition',
           'monitor_sort','monitor_page_size','monitor_page','monitor_detail',
-          'monitor_expected_publication','executive_marketing','executive_sector')
+          'monitor_expected_publication',*MONITOR_FILTERS)
     st.session_state['_simulation_monitor_return']={k:st.session_state[k] for k in keys if k in st.session_state}
     for key,value in DEFAULTS.items():st.session_state[key]=value
     st.session_state['sim_code']=result['detail']['financing_code']

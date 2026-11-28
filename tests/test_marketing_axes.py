@@ -1,34 +1,28 @@
-"""Labels and geometry for the two 0–100% Marketing compositions."""
+"""Quality ring geometry and contract shares in the unified card."""
 
 from decimal import Decimal
 import unittest
 
-from src.ui.executive.marketing import COUNT, OUTSTANDING, composition_html
-from tests.test_marketing_redesign import Nodes, snapshot
+from src.ui.executive.marketing import quality_card_html
+from tests.test_marketing_redesign import snapshot
+from tests.svg_support import chart_svg
 
 
 class MarketingAxisTests(unittest.TestCase):
-    def test_options_use_separate_units_on_the_same_percentage_scale(self):
-        result = snapshot()
-        for metric, label, share in (
-            (COUNT, "Lancar: 1 kontrak", Decimal("50")),
-            (OUTSTANDING, "Lancar: Rp90,00", Decimal("90")),
-        ):
-            with self.subTest(metric=metric):
-                html = composition_html(result, metric)
-                bars = [item for item in Nodes(html).nodes
-                        if item.get("data-bmt-visual-key", "").startswith("1:")]
-                self.assertEqual(sum(Decimal(item["data-bmt-geometry"]) for item in bars), 100)
-                lancar = next(item for item in bars if item["data-bmt-visual-key"] == "1:L")
-                self.assertEqual(Decimal(lancar["data-bmt-geometry"]), share)
-                self.assertIn(label, lancar["title"])
-                self.assertIn("<span>0%</span><span>100%</span>", html)
+    def test_one_card_shows_balance_ring_and_contract_share(self):
+        html = quality_card_html(snapshot()["groups"][0])
+        ring = chart_svg(html, "mk-ring-svg")
+        shares = {arc.get("data-category"): Decimal(arc.get("data-share"))
+                  for arc in ring.findall("{*}circle") if arc.get("data-category")}
+        self.assertEqual(shares, {"L": Decimal(90), "KLD": Decimal(10)})
+        self.assertIn("<strong>10,00%</strong><span>NPF (KL/D/M)</span>", html)
+        self.assertIn("<dt>Kontrak KL/D/M</dt><dd>1 kontrak (50,00%)</dd>", html)
 
-    def test_zero_outstanding_has_no_currency_geometry_and_keeps_count_chart(self):
-        result = snapshot(zero=True)
-        amount = composition_html(result, OUTSTANDING)
+    def test_zero_outstanding_has_neutral_ring_and_keeps_contract_share(self):
+        amount = quality_card_html(snapshot(zero=True)["groups"][0])
         self.assertIn("Sisa pokok nol", amount)
         self.assertIn("Rp0,00", amount)
-        self.assertNotIn("data-bmt-stage-bar", amount)
-        count = composition_html(result, COUNT)
-        self.assertIn("Lancar: 1 kontrak. Porsi 50,00%.", count)
+        self.assertIn("T/A", amount)
+        self.assertTrue(all(arc.get("data-category") is None for arc in
+                            chart_svg(amount,"mk-ring-svg").findall("{*}circle")))
+        self.assertIn("<dt>Kontrak KL/D/M</dt><dd>1 kontrak (50,00%)</dd>", amount)

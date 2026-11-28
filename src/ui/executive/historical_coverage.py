@@ -8,8 +8,9 @@ from pathlib import Path
 
 import streamlit as st
 
+from src.ui.executive.chart_svg import svg_image
 from src.ui.executive.motion import stage_attributes
-from src.ui.shared.formatters import number
+from src.ui.shared.formatters import number, percent
 from src.ui.shared.paths import ROOT
 
 
@@ -34,6 +35,7 @@ class CoverageEvidence:
     late: int
     on_time: int
     scenarios: dict[int, Scenario]
+    curve: tuple[tuple[Decimal, Decimal], ...]
 
 
 def load_coverage(path: Path | None = None) -> CoverageEvidence | None:
@@ -57,6 +59,7 @@ def load_coverage(path: Path | None = None) -> CoverageEvidence | None:
             )
             for item in data["results"]
         },
+        curve=tuple((point["inspected_fraction"], point["gain_fraction"]) for point in data["curve"]),
     )
 
 
@@ -77,28 +80,48 @@ def _comparison_html(evidence: CoverageEvidence, coverage: int) -> str:
         for label, value in metrics
     )
 
-    upper = row.selected
-    bars = []
-    for key, label, value, places in (
-        ("model", "Pemilihan menurut skor model", row.late, 0),
-        ("random", "Ekspektasi pemilihan acak", row.random_late, 2),
-    ):
-        width = Decimal(value) * 100 / upper
-        bars.append(
-            f'<div class="hi-coverage-row">'
-            f'<div class="hi-coverage-label"><span>{label}</span><strong>{number(value, places)} kasus</strong></div>'
-            f'<div class="hi-coverage-track" aria-hidden="true">'
-            f'<i class="hi-coverage-bar hi-coverage-{key}" data-bmt-stage-bar '
-            f'data-bmt-visual-key="{key}" data-bmt-geometry="{value}|{width}" style="width:{width}%"></i>'
-            f'</div></div>'
-        )
+    inspected = Decimal(row.selected) / evidence.total * 100
+    captured = Decimal(row.late) / evidence.late * 100
+    y = 100 - captured
+    curve_points = " ".join(f"{x * 100:.5f},{(1 - gain) * 100:.5f}" for x, gain in evidence.curve)
+    grid = "".join(
+        f'<path d="M{i} 0V100 M0 {i}H100" vector-effect="non-scaling-stroke"/>'
+        for i in range(0, 101, 25)
+    )
+    drawing = (
+        f'<g fill="none" stroke="#dce5e2">{grid}</g>'
+        f'<polygon points="0,100 {curve_points} 100,100" fill="#edf6f2"/>'
+        '<path id="random" d="M0 100L100 0" fill="none" stroke="#657786" '
+        'stroke-dasharray="5 4" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'
+        f'<polyline id="score" points="{curve_points}" fill="none" stroke="#0f766e" '
+        'stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+        f'<path id="active" d="M0 {y:.5f}H{inspected:.5f}V100" fill="none" stroke="#0f766e" '
+        'stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
+    )
+    anchor_x, anchor_gain = min(evidence.curve, key=lambda pair: abs(pair[0] - Decimal(".53")))
+    x_ticks = "".join(f'<span>{i}%</span>' for i in range(0, 101, 25))
+    y_ticks = "".join(f'<span>{i}%</span>' for i in range(100, -1, -25))
     return f"""
 <section class="hi-root hi-coverage-result" data-coverage="{coverage}" {scope} data-bmt-stage-enter>
   <div class="hi-kpis hi-coverage-kpis" data-bmt-stage-card>{cards}</div>
   <figure class="hi-panel hi-coverage-chart" aria-labelledby="hi-coverage-chart-title">
-    <figcaption id="hi-coverage-chart-title">Kasus terlambat pada kapasitas yang sama</figcaption>
-    {''.join(bars)}
-    <div class="hi-coverage-axis" aria-hidden="true"><span>0 kasus</span><span>{number(upper)} kasus</span></div>
+    <figcaption id="hi-coverage-chart-title">Kurva cakupan pemeriksaan</figcaption>
+    <p class="hi-capture-guide">Dengan memeriksa {percent(inspected)} record berskor tertinggi, {percent(captured)} kasus terlambat dalam data uji tercakup.</p>
+    <div class="hi-capture-y">Porsi kasus terlambat yang tertangkap (%)</div>
+    <div class="hi-capture-grid">
+      <div class="hi-capture-ticks-y" aria-hidden="true">{y_ticks}</div>
+      <div class="hi-capture-plot">
+        {svg_image(drawing, "hi-capture-svg", stretch=True)}
+        <span class="hi-capture-series hi-capture-score" style="left:{anchor_x * 100:.5f}%;top:{(1 - anchor_gain) * 100:.5f}%">Cakupan dengan skor</span>
+        <span class="hi-capture-series hi-capture-random" style="left:{anchor_x * 100:.5f}%;top:{(1 - anchor_x) * 100:.5f}%">Acuan acak tanpa skor</span>
+        <div class="hi-capture-active" style="left:{inspected:.5f}%;top:{y:.5f}%">
+          <i aria-hidden="true"></i><span><strong>{percent(captured)} tertangkap</strong><small>{percent(inspected)} diperiksa</small></span>
+        </div>
+      </div>
+      <div class="hi-capture-ticks-x" aria-hidden="true">{x_ticks}</div>
+      <div class="hi-capture-x">Porsi kontrak yang diperiksa (%)</div>
+    </div>
+    <p class="hi-capture-comparison">Pada {number(row.selected)} record terpilih, skor mencakup <strong>{number(row.late)} kasus terlambat</strong> dan acuan acak diperkirakan mencakup <strong>{number(row.random_late, 2)} kasus</strong>.</p>
   </figure>
 </section>
 """

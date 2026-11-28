@@ -8,6 +8,11 @@ kolom, aturan validasi, definisi indikator, dan versi publikasi tetap tercatat
 di dokumen ini. Jumlah record yang dikecualikan tetap tersedia di ringkasan.
 Bagian Simulasi Cakupan Pemeriksaan memakai label singkat untuk data uji historis.
 
+Grafik Penyelesaian Menurut Durasi Kontrak tetap memakai batang bertumpuk 100%.
+Persentase terlambat, median hari terlambat, dan jumlah record layak (`n=`)
+tersusun pada kolom sejajar. Persentase memakai semua record layak dalam kelompok.
+Median memakai hari terlambat dari record yang selesai setelah jatuh tempo.
+
 ## Tahap kelima — dua pertanyaan keputusan
 
 Menu **Analisis Historis** pada `/analisis-historis` tersedia untuk pimpinan.

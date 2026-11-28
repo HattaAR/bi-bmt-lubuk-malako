@@ -43,8 +43,27 @@ def analysis_html(result):
         motion=' data-bmt-history-stack'
         geometry=f'{count}:{g["on_time"]}:{g["late"]}'
         chart=''.join(segments) if count else '<span class="hi-no-group">Tidak ada record layak</span>'
-        rate=f' ({percent(shares[1])})' if shares[1] is not None else ''
-        stacks.append(f'<div class="hi-group"><div class="hi-group-label"><strong>{escape(g["label"])}</strong><span>{number(g["on_time"])} tepat waktu · {number(g["late"])} terlambat{rate} · median {median} · <b>n={number(count)}</b></span></div><div class="hi-stacked" data-group="{g["key"]}" data-denominator="{count}" data-bmt-geometry="{geometry}"{motion} tabindex="0" role="img" aria-label="{escape(detail)}" title="{escape(detail)}">{chart}</div></div>')
+        stats = (('late-rate', 'Terlambat', percent(shares[1])),
+                 ('median', 'Median hari terlambat', median),
+                 ('records', 'Record layak', 'n=' + number(count)))
+        metrics = ''.join(
+            f'<div class="hi-stat hi-{kind}"><span class="hi-stat-label">{label}</span><strong>{value}</strong></div>'
+            for kind, label, value in stats
+        )
+        stacks.append(f'''<div class="hi-group">
+          <strong class="hi-group-label">{escape(g['label'])}</strong>
+          <div class="hi-group-track">
+            <div class="hi-group-counts">{number(g['on_time'])} tepat waktu · {number(g['late'])} terlambat</div>
+            <div class="hi-stacked" data-group="{g['key']}" data-denominator="{count}" data-bmt-geometry="{geometry}"
+                 {motion} tabindex="0" role="img" aria-label="{escape(detail)}" title="{escape(detail)}">{chart}</div>
+          </div>
+          {metrics}
+        </div>''')
     return f'''<div class="hi-root" data-bmt-motion="historical" {scope_attributes(result,'Evaluasi Pembiayaan Selesai')}>
 <section class="hi-summary" aria-label="Ringkasan historis"><div class="hi-kpis">{cards}</div><div class="hi-scope">Sumber: {number(q['source_rows'])} record · Identitas kontrak unik belum tersedia · Dalam cakupan filter: {number(q['in_scope'])} record · Di luar filter: {number(q['excluded_filters'])} · Cakupan tidak dapat ditentukan: {number(q['unassignable_filters'])}</div></section>
-<section class="hi-panel hi-chart"><header><div><h2>Penyelesaian Menurut Durasi Kontrak</h2></div><div class="hi-legend"><span><i class="hi-on"></i>Tepat waktu</span><span><i class="hi-late"></i>Terlambat</span></div></header><div class="hi-stack-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><div class="hi-groups">{''.join(stacks)}</div><footer>Terlambat berarti selesai setelah jatuh tempo tercatat. Persentase memakai jumlah record layak (n) per kelompok. Median memakai record terlambat.</footer></section></div>'''
+<section class="hi-panel hi-chart"><header><h2>Penyelesaian Menurut Durasi Kontrak</h2><div class="hi-legend"><span><i class="hi-on"></i>Tepat waktu</span><span><i class="hi-late"></i>Terlambat</span></div></header>
+<div class="hi-chart-columns" aria-hidden="true">
+  <span>Durasi</span><div class="hi-stack-axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+  <span>Terlambat</span><span>Median hari terlambat</span><span>Record layak</span>
+</div>
+<div class="hi-groups">{''.join(stacks)}</div><footer>Terlambat berarti selesai setelah jatuh tempo tercatat. Persentase memakai jumlah record layak (n) per kelompok. Median memakai record terlambat.</footer></section></div>'''

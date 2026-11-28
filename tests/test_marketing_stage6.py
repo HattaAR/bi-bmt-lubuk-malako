@@ -5,27 +5,70 @@ import os
 import unittest
 
 from tests.marketing_stage6_support import install_fixture, rows, synthetic_database
+from tests.svg_support import chart_svg
+from tests.test_marketing_redesign import Nodes
 
 
 class MarketingDecisionTests(unittest.TestCase):
-    def test_composition_orders_by_selected_unit_not_label(self):
+    def test_quality_orders_by_outstanding_then_contracts_and_renders_all_rings(self):
         from src.services.marketing_groups import summarize
-        from src.ui.executive.marketing import COUNT, OUTSTANDING, composition_html
+        from src.ui.executive.marketing import ordered_groups, quality_card_html
 
         facts = [
             dict(active_fact_id=i, marketing_id=identifier, marketing_name=name,
                  mapping_status='mapped', collectibility_code='L',
                  outstanding_principal=amount, overdue_principal='0')
             for i, (identifier, name, amount) in enumerate(
-                [(1, 'A', '300'), (2, 'B', '100'), (2, 'B', '100'), (3, 'C', None)], 1)
+                [(1, 'A', '300'), (2, 'Z', '100'), (2, 'Z', '100'), (3, 'C', None),
+                 (4, 'B', '200')], 1)
         ]
         result = dict(summarize(facts), publication={'publication_id':1})
-        for metric, expected in ((COUNT, (2, 1, 3)), (OUTSTANDING, (1, 2, 3))):
-            html = composition_html(result, metric)
-            positions = [html.index(f'data-marketing="{identifier}"') for identifier in expected]
-            self.assertEqual(positions, sorted(positions))
-            self.assertIn('Lancar:', html)
+        groups = ordered_groups(result)
+        self.assertEqual(tuple(group["id"] for group in groups), (1, 2, 4, 3))
+        for group in groups:
+            html = quality_card_html(group)
+            self.assertIsNotNone(chart_svg(html, "mk-ring-svg").find("{*}circle"))
+            self.assertIn('<span>NPF (KL/D/M)</span>', html)
         self.assertIn('sisa pokok tidak valid atau kosong', html)
+
+    def test_workload_coordinates_and_radius_use_separate_measures(self):
+        from src.services.marketing_groups import summarize
+        from src.ui.executive.marketing import workload_html
+
+        rows = [
+            dict(active_fact_id=i, marketing_id=marketing, marketing_name=name,
+                 mapping_status='mapped', collectibility_code=code,
+                 outstanding_principal='2000', overdue_principal=arrears)
+            for i, (marketing, name, code, arrears) in enumerate(
+                [(1, 'A', 'KL', '10'), (1, 'A', 'L', '10'), (1, 'A', 'L', '0'),
+                 (2, 'B', 'D', '600'), (3, 'C', 'L', None)], 1)
+        ]
+        html = workload_html(dict(summarize(rows), publication={'publication_id': 1}))
+        self.assertIn('2 dari 3 kontrak perlu ditinjau (66,67%)', html)
+        self.assertIn('Rp20,00', html)
+        self.assertIn('Rp600,00', html)
+        bubbles={n['data-marketing']: n for n in Nodes(html).nodes if n.get('class')=='mk-bubble'}
+        self.assertEqual(set(bubbles),{'1','2'})
+        self.assertIn('left:100.00000%;top:96.66667%;--diameter:34.000px',bubbles['1']['style'])
+        self.assertIn('left:50.00000%;top:0.00000%;--diameter:19.630px',bubbles['2']['style'])
+        self.assertIsNotNone(chart_svg(html,"mk-bubble-svg").find('{*}circle'))
+        plot=chart_svg(html,'mk-quadrant-svg')
+        mean=next(path for path in plot.findall('{*}path') if path.get('id')=='average')
+        self.assertEqual(mean.get('d'),'M75.00000 0V100 M0 48.33333H100')
+        self.assertIn('Kasus terbanyak pada A (2 kasus)',html)
+        self.assertIn('Tunggakan terbesar pada B (Rp600,00)',html)
+        self.assertIn('belum dapat dipastikan', html)
+
+    def test_empty_and_single_zero_group(self):
+        from src.services.marketing_groups import summarize
+        from src.ui.executive.marketing import workload_html
+
+        zero = dict(active_fact_id=1,marketing_id=1,marketing_name='A',mapping_status='mapped',
+                    collectibility_code='L',outstanding_principal='0',overdue_principal='0')
+        html = workload_html(summarize([zero]))
+        self.assertIn('Tidak ada kasus perlu ditinjau · Tidak ada tunggakan pokok',html)
+        self.assertIn('left:0.00000%;top:100.00000%;--diameter:8.000px',html)
+        self.assertNotIn('mk-quadrant-svg',workload_html(summarize([])))
 
     def test_count_rate_and_composition_have_separate_denominators(self):
         from src.services.marketing_groups import summarize
