@@ -177,16 +177,16 @@ async def check(ws_url, url, users, workbook, *, admin_only=False, reminder_code
               [...document.querySelectorAll('.st-key-executive_sidebar [data-testid=stPageLink] a p')]
               .every(p=>p.scrollWidth<=p.clientWidth+1 && getComputedStyle(p).whiteSpace==='normal')
             """)
-            await contains(".ps-kpis", "Kontrak aktif", "Sisa pokok pembiayaan", "Tunggakan pokok", "NPF")
-            assert await c.evaluate('document.querySelectorAll(".ps-kpi").length===4 && !document.querySelector(".ps-kpi p")')
+            await contains(".ps-kpis", "Kontrak aktif", "Sisa pokok pembiayaan", "Tunggakan pokok")
+            assert await c.evaluate('document.querySelectorAll(".ps-kpi").length===3 && !document.querySelector(".ps-kpi p")')
             await absent("Seluruh angka mengikuti", "Jumlah kontrak dan sisa pokok dibaca bersama", "Porsi terhadap total ", "Kontrak menunggak dan KL/D/M dapat beririsan")
-            await contains(".ps-composition", "Sisa pokok per kolektibilitas")
-            assert await c.evaluate('!!document.querySelector(".ps-bar-row[aria-label*=total]")')
+            await contains(".ps-composition", "Komposisi kolektibilitas", "Acuan umum NPF ≤ 5,00%")
             await capture(f"ringkasan-{width}", ".ps-kpis")
             await capture(f"fokus-pemeriksaan-{width}", ".st-key-summary_focus")
 
             if INDICATORS:
-                await contains(".ps-kpis", "0,79% dari sisa pokok", "Acuan umum NPF ≤ 5,00%", "Di atas acuan")
+                await contains(".ps-kpis", "0,79% dari sisa pokok")
+                await contains(".ps-composition", "Acuan umum NPF ≤ 5,00%", "Di atas acuan")
                 await contains(".st-key-summary_focus", "1 kontrak Lancar yang menunggak", "13 kontrak KL/D/M",
                                "14 kontrak unik Perlu Ditinjau")
                 await click(".st-key-summary_monitor_arrears button")

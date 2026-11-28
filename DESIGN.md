@@ -50,7 +50,19 @@ baris tabel. Nama menu panjang boleh dua baris agar terbaca. Rujukan:
 [docs/MONITORING.md](docs/MONITORING.md). Bagian lama merupakan riwayat jika
 bertentangan dengan keputusan tahap kedua ini.
 
-**Ringkasan Portofolio, 13 November 2026 — keputusan terbaru:** gabungkan
+**Ringkasan Portofolio, 28 November 2026 — konsolidasi NPF & 3 kartu KPI:** baris KPI atas
+disederhanakan menjadi tiga kartu sejajar (`Kontrak aktif`, `Sisa pokok pembiayaan`,
+dan `Tunggakan pokok` dengan subteks rasio terhadap sisa pokok) dalam grid tiga kolom
+yang menumpuk rapi pada layar sempit. Rasio NPF dipusatkan pada panel `Komposisi
+kolektibilitas`: pusat donat SVG menampilkan angka NPF (`NPF (KL/D/M)` atau `T/A`
+bila penyebut nol/kategori tidak dikenali), header kanan atas menampilkan
+`Acuan umum NPF ≤ 5,00%` beserta lencana status (`Dalam acuan` / `Di atas acuan`
+hanya saat NPF tersedia), dan baris konteks pembilang ringkas (`KL/D/M: <n> kontrak
+(<porsi>%) · <nominal>`) berada di bawah donat dengan tooltip nominal penuh tanpa
+mengulang persentase NPF. Tabel rincian tiga kolom dan `Fokus pemeriksaan` beserta
+tiga jalur drill-down dipertahankan.
+
+**Ringkasan Portofolio, 13 November 2026 — keputusan terdahulu:** gabungkan
 Beranda/Kualitas menjadi satu halaman dengan konteks laporan, empat KPI
 ringkas, dua grafik batang horizontal (jumlah dan outstanding), kemudian
 fokus pemeriksaan. Tidak ada donut atau tabel komposisi duplikatif. Shell

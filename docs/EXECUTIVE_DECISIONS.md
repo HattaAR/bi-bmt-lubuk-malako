@@ -209,3 +209,17 @@ tetap memakai kontrol native Streamlit.
 [Kartu satu kontrak](screenshots/diversifikasi-visual-non-batang/marketing-kualitas-satu-kontrak-390.png) ·
 [Kuadran beban](screenshots/diversifikasi-visual-non-batang/marketing-beban-390.png) ·
 [Kurva cakupan](screenshots/diversifikasi-visual-non-batang/kurva-cakupan-320.png)
+
+## Konsolidasi NPF & 3 Kartu KPI — Ringkasan Portofolio, 28 November 2026
+
+Memperbarui penempatan kartu pada revisi 27 November 2026 untuk menghilangkan pengulangan angka NPF di halaman `Ringkasan Portofolio`:
+
+- **Baris KPI atas (3 kartu):** `Kontrak aktif`, `Sisa pokok pembiayaan`, dan `Tunggakan pokok` (beserta subteks rasio terhadap sisa pokok dan tooltip nominal penuh) disusun dalam grid tiga kolom pada desktop dan ditumpuk satu kolom pada layar sempit (`≤ 680 px`).
+- **Panel `Komposisi kolektibilitas`:** angka NPF dipusatkan di tengah donat SVG (`NPF (KL/D/M)` atau `T/A`), indikator `Acuan umum NPF ≤ 5,00%` beserta lencana status (`Dalam acuan` / `Di atas acuan` hanya saat NPF tersedia) dipindahkan ke header kanan atas panel menggantikan ringkasan `Gabungan KL/D/M`, dan konteks pembilang ringkas (`KL/D/M: <n> kontrak (<porsi>%) · <nominal>`) ditampilkan di bawah donat dengan tooltip nominal penuh tanpa mengulang persentase NPF.
+- **Komponen tetap:** tabel rincian kolektibilitas tiga kolom, panel `Fokus pemeriksaan` beserta tiga jalur drill-down ke `Pemantauan Pembiayaan`, filter lokal, tab `Riwayat & Tren`, dan seluruh rumus KPI/kolektibilitas tetap dipertahankan.
+
+### Verifikasi konsolidasi NPF Ringkasan Portofolio
+
+- **Suite tes:** `unittest discover -s tests` (`BI_BMT_MYSQL_TESTS=1`) menjalankan 590 item pengujian: **587 lulus, 0 gagal, 0 error**, dengan 3 tes `ModelUIDatabaseTests` dilewati karena fixture rahasia `BI_BMT_MODEL_UI_DB_TESTS` tidak diaktifkan; tes JavaScript `node tests/test_motion_presenter.mjs` lulus.
+- **Rekonsiliasi baca-saja (24 Juli 2026):** publikasi 3, dataset 54 menghasilkan 427 kontrak, sisa pokok Rp6.497.629.974,00, tunggakan pokok Rp213.735.116,00 (3,29%), NPF 4,00%, 62 Perlu Ditinjau (35 Lancar menunggak dan 27 KL/D/M), serta 17 lewat jatuh tempo. [Hasil rekonsiliasi](screenshots/ringkasan-konsolidasi-npf/read-only-reconciliation.json)
+- **Browser/CDP (`scripts.run_dashboard`, data & akun sintetis):** lulus pada viewport `1440×900`, `1366×768`, `390×844`, dan `320×844` dengan kontras minimum terukur `5,90:1`, fokus keyboard `#0f766e`, zero overflow/overlap/teks terpotong, filter Marketing/Sektor & Reset filter, tab `Riwayat & Tren`, tiga drill-down `Fokus pemeriksaan`, serta kondisi `Dalam acuan` (`4,00%`) dan `T/A`. Proses uji ditutup dan akun sintetis dinonaktifkan. [Bukti browser](screenshots/ringkasan-konsolidasi-npf/browser.json) · [Ringkasan 1440](screenshots/ringkasan-konsolidasi-npf/ringkasan-1440.png) · [Dalam acuan 1440](screenshots/ringkasan-konsolidasi-npf/dalam-acuan-1440.png) · [Komposisi 320](screenshots/ringkasan-konsolidasi-npf/komposisi-320.png)

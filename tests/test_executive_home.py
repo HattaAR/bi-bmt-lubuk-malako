@@ -84,7 +84,11 @@ class ExecutiveHomeTests(unittest.TestCase):
             result = self.assert_data(app)
             self.assertEqual(result['npf_reason'], reason)
             self.assertTrue(app.info)
-            self.assertTrue(any('—' in el.value for el in app.get('html')))
+            rendered = '\n'.join(el.value for el in app.get('html') if not el.value.lstrip().startswith('<style>'))
+            self.assertEqual(rendered.count('class="bmt-kpi ps-kpi"'), 3)
+            self.assertIn('<strong>T/A</strong><span>NPF (KL/D/M)</span>', rendered)
+            self.assertNotIn('Dalam acuan', rendered)
+            self.assertNotIn('Di atas acuan', rendered)
 
     def test_sidebar_visits_preserve_only_each_pages_filters(self):
         app = self.app()
