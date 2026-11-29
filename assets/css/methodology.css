@@ -10,16 +10,6 @@
 .st-key-methodology_header [data-testid=stDownloadButton] button p {font-size:11px;line-height:16px;}
 .mm-summary {display:flex;gap:16px;justify-content:space-between;border-bottom:1px solid var(--home-line);padding:8px 0 15px;font-size:11px;line-height:18px;color:var(--home-muted);}
 .mm-summary strong {font-weight:500;color:var(--home-ink);}
-.st-key-methodology_tabs [role=tablist] {background:#f4f6f5;border:1px solid var(--home-line);border-radius:8px;padding:4px;gap:4px;box-shadow:none;}
-.st-key-methodology_tabs [role=tab] {flex:1;min-width:0;justify-content:center;height:34px;padding:5px 12px;border-radius:5px;color:var(--home-muted);background:transparent;box-shadow:none!important;}
-.st-key-methodology_tabs [role=tab] p {font-size:12px;line-height:18px;font-weight:500;}
-.st-key-methodology_tabs [role=tab]:hover {background:#e7eeeb;}
-.st-key-methodology_tabs [role=tab]:focus {box-shadow:none!important;}
-.st-key-methodology_tabs [role=tab]:focus-visible {outline:2px solid var(--home-teal);outline-offset:-2px;}
-.st-key-methodology_tabs [role=tab][aria-selected=true]:focus-visible {outline-color:white;}
-.st-key-methodology_tabs [role=tab][aria-selected=true] {background:var(--home-teal);color:white;}
-.st-key-methodology_tabs [role=tab][aria-selected=true] [data-testid=stIconMaterial] {color:white;}
-.st-key-methodology_tabs [data-testid=stTab]>.react-aria-SelectionIndicator {display:none;}
 .st-key-methodology_tabs [role=tabpanel] {padding-top:18px;}
 .st-key-methodology_usage_content,.st-key-methodology_data_content {gap:18px;}
 .st-key-methodology_usage,.st-key-methodology_status,.st-key-methodology_definitions {border:1px solid var(--home-line);border-radius:12px;padding:22px!important;background:white;box-shadow:none;gap:16px;}
@@ -63,4 +53,7 @@
   grid-template-columns:minmax(0,1fr);
   gap:8px;
  }
+}
+@media (max-width:380px) {
+ .st-key-executive_home .st-key-methodology_redesign .mm-steps {flex-direction:column;gap:8px;}
 }

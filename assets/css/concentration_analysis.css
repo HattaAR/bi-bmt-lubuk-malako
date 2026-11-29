@@ -1,7 +1,4 @@
 .st-key-concentration_analysis{container:concentration / inline-size;--ca-ink:#142d2c;--ca-muted:#526762;--ca-line:#dce5e2;--ca-teal:#0f766e;--ca-arrears:#b45309;}
-.st-key-concentration_analysis .ca-summary{display:flex;gap:24px;align-items:baseline;flex-wrap:wrap;padding:16px 0 20px;border-bottom:1px solid var(--ca-line);color:var(--ca-muted);font-size:14px}
-.st-key-concentration_analysis .ca-summary strong{font-size:22px;color:var(--ca-ink)}
-.st-key-concentration_analysis .ca-summary b{color:var(--ca-ink);font-weight:600}
 .st-key-concentration_analysis .ca-ranking {
  margin:12px 0 20px;
  padding:22px 24px;
@@ -91,25 +88,6 @@
  overflow:hidden;
  clip-path:inset(50%);
  white-space:nowrap;
-}
-.st-key-concentration_analysis :focus-visible{outline:2px solid #11756b!important;outline-offset:3px}
-.st-key-concentration_analysis [role=tab]{color:var(--ca-muted);box-shadow:none!important}
-.st-key-concentration_analysis [role=tab]:not(:focus-visible){outline:none}
-.st-key-concentration_analysis [role=tab]:focus-visible{
-  outline:2px solid var(--ca-teal)!important;outline-offset:-2px
-}
-.st-key-concentration_analysis [role=tab][aria-selected=true]{color:var(--ca-teal);font-weight:600}
-.st-key-concentration_analysis [role=tab] .react-aria-SelectionIndicator{background-color:var(--ca-teal)}
-@container concentration (width >= 610px) {
- .st-key-concentration_analysis .st-key-executive_filters [data-testid=stHorizontalBlock] {
-  grid-template-columns:256px minmax(170px,230px) minmax(100px,1fr);
- }
-}
-@container concentration (width < 610px) {
- .st-key-concentration_analysis .st-key-executive_filters [data-testid=stHorizontalBlock] {grid-template-columns:minmax(0,1fr);gap:10px;}
- .st-key-concentration_analysis .st-key-executive_filters [data-testid=stColumn]:nth-child(2)::before {display:none;}
- .st-key-concentration_analysis .st-key-executive_filters [data-testid=stSelectbox] {flex-direction:column;align-items:stretch;}
- .st-key-concentration_analysis .ca-summary {gap:12px 24px;}
 }
 @container concentration (width < 610px) {
  .st-key-concentration_analysis .ca-ranking {padding:14px;}

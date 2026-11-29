@@ -7,7 +7,7 @@ import streamlit as st
 
 from src.auth.ui import page_guard
 from src.ui.executive.chart_svg import ring_image
-from src.ui.executive.layout import CATEGORIES, MARKETING_FILTERS, MONITOR_FILTERS, reset_filters
+from src.ui.executive.layout import CATEGORIES, MARKETING_FILTERS, MONITOR_FILTERS, portfolio_metrics_html, reset_filters
 from src.ui.executive.marketing_workload import workload_html
 from src.ui.executive.motion import stage_attributes
 from src.ui.shared.formatters import compact_rupiah, number, percent, rupiah
@@ -122,11 +122,7 @@ def _select_group(groups, label, key):
 
 def render_marketing(result):
     totals, groups = result["totals"], result["groups"]
-    st.html(
-        f'<div class="mk-summary"><strong>{number(totals["contracts"])} kontrak aktif</strong>'
-        f'<span>Sisa pokok {rupiah(totals["outstanding_principal"])}</span>'
-        f'<span>Tunggakan pokok {rupiah(totals["overdue_principal"])}</span></div>'
-    )
+    st.html(f'<div class="mk-summary">{portfolio_metrics_html(totals, active=True)}</div>')
     quality, review = st.tabs(("Kualitas Portofolio", "Beban Pemantauan"), key="marketing_tabs")
     with quality:
         if not groups:
@@ -149,9 +145,10 @@ def render_marketing(result):
         else:
             st.caption("Perlu Ditinjau: tunggakan pokok positif atau kolektibilitas KL/D/M. Satu hitungan per kontrak.")
             st.html(workload_html(result))
-            group = _select_group(groups, "Marketing untuk tindak lanjut", REVIEW_KEY)
-            can_open = type(group["id"]) is int
-            st.button("Lihat pembiayaan", key="marketing_open_review", type="primary",
-                      on_click=open_marketing, args=(result,), disabled=not can_open)
+            with st.container(key="marketing_drilldown", border=True, horizontal=True, vertical_alignment="bottom"):
+                group = _select_group(groups, "Marketing untuk tindak lanjut", REVIEW_KEY)
+                can_open = type(group["id"]) is int
+                st.button("Lihat pembiayaan", key="marketing_open_review", type="primary",
+                          on_click=open_marketing, args=(result,), disabled=not can_open)
             if not can_open:
                 st.caption("Tautan belum tersedia karena kelompok ini tidak mempunyai ID marketing.")

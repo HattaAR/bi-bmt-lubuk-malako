@@ -27,17 +27,17 @@ def report_label(publication):
 def page_header(title, *, publication=None, show_position=False):
     context = []
     if name := report_label(publication):
-        context.append(name)
+        context.append(f'<span>{escape(name)}</span>')
     if show_position:
-        if confirmed_position(publication):
-            context.append('Tanggal posisi: ' + calendar_date(publication['position_date']))
+        confirmed = confirmed_position(publication)
+        if confirmed:
+            position = 'Tanggal posisi: ' + calendar_date(publication['position_date'])
         elif publication:
-            context.append('Tanggal posisi belum dikonfirmasi')
+            position = 'Tanggal posisi belum dikonfirmasi'
         else:
-            context.append('Belum ada publikasi aktif')
+            position = 'Belum ada publikasi aktif'
+        context.append(f'<span class="bmt-position-pill" data-confirmed="{str(confirmed).lower()}">{escape(position)}</span>')
     metadata = ''
     if context:
-        metadata = '<div class="bmt-page-context">' + ''.join(
-            f'<span>{escape(text)}</span>' for text in context
-        ) + '</div>'
+        metadata = '<div class="bmt-page-context">' + ''.join(context) + '</div>'
     st.html(f'<header class="bmt-page-header"><h1>{escape(title)}</h1>{metadata}</header>')

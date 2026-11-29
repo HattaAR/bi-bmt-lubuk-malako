@@ -124,7 +124,7 @@ def controls(context,*,publication,maturity=None,concentration=None):
             with st.popover('Dasar daftar',icon=':material/info:',width='content'):
                 st.write('Perlu Ditinjau: tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet. Kontrak Lancar dengan tunggakan juga masuk.')
                 st.caption('Kontrak menunggak dan KL/D/M dapat tumpang tindih; jangan menjumlahkan kedua hitungan sebagai kontrak unik.')
-    with st.container(key='monitor_filters',gap=None):
+    with st.container(key='monitor_filters',border=True,gap=None):
       with st.container(key='monitor_filter_primary'):
         first=st.columns([1.2,1,1,0.55],vertical_alignment='center')
         with first[0]:st.text_input('Cari kode pembiayaan',key='monitor_search',placeholder='Cari kode pembiayaan…',max_chars=64,icon=':material/search:',label_visibility='collapsed',on_change=reset_page,persist_state='session')

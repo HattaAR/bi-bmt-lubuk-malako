@@ -139,6 +139,8 @@ class SummaryTextTests(unittest.TestCase):
             html=render.call_args.args[0]
             self.assertIn(expected,html);self.assertIn('&lt;b&gt;Laporan&lt;/b&gt;',html)
             self.assertNotIn('<b>Laporan</b>',html)
+            flag='true' if status=='confirmed' else 'false'
+            self.assertIn(f'<span class="bmt-position-pill" data-confirmed="{flag}">{expected}</span>',html)
 
     def test_drilldown_retains_dimensions_clears_stale_context_and_uses_real_predicates(self):
         from src.ui.executive import portfolio_summary as ui

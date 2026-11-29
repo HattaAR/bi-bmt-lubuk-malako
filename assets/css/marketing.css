@@ -6,17 +6,6 @@
   container: marketing / inline-size;
   gap: 16px;
 }
-.st-key-marketing_stage6 .mk-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 20px;
-  padding: 9px 0 14px;
-  border-bottom: 1px solid var(--mk-line);
-  color: var(--mk-muted);
-  font-size: 13px;
-}
-.st-key-marketing_stage6 .mk-summary strong {color: var(--mk-ink); font-size: 17px;}
 .st-key-marketing_stage6 .mk-panel {
   border: 1px solid var(--mk-line);
   border-radius: 12px;
@@ -192,29 +181,7 @@
   .st-key-marketing_stage6 .mk-axis-x {grid-column: 2 / -1;text-align: left;}
 }
 .st-key-marketing_stage6 [role=tabpanel] {padding-top: 12px;}
-.st-key-marketing_stage6 [role=tab][aria-selected=true] {color: var(--mk-teal); font-weight: 600;}
-.st-key-marketing_stage6 [role=tab] .react-aria-SelectionIndicator {background-color: var(--mk-teal);}
-.st-key-marketing_stage6 :focus-visible {outline: 2px solid var(--mk-teal) !important; outline-offset: 2px;}
 .st-key-marketing_stage6 :is(button,a) {transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;}
-@media (min-width: 901px) {
-  .st-key-marketing_stage6 .st-key-executive_filters [data-testid="stHorizontalBlock"] {
-    grid-template-columns: 256px minmax(170px, 230px) minmax(100px, 1fr);
-  }
-}
-@media (max-width: 680px) {
-  .st-key-marketing_stage6 .st-key-executive_filters [data-testid="stHorizontalBlock"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-  }
-  .st-key-marketing_stage6 .st-key-executive_filters [data-testid="stColumn"]:last-child {grid-column: 1 / -1;}
-  .st-key-marketing_stage6 .st-key-executive_filters [data-testid="stSelectbox"] {flex-direction: column; align-items: stretch;}
-  .st-key-marketing_stage6 .st-key-executive_filters [data-testid="stColumn"]:nth-child(2)::before {display: none;}
-}
-@media (max-width: 430px) {
-  .st-key-marketing_stage6 .st-key-executive_filters [data-testid="stHorizontalBlock"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .st-key-marketing_stage6 :is(button,a) {transition: none !important;}
 }

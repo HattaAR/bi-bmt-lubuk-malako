@@ -3,7 +3,7 @@ from html import escape
 import streamlit as st
 from src.auth.ui import page_guard
 from src.services.concentration_groups import DIMENSIONS
-from src.ui.executive.layout import CONCENTRATION_FILTERS,MONITOR_FILTERS,filters
+from src.ui.executive.layout import CONCENTRATION_FILTERS,MONITOR_FILTERS,filters,portfolio_metrics_html
 from src.ui.shared.formatters import compact_rupiah,number,rupiah,percent
 from src.ui.shared.paths import ROOT
 from src.ui.executive.motion import motion_scope,stage_attributes
@@ -27,9 +27,9 @@ def controls(context):
 
 
 def summary_html(result):
-    t=result['totals']
     empty=(' data-bmt-stage-empty '+stage_attributes(result,'Konsentrasi Portofolio','concentration-empty')) if result['status']=='empty_selection' else ''
-    return '<div class="ca-summary"'+empty+' data-concentration-scope="'+motion_scope(result)+'"><strong>'+number(t['contracts'])+' kontrak</strong><span>Sisa pokok <b>'+rupiah(t['outstanding_principal'])+'</b></span><span>Tunggakan pokok <b>'+rupiah(t['overdue_principal'])+'</b></span></div>'
+    return (f'<div class="ca-summary"{empty} data-concentration-scope="{motion_scope(result)}">'
+            f'{portfolio_metrics_html(result["totals"])}</div>')
 
 
 def _amount(value):
@@ -150,6 +150,6 @@ def render(result):
                 # Deleting the key alone leaves its old frontend value alive
                 # when a filter removes that group on the same page.
                 st.session_state['concentration_selected_group']=next(iter(labels))
-            with st.container(key='concentration_drilldown',horizontal=True,vertical_alignment='bottom'):
+            with st.container(key='concentration_drilldown',border=True,horizontal=True,vertical_alignment='bottom'):
                 st.selectbox('Kelompok untuk diperiksa',list(labels),format_func=labels.get,key='concentration_selected_group')
                 st.button('Lihat pembiayaan',on_click=open_monitoring,args=(result,dimension),type='primary')

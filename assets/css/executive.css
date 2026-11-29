@@ -151,3 +151,285 @@ body:has(.st-key-executive_sidebar,.bmt-page-loading):has([data-testid="stSideba
 @media(prefers-reduced-motion:reduce) { .st-key-executive_sidebar :is(a,button) { transition:none!important; animation:none!important; } }
 
 .bmt-kpi-hero .bmt-kpi-value { font-size:34px; line-height:40px; letter-spacing:-1px; }
+
+/* Executive workspace surfaces. The shared foundation still owns Login and Admin. */
+body:has(.st-key-executive_sidebar) {
+  --exec-canvas:#f4f7f5;
+  --exec-surface:#fff;
+  --exec-line:#e2e8e5;
+  --exec-dock:#f8faf9;
+  --exec-track:#ebf0ed;
+  --exec-ink:#182323;
+  --exec-muted:#485d54;
+  --exec-emerald:#145844;
+  --exec-terra:#a54e24;
+  --exec-focus:#0f766e;
+  --exec-shadow:0 1px 2px rgba(15,23,42,.04), 0 4px 12px rgba(15,23,42,.03);
+  --bmt-canvas:var(--exec-canvas);
+}
+.st-key-executive_home {
+  --ws-primary:var(--exec-emerald);
+  font-variant-numeric:tabular-nums;
+}
+.st-key-executive_home :is(table,.hi-root,.mk-quality-card,.mk-workload,.mt-row-caption,.mt-axis) {
+  font-variant-numeric:tabular-nums;
+}
+.st-key-executive_home :is(
+  .st-key-portfolio_summary .ps-kpi, .st-key-portfolio_summary .ps-composition, .st-key-summary_focus,
+  .st-key-marketing_cards [class*="st-key-marketing_card_"], .mk-workload,
+  .mt-panel, .mt-kpis article, .hi-panel, .ca-ranking, .st-key-monitor_list,
+  .st-key-trend_reports, .st-key-trend_panel,
+  .st-key-methodology_usage, .st-key-methodology_status, .st-key-methodology_definitions
+) {
+  background:var(--exec-surface);
+  border:1px solid var(--exec-line);
+  border-radius:14px;
+  box-shadow:var(--exec-shadow);
+}
+.st-key-executive_home .bmt-page-context {gap:6px;}
+.st-key-executive_home .bmt-position-pill {
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  max-width:100%;
+  padding:4px 9px;
+  border:1px solid var(--exec-line);
+  border-radius:999px;
+  color:var(--exec-muted);
+  background:var(--exec-track);
+  font-weight:550;
+}
+.st-key-executive_home .bmt-position-pill[data-confirmed="true"] {
+  background:#edf6f1;
+  border-color:#dcece4;
+  color:var(--exec-emerald);
+}
+.st-key-executive_home .bmt-position-pill[data-confirmed="true"]::before {
+  content:"";
+  flex:0 0 6px;
+  height:6px;
+  border-radius:50%;
+  background:#047857;
+}
+
+.st-key-executive_sidebar :is(.st-key-executive_primary_heading,.st-key-executive_help_heading) {padding:16px 10px 6px;}
+.st-key-executive_sidebar .st-key-executive_help_heading {margin-top:4px;}
+.st-key-executive_sidebar .st-key-executive_current_nav a {position:relative;}
+.st-key-executive_sidebar .st-key-executive_current_nav a::before {
+  content:"";
+  position:absolute;
+  inset:8px auto 8px 2px;
+  width:2px;
+  border-radius:2px;
+  background:var(--exec-focus);
+  pointer-events:none;
+}
+.st-key-executive_sidebar .st-key-executive_account {
+  padding:8px;
+  margin-top:14px;
+  background:#f6f8f7;
+  border:1px solid var(--exec-line);
+  border-radius:12px;
+}
+
+.st-key-executive_home :is(.st-key-executive_filters,.st-key-historical_filters,.st-key-monitor_filters) {
+  background:var(--exec-surface);
+  border:1px solid var(--exec-line);
+  border-radius:12px;
+  padding:10px 12px!important;
+  box-shadow:var(--exec-shadow);
+}
+.st-key-executive_home .st-key-executive_filters [data-testid="stHorizontalBlock"] {
+  grid-template-columns:minmax(235px,250px) minmax(180px,224px) minmax(110px,1fr);
+  gap:12px;
+}
+.st-key-executive_home .st-key-executive_filters [data-testid="stColumn"]:nth-child(2)::before {display:none;}
+.st-key-executive_home .st-key-executive_filters [data-testid="stColumn"]:last-child {grid-column:auto;}
+.st-key-executive_home .st-key-executive_filters [data-testid="stSelectbox"] {flex-direction:row;align-items:center;}
+.st-key-executive_home :is(.st-key-maturity_drilldown,.st-key-concentration_drilldown,.st-key-marketing_drilldown) {
+  background:var(--exec-dock);
+  border:1px solid var(--exec-line);
+  border-radius:12px;
+  box-shadow:none;
+  padding:12px!important;
+}
+
+/* Streamlit's native combobox uses React Aria. Keep focus on the field group
+   so the embedded input and its toggle do not each draw an outline. */
+:is(.st-key-executive_home,.st-key-executive_sidebar) :is(
+  .react-aria-ComboBox [role="group"], [data-testid="stTextInputRootElement"], [data-baseweb="select"] > div
+) {
+  min-width:0;
+  height:auto;
+  min-height:36px;
+  border:1px solid #d6e0da;
+  border-radius:9px;
+  background:var(--exec-surface);
+  color:var(--exec-ink);
+  box-shadow:none;
+}
+:is(.st-key-executive_home,.st-key-executive_sidebar) :is(
+  .react-aria-ComboBox [role="group"], [data-testid="stTextInputRootElement"], [data-baseweb="select"] > div
+):hover {border-color:#b5c7bd;}
+:is(.st-key-executive_home,.st-key-executive_sidebar) :is(
+  .react-aria-ComboBox [role="group"], [data-testid="stTextInputRootElement"], [data-baseweb="select"] > div
+):has(:focus-visible) {
+  outline:2px solid var(--exec-focus);
+  outline-offset:1px;
+  box-shadow:none;
+}
+:is(.st-key-executive_home,.st-key-executive_sidebar) :is(
+  .react-aria-ComboBox input, [data-testid="stTextInputRootElement"] input
+) {
+  height:34px;
+  min-height:0;
+  font:400 12px/16px var(--ws-font);
+  color:var(--exec-ink);
+  background:transparent;
+}
+:is(.st-key-executive_home,.st-key-executive_sidebar) :is(
+  .react-aria-ComboBox input, .react-aria-ComboBox button, [data-testid="stTextInputRootElement"] input
+):focus-visible {outline:none;box-shadow:none;}
+.st-key-executive_home .react-aria-ComboBox button[aria-label="Open"] {
+  height:34px;
+  min-height:0;
+  color:var(--exec-muted);
+}
+.st-key-executive_home :is([data-testid="stButton"],[data-testid="stDownloadButton"],[data-testid="stPopover"]) button {
+  min-height:36px;
+  border-radius:9px;
+  padding:6px 10px;
+  font:550 12px/16px var(--ws-font);
+}
+.st-key-executive_home :is([data-testid="stButton"],[data-testid="stDownloadButton"],[data-testid="stPopover"])
+button:not([kind="primary"]) {
+  border:1px solid var(--exec-line);
+  background:var(--exec-surface);
+  color:var(--exec-emerald);
+}
+.st-key-executive_home :is([data-testid="stButton"],[data-testid="stDownloadButton"],[data-testid="stPopover"])
+button:not([kind="primary"]):hover:enabled {background:var(--exec-dock);border-color:#b5c7bd;}
+.st-key-executive_home [class*="st-key-summary_monitor_"] button:not([kind="primary"]) {
+  color:var(--exec-emerald);
+  background:transparent;
+  border-color:transparent;
+  text-align:left;
+}
+.st-key-executive_home [class*="st-key-summary_monitor_"] button:not([kind="primary"]):hover:enabled {
+  background:#eaf4ef;
+  border-color:transparent;
+}
+
+.st-key-executive_home :is([role="tablist"],[data-testid="stButtonGroup"]) {
+  display:flex;
+  flex-wrap:wrap;
+  width:fit-content;
+  max-width:100%;
+  overflow:visible;
+  gap:4px;
+  padding:4px;
+  border:1px solid var(--exec-line);
+  border-radius:11px;
+  background:var(--exec-track);
+}
+.st-key-executive_home :is([role="tablist"] [role="tab"],[data-testid="stButtonGroup"] button) {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-width:0;
+  min-height:34px;
+  height:auto;
+  padding:6px 11px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--exec-muted);
+  box-shadow:none;
+  font:550 12px/17px var(--ws-font);
+  text-align:center;
+  white-space:normal;
+}
+.st-key-executive_home :is([role="tablist"] [role="tab"],[data-testid="stButtonGroup"] button) p {
+  font:inherit;
+  color:inherit;
+  white-space:normal;
+}
+.st-key-executive_home :is([role="tablist"] [role="tab"],[data-testid="stButtonGroup"] button):hover:enabled {
+  background:#e0ebe5;
+  color:var(--exec-emerald);
+}
+.st-key-executive_home :is([role="tab"][aria-selected="true"],[data-testid="stButtonGroup"] button[aria-checked="true"]) {
+  background:var(--exec-surface);
+  color:var(--exec-emerald);
+  font-weight:650;
+  box-shadow:0 1px 2px rgba(15,23,42,.08);
+}
+.st-key-executive_home :is(
+  [data-baseweb="tab-highlight"], [data-baseweb="tab-border"], .react-aria-SelectionIndicator
+) {display:none;}
+.st-key-executive_home :is(button,a,input,summary,[tabindex="0"]):focus-visible {
+  outline:2px solid var(--exec-focus);
+  outline-offset:2px;
+}
+.st-key-executive_home :is([role="tab"],[data-testid="stButtonGroup"] button):is(:focus-visible,[data-focus-visible="true"]) {
+  outline:2px solid var(--exec-focus);
+  outline-offset:-2px;
+  box-shadow:none;
+}
+
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) {
+  display:grid;
+  gap:10px;
+  min-width:0;
+}
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-coverage-kpis) {grid-template-columns:repeat(3,minmax(0,1fr));}
+.st-key-executive_home .hi-summary .hi-kpis {grid-template-columns:repeat(4,minmax(0,1fr));}
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) > div {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+  padding:10px 12px;
+  border:1px solid var(--exec-line);
+  border-inline-start:2px solid var(--exec-line);
+  border-radius:12px;
+  background:var(--exec-surface);
+  box-shadow:var(--exec-shadow);
+}
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) > div:nth-child(2) {border-inline-start-color:var(--exec-focus);}
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) > div:nth-child(3) {border-inline-start-color:var(--exec-terra);}
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) > div > span {
+  color:var(--exec-muted);
+  font:500 11px/16px var(--ws-font);
+}
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) :is(strong,b) {
+  color:var(--exec-ink);
+  font-size:clamp(17px,3cqi,21px);
+  font-weight:650;
+  line-height:1.3;
+  letter-spacing:-.25px;
+  overflow-wrap:anywhere;
+}
+.st-key-executive_home :is(.ca-row,.pm-table tbody tr) > * {transition:background-color 120ms ease-out;}
+.st-key-executive_home :is(.ca-row,.pm-table tbody tr):hover > * {background-color:var(--exec-dock);}
+
+@container (width < 660px) {
+  .st-key-executive_home .st-key-executive_filters [data-testid="stHorizontalBlock"] {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .st-key-executive_home .st-key-executive_filters [data-testid="stColumn"]:last-child {grid-column:1/-1;}
+  .st-key-executive_home .st-key-executive_filters [data-testid="stSelectbox"] {flex-direction:column;align-items:stretch;}
+}
+@container (width < 460px) {
+  .st-key-executive_home .st-key-executive_filters [data-testid="stHorizontalBlock"],
+  .st-key-executive_home :is(.ca-summary,.mk-summary,.hi-summary .hi-kpis,.hi-coverage-kpis) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .st-key-executive_home [role="tablist"] [role="tab"] {flex:1 1 auto;}
+}
+@media (max-width:380px) {
+  body:has(.st-key-executive_sidebar) [data-testid="stMainBlockContainer"]:has(.st-key-executive_home) {padding-inline:16px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .st-key-executive_home :is(.ca-row,.pm-table tbody tr) > * {transition:none;}
+}

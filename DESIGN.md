@@ -4,6 +4,17 @@ Navigasi 25 November 2026: enam tujuan keputusan dan satu tautan bantuan. Detail
 
 # Spesifikasi UI/UX — BI BMT Lubuk Malako
 
+**Polish ruang kerja pimpinan, 29 November 2026.** Kanvas `#F4F7F5`
+mendukung sidebar dan panel putih `#FFFFFF`. Panel memakai garis
+`#E2E8E5`, radius 12–14 px, dan bayangan
+`0 1px 2px rgba(15, 23, 42, .04), 0 4px 12px rgba(15, 23, 42, .03)`.
+Filter berada dalam toolbar putih. Tab memakai track `#EBF0ED`, pilihan
+putih, dan garis fokus zamrud `#0F766E`. Wadah tindakan dan hover baris
+memakai `#F8FAF9`. Angka metrik memakai digit tabular dan aksen tepi
+zamrud atau terakota. Titik hijau pada kapsul tanggal menandakan posisi
+laporan yang sudah terkonfirmasi. Token ini dibatasi pada ruang kerja
+pimpinan. [Pemetaan keputusan dan verifikasi](docs/EXECUTIVE_DECISIONS.md)
+
 - Versi: 5.1
 - Tanggal pembaruan: 30 Oktober 2026
 - Platform: Streamlit

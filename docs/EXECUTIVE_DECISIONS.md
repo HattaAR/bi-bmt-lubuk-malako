@@ -223,3 +223,52 @@ Memperbarui penempatan kartu pada revisi 27 November 2026 untuk menghilangkan pe
 - **Suite tes:** `unittest discover -s tests` (`BI_BMT_MYSQL_TESTS=1`) menjalankan 590 item pengujian: **587 lulus, 0 gagal, 0 error**, dengan 3 tes `ModelUIDatabaseTests` dilewati karena fixture rahasia `BI_BMT_MODEL_UI_DB_TESTS` tidak diaktifkan; tes JavaScript `node tests/test_motion_presenter.mjs` lulus.
 - **Rekonsiliasi baca-saja (24 Juli 2026):** publikasi 3, dataset 54 menghasilkan 427 kontrak, sisa pokok Rp6.497.629.974,00, tunggakan pokok Rp213.735.116,00 (3,29%), NPF 4,00%, 62 Perlu Ditinjau (35 Lancar menunggak dan 27 KL/D/M), serta 17 lewat jatuh tempo. [Hasil rekonsiliasi](screenshots/ringkasan-konsolidasi-npf/read-only-reconciliation.json)
 - **Browser/CDP (`scripts.run_dashboard`, data & akun sintetis):** lulus pada viewport `1440×900`, `1366×768`, `390×844`, dan `320×844` dengan kontras minimum terukur `5,90:1`, fokus keyboard `#0f766e`, zero overflow/overlap/teks terpotong, filter Marketing/Sektor & Reset filter, tab `Riwayat & Tren`, tiga drill-down `Fokus pemeriksaan`, serta kondisi `Dalam acuan` (`4,00%`) dan `T/A`. Proses uji ditutup dan akun sintetis dinonaktifkan. [Bukti browser](screenshots/ringkasan-konsolidasi-npf/browser.json) · [Ringkasan 1440](screenshots/ringkasan-konsolidasi-npf/ringkasan-1440.png) · [Dalam acuan 1440](screenshots/ringkasan-konsolidasi-npf/dalam-acuan-1440.png) · [Komposisi 320](screenshots/ringkasan-konsolidasi-npf/komposisi-320.png)
+
+## Polish ruang kerja pimpinan, 29 November 2026
+
+Kanvas lembut membedakan panel putih, toolbar filter, serta wadah tindakan
+Jatuh Tempo, Konsentrasi, dan Marketing. Sidebar putih mendapat aksen menu
+aktif dan kartu profil. Tab dan segmen memakai tampilan pil dengan satu
+garis fokus zamrud. Pada 320 px, margin samping 16 px memberi ruang bagi
+label pilihan yang panjang.
+
+Ringkasan tetap memakai tiga kartu KPI dan NPF di panel donat. Metrik
+Konsentrasi, Marketing, Evaluasi, dan simulasi cakupan memakai kartu
+ringkas dengan digit tabular. Kapsul tanggal mendapat titik hijau hanya
+ketika posisi laporan terkonfirmasi. Tabel Pemantauan dan Konsentrasi
+memakai sorotan baris saat ditunjuk. Reduced motion menonaktifkan transisi
+sorotan.
+
+- `unittest discover -s tests` dengan `BI_BMT_MYSQL_TESTS=1` lulus
+  590 tes, tanpa gagal, error, atau skip. `node tests/test_motion_presenter.mjs`
+  juga lulus. [Python](screenshots/polish-executive-ui/python-suite.json) ·
+  [JavaScript](screenshots/polish-executive-ui/javascript-suite.txt)
+- Chromium melalui `scripts.run_dashboard` memeriksa tujuh halaman pimpinan
+  pada 1440×900, 1366×768, 390×844, dan 320×844 dengan data sintetis.
+  Tidak ada overflow pada halaman atau label filter yang terpotong.
+  Kontras terendah pada sampel teks adalah 5,56:1. Pemeriksaan mencakup
+  fokus keyboard, reduced motion, hover tabel, dan lencana tanggal yang
+  belum terkonfirmasi. Kesembilan drill-down diuji pada desktop dan cocok
+  dengan filter serta publikasi sumber. Filter tetap terisolasi antarhalaman.
+  [Bukti CDP](screenshots/polish-executive-ui/browser.json)
+- Properti terukur Login dan properti gaya serta geometri header dan kanvas
+  Admin cocok dengan acuan. Perbandingan Admin mengecualikan tinggi
+  formulir dinamis dan lebar sidebar selama transisi pada layar sempit.
+  Radius kiri atas Login tercatat 32 px di desktop dan 28 px di layar
+  sempit pada kedua pengukuran.
+  [Acuan isolasi](screenshots/polish-executive-ui/isolation-baseline.json)
+- Rekonsiliasi baca-saja posisi 24 Juli 2026 cocok dengan publikasi 3,
+  dataset 54. Ada 427 kontrak, sisa pokok Rp6.497.629.974,00, tunggakan
+  Rp213.735.116,00 (3,29%), NPF 4,00%, 62 Perlu Ditinjau, dan 17 lewat
+  jatuh tempo. [Bukti rekonsiliasi](screenshots/polish-executive-ui/read-only-reconciliation.json)
+- Proses, profil browser, dan skrip sementara sudah dibersihkan. Akun
+  sintetis dinonaktifkan dan hash sandinya dihapus.
+  [Bukti pembersihan](screenshots/polish-executive-ui/cleanup.json) ·
+  [Status dan statistik diff Git](screenshots/polish-executive-ui/git-final.txt)
+
+[Ringkasan 1440](screenshots/polish-executive-ui/home-1440.png) ·
+[Konsentrasi 1440](screenshots/polish-executive-ui/concentration-1440.png) ·
+[Marketing 1440](screenshots/polish-executive-ui/marketing-1440.png) ·
+[Pemantauan 320](screenshots/polish-executive-ui/monitoring-320.png) ·
+[Panduan 320](screenshots/polish-executive-ui/methodology-320.png) ·
+[Login 1440](screenshots/polish-executive-ui/login-1440.png)

@@ -5,6 +5,7 @@ import streamlit as st
 from src.ui.shared.assets import asset_text,asset_uri
 from src.ui.shared.paths import ROOT
 from src.ui.shared.design import workspace_css
+from src.ui.shared.formatters import number, rupiah
 CATEGORIES = {"L": ("Lancar", "#134e2a"), "KL": ("Kurang Lancar", "#F59E0B"), "D": ("Diragukan", "#F97316"), "M": ("Macet", "#F43F5E"), "UNKNOWN": ("Tidak dikenali", "#64748B")}
 SUMMARY_FILTERS = ('summary_marketing', 'summary_sector')
 MONITOR_FILTERS = ('monitor_marketing', 'monitor_sector')
@@ -80,3 +81,12 @@ def filters(context, keys):
                 dimension_filter(label, options, key)
         with columns[2]:
             st.button('Reset filter', on_click=reset_filters, args=(keys,), width='content', icon=':material/restart_alt:')
+
+
+def portfolio_metrics_html(totals, *, active=False):
+    unit = 'kontrak aktif' if active else 'kontrak'
+    return (
+        f'<div><span>Jumlah kontrak</span><strong>{number(totals["contracts"])} {unit}</strong></div>'
+        f'<div><span>Sisa pokok</span><b>{rupiah(totals["outstanding_principal"])}</b></div>'
+        f'<div><span>Tunggakan pokok</span><b>{rupiah(totals["overdue_principal"])}</b></div>'
+    )

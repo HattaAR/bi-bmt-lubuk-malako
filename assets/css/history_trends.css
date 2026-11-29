@@ -69,9 +69,6 @@
 .rt-delta-table :is(th,td):not(:first-child) {text-align:right;}
 .rt-delta-table table {min-width:720px;}
 .rt-delta-table th:first-child {width:auto;}
-.st-key-trend_chart_metric button[aria-checked=true] {
- background-color:#e8f3f0!important;color:var(--home-teal)!important;border-color:var(--home-teal)!important;
-}
 @container(max-width:900px) {
  .rt-current {align-items:flex-start;}
  .rt-position {min-width:160px;}

@@ -1,25 +1,13 @@
 /* Referensi desain UI Historis: modern shell, one 100% composition visual. */
 .st-key-historical_redesign {gap:20px;container-type:inline-size;}
-.st-key-historical_filters {padding:7px 0!important;background:white;border:0!important;border-bottom:1px solid var(--home-line)!important;border-radius:0;box-shadow:none;}
 .st-key-historical_filters [data-testid=stHorizontalBlock] {display:grid;grid-template-columns:1fr 1fr 1.35fr 110px;gap:16px;}
 .st-key-historical_filters [data-testid=stColumn] {width:auto!important;min-width:0;}
 .st-key-historical_filters [data-testid=stWidgetLabel] p,.st-key-historical_filters button p {font-size:11px;line-height:16px;}
-.st-key-historical_filters [role=combobox] {font-size:11px;height:28px;min-height:0;}
-.st-key-historical_filters .react-aria-ComboBox [role=group] {height:30px;min-height:30px;background:#fff;border:1px solid var(--home-line);border-radius:6px;}
-.st-key-historical_filters .react-aria-ComboBox button {height:28px;min-height:28px;padding:2px 4px;}
-.st-key-historical_filters [data-testid=stButton] button {border:0;background:transparent;color:var(--home-muted);padding:4px;min-height:30px;}
 .hi-root {font:400 12px/18px var(--ws-font);display:flex;flex-direction:column;gap:22px;min-width:0;color:var(--home-ink);}
 .hi-root * {box-sizing:border-box;}
 .hi-root h2,.hi-empty h2 {font:650 16px/23px var(--ws-font);margin:0;padding:0;letter-spacing:-.35px;color:var(--home-ink);}
 .hi-root p,.hi-empty p {font:400 11px/17px var(--ws-font);color:var(--home-muted);margin:4px 0 0;}
-.hi-kpis {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
-.hi-kpis>div {display:flex;flex-direction:column;gap:4px;padding-left:20px;border-left:1px solid var(--home-line);}
-.hi-kpis>div:first-child {padding-left:0;border:0;}
-.hi-kpis>div>span {font-size:11px;color:var(--home-muted);}
-.hi-kpis strong {display:block;font-size:27px;line-height:34px;letter-spacing:-.65px;font-weight:600;}
 .hi-kpis small {font-size:10px;line-height:16px;color:var(--home-muted);}
-.hi-kpis>div:nth-child(2) strong {color:#126658;}
-.hi-kpis>div:nth-child(3) strong {color:#9d471d;}
 .hi-scope {font-size:10px;line-height:17px;color:var(--home-muted);margin-top:18px;}
 .hi-panel {background:white;border:1px solid var(--home-line);border-radius:12px;padding:20px 22px;box-shadow:none;min-width:0;}
 .hi-panel>header {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--home-line);padding-bottom:15px;margin-bottom:18px;}
@@ -51,15 +39,7 @@
 .st-key-historical_redesign [data-testid=stExpander] p {font-size:11px;line-height:18px;}
 .hi-empty {border:1px solid var(--home-line);border-radius:12px;padding:26px;max-width:100%;background:#f9fbfa;}
 .st-key-historical_coverage {border-top:1px solid var(--home-line);padding-top:24px;scroll-margin-top:56px;}
-.st-key-historical_coverage_percent button[aria-checked="true"] {
- background-color:#e8f3f0!important;
- color:var(--home-teal)!important;
- border-color:var(--home-teal)!important;
-}
-.st-key-historical_coverage_percent button:focus-visible {outline:2px solid var(--home-teal);outline-offset:2px;}
 .hi-coverage-result {gap:16px;}
-.hi-coverage-kpis {grid-template-columns:repeat(3,minmax(0,1fr));}
-.hi-coverage-kpis>div:nth-child(3) strong {color:var(--home-ink);}
 .hi-coverage-chart {margin:0;}
 .hi-coverage-chart figcaption {font-weight:650;font-size:16px;}
 .hi-coverage-chart :is(.hi-capture-guide,.hi-capture-comparison) {font-size:13px;line-height:1.5;}
@@ -92,18 +72,13 @@
    white-space:normal;color:var(--home-muted);font-size:12px;line-height:16px;}
 }
 @container(max-width:520px) {
- .hi-summary .hi-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
- .hi-summary .hi-kpis>div:nth-child(odd) {border-left:0;padding-left:0;}
- .hi-coverage-kpis {grid-template-columns:1fr;}
  .hi-coverage-chart {padding:14px;}
  .hi-capture-random {transform:translate(-50%,calc(-100% - 4px));}
- .hi-coverage-kpis>div {padding:0!important;border:0;}
- .hi-coverage-kpis>div+div {border-top:1px solid var(--home-line);padding-top:8px!important;}
 }
 @container(max-width:900px) {
  .st-key-historical_filters [data-testid=stHorizontalBlock] {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;}
  .st-key-historical_filters [data-testid=stColumn]:last-child {align-self:end;}
- .hi-kpis {gap:12px;}
- .hi-kpis>div {padding-left:12px;}
- .hi-kpis strong {font-size:25px;line-height:32px;}
+}
+@container (width < 460px) {
+ .st-key-executive_home .st-key-historical_filters [data-testid=stHorizontalBlock] {grid-template-columns:minmax(0,1fr);gap:10px;}
 }
