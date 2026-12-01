@@ -83,10 +83,20 @@ def filters(context, keys):
             st.button('Reset filter', on_click=reset_filters, args=(keys,), width='content', icon=':material/restart_alt:')
 
 
+def kpi_rupiah_html(value):
+    formatted = rupiah(value)
+    if ',' not in formatted:
+        return escape(formatted)
+    whole, frac = formatted.rsplit(',', 1)
+    return f'{escape(whole)}<span class="bmt-kpi-dec">,{escape(frac)}</span>'
+
+
 def portfolio_metrics_html(totals, *, active=False):
     unit = 'kontrak aktif' if active else 'kontrak'
+    out = totals["outstanding_principal"]
+    overdue = totals["overdue_principal"]
     return (
         f'<div><span>Jumlah kontrak</span><strong>{number(totals["contracts"])} {unit}</strong></div>'
-        f'<div><span>Sisa pokok</span><b>{rupiah(totals["outstanding_principal"])}</b></div>'
-        f'<div><span>Tunggakan pokok</span><b>{rupiah(totals["overdue_principal"])}</b></div>'
+        f'<div><span>Sisa pokok</span><b title="{escape(rupiah(out), quote=True)}">{kpi_rupiah_html(out)}</b></div>'
+        f'<div><span>Tunggakan pokok</span><b title="{escape(rupiah(overdue), quote=True)}">{kpi_rupiah_html(overdue)}</b></div>'
     )

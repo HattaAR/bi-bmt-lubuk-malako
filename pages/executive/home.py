@@ -8,16 +8,18 @@ from src.ui.shared.header import page_header
 page_guard('executive')
 load_styles()
 with st.container(key='executive_home'),st.container(key='home_redesign',gap=None),st.container(key='portfolio_summary',gap=None):
+    header_slot = st.container(key='home_page_header', gap=None)
     condition, history = st.tabs(['Kondisi Portofolio', 'Riwayat & Tren'], key='bagian',
                                  on_change='rerun', bind='query-params')
     if history.open:
         with history:
             from src.ui.executive.history_trends import render_history_tab
-            render_history_tab()
+            render_history_tab(header_container=header_slot)
     if condition.open:
         with condition:
             result=protected_action(read_executive_kpis,include_context=True, **filter_args(SUMMARY_FILTERS))
-            page_header('Ringkasan Portofolio',publication=result['publication'],show_position=True)
+            with header_slot:
+                page_header('Ringkasan Portofolio',publication=result['publication'],show_position=True)
             if result['publication'] is None:
                 st.info('Belum ada publikasi aktif. Ringkasan tersedia setelah data diterbitkan administrator.')
                 st.html(kpi_html(result))

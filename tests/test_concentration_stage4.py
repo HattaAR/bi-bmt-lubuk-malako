@@ -58,7 +58,7 @@ class GroupingTests(unittest.TestCase):
         self.assertEqual(second['arrears_ratio_percent'],D('80')/D('900')*100)
 
     def test_each_tab_ranks_by_arrears_and_scales_each_column(self):
-        from src.ui.executive.concentration_analysis import ranking_html
+        from src.ui.executive.concentration_analysis import ranked_groups, ranking_html
 
         result = dict(publication={'publication_id': 1}, filters={}, **summarize([
             row(nominal='1000000', tenor='6', out='750', arrears='15'),
@@ -70,7 +70,9 @@ class GroupingTests(unittest.TestCase):
                 html = ranking_html(result, dimension)
                 parsed = RankingNodes(html)
                 groups = result['dimensions'][dimension]
-                self.assertEqual(parsed.groups, [groups[i]['key'] for i in (1,0,2)])
+                expected_order = [groups[i]['key'] for i in (1,0,2)]
+                self.assertEqual(parsed.groups, expected_order)
+                self.assertEqual([g['key'] for g in ranked_groups(result, dimension)], expected_order)
                 self.assertEqual(parsed.widths, [D(250)/D(750)*100, D(100), D(100), D(50), D(0), D(50)])
                 self.assertIn(f'Peringkat sisa pokok dan tunggakan per {heading}',html)
                 self.assertIn(escape(f'Dana terbesar ada di {groups[0]["label"]} (Rp750,00). '

@@ -46,6 +46,8 @@ class HistoricalCoverageTests(unittest.TestCase):
                 y = (1-Decimal(evidence.scenarios[coverage].late) / evidence.late) * 100
                 self.assertEqual(highlight.get('d'),f'M0 {y:.5f}H{x:.5f}V100')
                 self.assertIn('Acuan acak tanpa skor', html)
+                self.assertIn('class="hi-capture-legend"', html)
+                self.assertNotIn('hi-capture-series', html)
 
     def test_count_cards_render_final_integers_without_percentage_animation(self):
         from src.ui.executive.historical_coverage import _comparison_html, load_coverage

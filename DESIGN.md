@@ -4,7 +4,30 @@ Navigasi 25 November 2026: enam tujuan keputusan dan satu tautan bantuan. Detail
 
 # Spesifikasi UI/UX — BI BMT Lubuk Malako
 
-**Polish ruang kerja pimpinan, 29 November 2026.** Kanvas `#F4F7F5`
+**Polish ruang kerja pimpinan, 1 Desember 2026 (Gelombang 1 & 2).** Kanvas
+`#F4F7F5` mendukung sidebar dan panel utama `#FFFFFF` bertepi `#E2E8E5`, radius
+`12 px`, dengan elevasi sangat halus `0 1px 2px rgba(15, 23, 42, .03)`. Seluruh
+kartu KPI memakai permukaan `#FFFFFF`, garis tepi `#E2E8E5`, radius `12 px`,
+tanpa bayangan dan tanpa garis tepi kiri `border-inline-start`; nominal Rupiah
+penuh memakai digit tabular rapat dengan bagian desimal `,00` lebih kecil dan
+berwarna lembut (`#52645C`). Bar filter duduk langsung di atas kanvas dengan
+garis bawah `#E2E8E5` tanpa kotak berbayangan. Tombol aksi primer dikunci ke
+`--exec-emerald` (`#145844`, hover `#0F4736`). Navigasi `st.tabs` memakai gaya
+*underline tab* (`border-bottom: 2px solid #145844`) tanpa garis bayangan ganda
+BaseWeb, sementara `st.segmented_control` mempertahankan kapsul `#EBF0ED` dengan
+label di luar track. *Action dock* tindak lanjut (`Jatuh Tempo`, `Konsentrasi`,
+`Portofolio Marketing`) disusun satu baris horizontal dengan dropdown
+proporsional (`260–340 px`) dan urutan opsi mengikuti peringkat tabel/grafik di
+atasnya. Legenda kurva LightGBM diletakkan pada baris horizontal di bawah
+subjudul grafik, dan `page_header` `Ringkasan Portofolio` diletakkan di atas
+`st.tabs` dengan tautan `Fokus pemeriksaan` sejajar kiri. Tipografi minimum
+ruang kerja pimpinan `≥ 11 px` (caption, lencana, header tabel) dan `≥ 12 px`
+(isi tabel/panduan), kontras elemen nonaktif/pemisah memenuhi WCAG AA
+(`≥ 4,5:1`), profil bawah sidebar dipisahkan garis tipis, serta *micro-interaction*
+`160 ms` hanya pada properti spesifik dan dinonaktifkan pada
+`prefers-reduced-motion`. Login dan Admin tetap terisolasi.
+
+**Polish ruang kerja pimpinan, 29 November 2026 (terdahulu).** Kanvas `#F4F7F5`
 mendukung sidebar dan panel putih `#FFFFFF`. Panel memakai garis
 `#E2E8E5`, radius 12–14 px, dan bayangan
 `0 1px 2px rgba(15, 23, 42, .04), 0 4px 12px rgba(15, 23, 42, .03)`.
@@ -61,7 +84,22 @@ baris tabel. Nama menu panjang boleh dua baris agar terbaca. Rujukan:
 [docs/MONITORING.md](docs/MONITORING.md). Bagian lama merupakan riwayat jika
 bertentangan dengan keputusan tahap kedua ini.
 
-**Ringkasan Portofolio, 28 November 2026 — konsolidasi NPF & 3 kartu KPI:** baris KPI atas
+**Ringkasan Portofolio, 29 November 2026 — status dan batas NPF:** pusat donat
+SVG menampilkan nilai NPF (atau `T/A`), label `NPF (KL/D/M)`, dan kapsul saat
+NPF tersedia. `Aman (≤ 5%)` memakai latar `#E8F5EE`, tepi `#B7DFC8`, dan teks
+`#14532D`. `Waspada (> 5%)` memakai latar `#FEF2F2`, tepi `#FECACA`, dan teks
+`#991B1B`. Status memakai nilai NPF sebelum pembulatan dan berlaku pada
+cakupan terpilih. Batas 5% adalah acuan analisis portofolio.
+
+Strip dua baris di bawah donat memakai latar `#F8FAF9`, tepi `#E2E8E5`, radius
+`10px`, dan angka tabular. Baris pertama memuat `Batas umum NPF 5,00%` serta
+`Ruang aman`, `Tepat di batas 5,00%`, atau `Melewati batas`. Baris kedua memuat
+`Total sisa pokok KL/D/M`. Kedua baris menampilkan nominal penuh pada tooltip.
+Saat `T/A`, baris pertama hanya menampilkan batas umum dan baris kedua
+menampilkan `Status batas belum tersedia untuk cakupan ini`. Tiga kartu KPI,
+tabel tiga kolom, dan tiga jalur dari `Fokus pemeriksaan` tetap dipertahankan.
+
+**Ringkasan Portofolio, 28 November 2026 — konsolidasi NPF & 3 kartu KPI (terdahulu):** baris KPI atas
 disederhanakan menjadi tiga kartu sejajar (`Kontrak aktif`, `Sisa pokok pembiayaan`,
 dan `Tunggakan pokok` dengan subteks rasio terhadap sisa pokok) dalam grid tiga kolom
 yang menumpuk rapi pada layar sempit. Rasio NPF dipusatkan pada panel `Komposisi

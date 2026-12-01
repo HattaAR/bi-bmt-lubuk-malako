@@ -3,43 +3,43 @@
 .st-key-methodology_redesign :is(h2,h3) {margin:0;padding:0;color:var(--home-ink);font-family:var(--ws-font);}
 .st-key-methodology_redesign h2 {font-size:16px;line-height:24px;font-weight:600;letter-spacing:-.25px;}
 .st-key-methodology_redesign h3 {font-size:13px;line-height:20px;font-weight:600;}
-.st-key-methodology_redesign .mm-muted {font-size:11px;line-height:18px;color:var(--home-muted);margin:5px 0 0;}
+.st-key-methodology_redesign .mm-muted {font-size:12px;line-height:18px;color:var(--home-muted);margin:5px 0 0;}
 .st-key-methodology_header>[data-testid=stLayoutWrapper]>[data-testid=stHorizontalBlock] {display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:16px;}
 .st-key-methodology_header [data-testid=stColumn] {width:100%!important;min-width:0!important;}
-.st-key-methodology_header [data-testid=stDownloadButton] button {border:1px solid var(--home-line);border-radius:6px;box-shadow:none;background:white;min-height:32px;padding:6px 10px;font-size:11px;}
-.st-key-methodology_header [data-testid=stDownloadButton] button p {font-size:11px;line-height:16px;}
-.mm-summary {display:flex;gap:16px;justify-content:space-between;border-bottom:1px solid var(--home-line);padding:8px 0 15px;font-size:11px;line-height:18px;color:var(--home-muted);}
-.mm-summary strong {font-weight:500;color:var(--home-ink);}
+.st-key-methodology_header [data-testid=stDownloadButton] button {border:1px solid var(--exec-line,var(--home-line));border-radius:8px;box-shadow:none;background:white;min-height:34px;padding:6px 10px;font-size:12px;}
+.st-key-methodology_header [data-testid=stDownloadButton] button p {font-size:12px;line-height:16px;}
+.mm-summary {display:flex;gap:16px;justify-content:space-between;border-bottom:1px solid var(--exec-line,var(--home-line));padding:8px 0 15px;font-size:12px;line-height:18px;color:var(--home-muted);}
+.mm-summary strong {font-weight:550;color:var(--home-ink);}
 .st-key-methodology_tabs [role=tabpanel] {padding-top:18px;}
 .st-key-methodology_usage_content,.st-key-methodology_data_content {gap:18px;}
-.st-key-methodology_usage,.st-key-methodology_status,.st-key-methodology_definitions {border:1px solid var(--home-line);border-radius:12px;padding:22px!important;background:white;box-shadow:none;gap:16px;}
+.st-key-methodology_usage,.st-key-methodology_status,.st-key-methodology_definitions {border:1px solid var(--exec-line,var(--home-line));border-radius:12px;padding:22px!important;background:white;box-shadow:none;gap:16px;}
 .bmt-table-frame:has(> .mm-table-scroll) {margin-top:16px;}
 .mm-table-scroll {max-width:100%;overflow:auto;outline-offset:3px;}
 .mm-table-scroll table {width:100%;min-width:650px;border-collapse:collapse;font-size:12px;line-height:19px;}
 @container report-table (width < 650px) {
  .bmt-table-hint:has(+ .mm-table-scroll) {display:block;}
 }
-.mm-table-scroll :is(th,td) {padding:12px 11px;text-align:left;border-bottom:1px solid var(--home-line);vertical-align:top;color:var(--home-ink);}
-.mm-table-scroll th {font-size:10px;line-height:16px;font-weight:600;letter-spacing:.2px;color:var(--home-muted);background:#f6f8f7;}
+.mm-table-scroll :is(th,td) {padding:12px 11px;text-align:left;border-bottom:1px solid var(--exec-line,var(--home-line));vertical-align:top;color:var(--home-ink);}
+.mm-table-scroll th {font-size:11px;line-height:16px;font-weight:600;letter-spacing:.2px;color:var(--home-muted);background:#f6f8f7;}
 .mm-guide-table td:first-child,.mm-definition-table td:first-child {font-weight:500;width:18%;}
 .mm-guide-table td:nth-child(2),.mm-definition-table td:nth-child(2) {width:43%;}
 .mm-table-scroll code {font-size:11px;white-space:normal;overflow-wrap:anywhere;}
-.mm-steps {list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--home-line);display:flex;gap:20px;}
-.mm-steps li {display:flex;align-items:baseline;gap:7px;flex:1;font-size:11px;line-height:18px;color:var(--home-muted);}
-.mm-steps b {font-weight:600;color:var(--home-teal);}
+.mm-steps {list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--exec-line,var(--home-line));display:flex;gap:20px;}
+.mm-steps li {display:flex;align-items:baseline;gap:7px;flex:1;font-size:12px;line-height:18px;color:var(--home-muted);}
+.mm-steps b {font-weight:600;color:var(--exec-emerald,#145844);}
 .mm-status-row {display:flex;gap:16px;justify-content:space-between;align-items:center;}
-.mm-status {font-size:10px;line-height:16px;color:#14594f;background:#e7f2ef;border-radius:5px;padding:3px 7px;white-space:nowrap;}
+.mm-status {font-size:11px;line-height:16px;color:#14594f;background:#e7f2ef;border-radius:6px;padding:3px 8px;white-space:nowrap;}
 .mm-limit {font-size:12px;line-height:19px;color:var(--home-muted);margin:10px 0 0;}
-.st-key-methodology_redesign [data-testid=stExpander] details {border:1px solid var(--home-line);border-radius:8px;box-shadow:none;background:white;}
+.st-key-methodology_redesign [data-testid=stExpander] details {border:1px solid var(--exec-line,var(--home-line));border-radius:8px;box-shadow:none;background:white;}
 .st-key-methodology_redesign [data-testid=stExpander] summary {min-height:40px;}
 .st-key-methodology_redesign [data-testid=stExpander] summary p {font-size:12px;color:var(--home-ink);}
 .st-key-methodology_redesign [data-testid=stExpander] summary:focus {box-shadow:none!important;}
 .st-key-methodology_redesign [data-testid=stExpander] [data-testid=stMarkdownContainer] p {font-size:12px;line-height:20px;}
-.st-key-methodology_redesign [data-testid=stWidgetLabel] p {font-size:11px;}
+.st-key-methodology_redesign [data-testid=stWidgetLabel] p {font-size:12px;}
 .st-key-methodology_redesign [data-testid=stTextInput] input {font-size:12px;}
 .st-key-methodology_links {gap:8px 20px!important;flex-wrap:wrap;}
-.st-key-methodology_links [data-testid=stPageLink] a {padding:4px 0;color:var(--home-teal);}
-.st-key-methodology_links [data-testid=stPageLink] a p {font-size:11px;}
+.st-key-methodology_links [data-testid=stPageLink] a {padding:4px 0;color:var(--exec-emerald,#145844);}
+.st-key-methodology_links [data-testid=stPageLink] a p {font-size:12px;}
 .st-key-methodology_links [data-testid=stPageLink] a:hover {text-decoration:underline;}
 .st-key-methodology_redesign :is(a,button:not([role=tab]),input,summary,.mm-table-scroll):focus-visible {outline:2px solid var(--home-teal);outline-offset:3px;}
 @container(max-width:900px) {

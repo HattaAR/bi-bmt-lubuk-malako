@@ -98,7 +98,6 @@ def _comparison_html(evidence: CoverageEvidence, coverage: int) -> str:
         f'<path id="active" d="M0 {y:.5f}H{inspected:.5f}V100" fill="none" stroke="#0f766e" '
         'stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
     )
-    anchor_x, anchor_gain = min(evidence.curve, key=lambda pair: abs(pair[0] - Decimal(".53")))
     x_ticks = "".join(f'<span>{i}%</span>' for i in range(0, 101, 25))
     y_ticks = "".join(f'<span>{i}%</span>' for i in range(100, -1, -25))
     return f"""
@@ -107,13 +106,15 @@ def _comparison_html(evidence: CoverageEvidence, coverage: int) -> str:
   <figure class="hi-panel hi-coverage-chart" aria-labelledby="hi-coverage-chart-title">
     <figcaption id="hi-coverage-chart-title">Kurva cakupan pemeriksaan</figcaption>
     <p class="hi-capture-guide">Dengan memeriksa {percent(inspected)} record berskor tertinggi, {percent(captured)} kasus terlambat dalam data uji tercakup.</p>
+    <div class="hi-capture-legend">
+      <span><i class="hi-capture-swatch hi-capture-swatch-score" aria-hidden="true"></i>Cakupan dengan skor</span>
+      <span><i class="hi-capture-swatch hi-capture-swatch-random" aria-hidden="true"></i>Acuan acak tanpa skor</span>
+    </div>
     <div class="hi-capture-y">Porsi kasus terlambat yang tertangkap (%)</div>
     <div class="hi-capture-grid">
       <div class="hi-capture-ticks-y" aria-hidden="true">{y_ticks}</div>
       <div class="hi-capture-plot">
         {svg_image(drawing, "hi-capture-svg", stretch=True)}
-        <span class="hi-capture-series hi-capture-score" style="left:{anchor_x * 100:.5f}%;top:{(1 - anchor_gain) * 100:.5f}%">Cakupan dengan skor</span>
-        <span class="hi-capture-series hi-capture-random" style="left:{anchor_x * 100:.5f}%;top:{(1 - anchor_x) * 100:.5f}%">Acuan acak tanpa skor</span>
         <div class="hi-capture-active" style="left:{inspected:.5f}%;top:{y:.5f}%">
           <i aria-hidden="true"></i><span><strong>{percent(captured)} tertangkap</strong><small>{percent(inspected)} diperiksa</small></span>
         </div>
@@ -129,7 +130,7 @@ def _comparison_html(evidence: CoverageEvidence, coverage: int) -> str:
 
 def render_coverage() -> None:
     with st.container(key="historical_coverage"):
-        st.subheader("Simulasi Cakupan Pemeriksaan")
+        st.html('<h2 class="hi-section-title">Simulasi Cakupan Pemeriksaan</h2>')
         evidence = load_coverage()
         if evidence is None:
             st.info("Simulasi belum tersedia. Berkas hasil agregat terverifikasi tidak dapat dibaca atau tidak cocok.")
@@ -139,9 +140,11 @@ def render_coverage() -> None:
             f"Data uji historis: {number(evidence.total)} record pembiayaan selesai. "
             "Tidak memprediksi kontrak aktif."
         )
+        st.html('<p class="hi-coverage-label">Cakupan pemeriksaan</p>')
         coverage = st.segmented_control(
             "Cakupan pemeriksaan", tuple(evidence.scenarios), default=10,
-            required=True, format_func=lambda value: f"{value}%", key="historical_coverage_percent",
+            required=True, label_visibility="collapsed",
+            format_func=lambda value: f"{value}%", key="historical_coverage_percent",
         )
         st.html(_comparison_html(evidence, coverage))
 

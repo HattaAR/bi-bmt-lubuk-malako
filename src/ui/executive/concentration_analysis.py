@@ -75,12 +75,16 @@ def _metric_cell(group, metric, maximum, total):
             f'</{value_tag}><small>{contribution}</small></div>{bar}</td>')
 
 
-def ranking_html(result, dimension):
-    groups = sorted(result['dimensions'][dimension], key=lambda group: (
+def ranked_groups(result, dimension):
+    return sorted(result['dimensions'][dimension], key=lambda group: (
         group['overdue_principal'] is None, -(group['overdue_principal'] or 0),
         group['outstanding_principal'] is None, -(group['outstanding_principal'] or 0),
         group['label'].casefold(), group['key'],
     ))
+
+
+def ranking_html(result, dimension):
+    groups = ranked_groups(result, dimension)
     if not groups:
         return ''
     totals = result['totals']
@@ -144,7 +148,7 @@ def render(result):
             elif dimension=='nominal':
                 st.caption('Kelompok nominal memakai pokok awal. Nilai kosong atau tidak valid masuk kelompok Tidak diketahui.')
             st.html(ranking_html(result,dimension))
-            groups=result['dimensions'][dimension];labels={g['key']:g['label'] for g in groups}
+            groups=ranked_groups(result,dimension);labels={g['key']:g['label'] for g in groups}
             if st.session_state.get('concentration_selected_group') not in labels:
                 # Explicit replacement also updates the live native widget.
                 # Deleting the key alone leaves its old frontend value alive

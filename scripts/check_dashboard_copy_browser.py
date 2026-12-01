@@ -180,13 +180,14 @@ async def check(ws_url, url, users, workbook, *, admin_only=False, reminder_code
             await contains(".ps-kpis", "Kontrak aktif", "Sisa pokok pembiayaan", "Tunggakan pokok")
             assert await c.evaluate('document.querySelectorAll(".ps-kpi").length===3 && !document.querySelector(".ps-kpi p")')
             await absent("Seluruh angka mengikuti", "Jumlah kontrak dan sisa pokok dibaca bersama", "Porsi terhadap total ", "Kontrak menunggak dan KL/D/M dapat beririsan")
-            await contains(".ps-composition", "Komposisi kolektibilitas", "Acuan umum NPF ≤ 5,00%")
+            await contains(".ps-composition", "Komposisi kolektibilitas", "Batas umum NPF 5,00%")
             await capture(f"ringkasan-{width}", ".ps-kpis")
             await capture(f"fokus-pemeriksaan-{width}", ".st-key-summary_focus")
 
             if INDICATORS:
                 await contains(".ps-kpis", "0,79% dari sisa pokok")
-                await contains(".ps-composition", "Acuan umum NPF ≤ 5,00%", "Di atas acuan")
+                await contains(".ps-ring-context", "Batas umum NPF 5,00%", "Melewati batas:")
+                await contains(".ps-ring-badge", "Waspada (> 5%)")
                 await contains(".st-key-summary_focus", "1 kontrak Lancar yang menunggak", "13 kontrak KL/D/M",
                                "14 kontrak unik Perlu Ditinjau")
                 await click(".st-key-summary_monitor_arrears button")
@@ -314,7 +315,7 @@ async def check(ws_url, url, users, workbook, *, admin_only=False, reminder_code
                 await reset_monitoring()
                 await route("portofolio-marketing", ".mk-composition")
             await click_text(".st-key-marketing_tabs [role=tab]", "Beban Pemantauan")
-            await contains(".mk-workload", "kontrak perlu ditinjau")
+            await contains(".mk-workload-ranking", "Kontrak perlu ditinjau", "Tunggakan pokok")
             await capture(f"marketing-beban-{width}", ".st-key-marketing_open_review")
             await click(".st-key-marketing_open_review button")
             await wait('location.pathname==="/pemantauan" && !!document.querySelector(".pm-table-review")')

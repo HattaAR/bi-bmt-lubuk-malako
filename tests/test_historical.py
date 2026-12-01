@@ -142,7 +142,7 @@ class HistoricalMySQLTests(unittest.TestCase):
             next(s for s in app.selectbox if s.label=='Durasi kontrak').select('90').run()
             next(s for s in app.selectbox if s.label=='Nominal pembiayaan').select('menengah').run()
             self.assertFalse(app.exception)
-            next(b for b in app.button if b.label=='Reset Filter').click().run()
+            next(b for b in app.button if b.label=='Reset filter').click().run()
             self.assertIsNone(app.session_state['historical_year']);self.assertIsNone(app.session_state['historical_duration']);self.assertIsNone(app.session_state['historical_nominal'])
             admin_state={};establish_session(admin_state,read_principal(self.actor,connection_factory=self.factory))
             admin=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'));admin.session_state[SESSION_KEY]=admin_state[SESSION_KEY];admin.run()

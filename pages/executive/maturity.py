@@ -24,8 +24,7 @@ with st.container(key='executive_home'),st.container(key='executive_maturity',ga
             if result['status']=='empty_selection':st.info('Tidak ada record pada kombinasi filter ini. Ubah pilihan atau reset filter.')
             elif result['status']=='no_eligible_records':st.info('Tidak ada kontrak dengan sisa pokok positif dan tanggal layak dianalisis dalam cakupan ini.')
             st.html(kpis_html(result));st.html(charts_html(result));coverage(result)
-            with st.container(key='maturity_drilldown',border=True):
-                st.subheader('Pilih kelompok untuk diperiksa')
+            with st.container(key='maturity_drilldown',border=True,horizontal=True,vertical_alignment='bottom'):
                 groups=result['groups']+result['aging']
                 options={g['key']:RANGES[g['key']][0]+' · '+str(g['contracts'])+' kontrak' for g in groups}
                 selection_key='maturity_selected_group'

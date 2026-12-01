@@ -62,11 +62,11 @@ async def check(ws_url,url,output,check_feedback=False):
    await choose('Tahun realisasi','2020');await wait(has_counts(5,1,4))
    await choose('Durasi kontrak','≤ 90 hari');await wait(has_counts(2,1,1))
    await choose('Nominal pembiayaan','Rp10.000.000–Rp50.000.000');await wait(has_counts(1,0,1))
-   await click('[...document.querySelectorAll(".st-key-historical_filters button")].find(e=>e.textContent.includes("Reset Filter"))');await wait(has_counts(6,2,4))
+   await click('[...document.querySelectorAll(".st-key-historical_filters button")].find(e=>e.textContent.includes("Reset filter"))');await wait(has_counts(6,2,4))
    await choose('Tahun realisasi','2021');await choose('Nominal pembiayaan','> Rp50.000.000');await wait(has_counts(0,0,0))
    assert await c.evaluate("document.querySelector('.hi-summary').textContent.includes('—')")
    await photo('historical-empty')
-   await click('[...document.querySelectorAll(".st-key-historical_filters button")].find(e=>e.textContent.includes("Reset Filter"))');await wait(has_counts(6,2,4))
+   await click('[...document.querySelectorAll(".st-key-historical_filters button")].find(e=>e.textContent.includes("Reset filter"))');await wait(has_counts(6,2,4))
   for w,h,dpr in ((1366,768,1),(1440,900,1),(982,776,1.25)):
    await size(w,h,dpr)
    for opened in (True,False):

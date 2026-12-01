@@ -244,7 +244,7 @@ def _open_condition():
     st.session_state['bagian'] = 'Kondisi Portofolio'
 
 
-def render_history_tab():
+def render_history_tab(header_container=None):
     from src.auth.actions import read_history_trends
     from src.auth.ui import protected_action
     from src.ui.executive.layout import modern_shell_css
@@ -257,7 +257,11 @@ def render_history_tab():
                                 late_id=st.session_state.get(LATE_KEY))
         ready=result['readiness'];current=result['current']
         current_report=next((r for r in result['reports'] if current and r['publication_id']==current['publication_id']),None)
-        page_header('Ringkasan Portofolio',publication=current_report,show_position=True)
+        if header_container is not None:
+            with header_container:
+                page_header('Ringkasan Portofolio',publication=current_report,show_position=True)
+        else:
+            page_header('Ringkasan Portofolio',publication=current_report,show_position=True)
         with st.container(key='trend_availability'):
             st.html(current_html(current_report))
         with st.container(key='trend_reports',border=True):

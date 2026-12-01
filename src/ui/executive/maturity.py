@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 from src.auth.ui import page_guard
 from src.services.maturity import RANGES
-from src.ui.executive.layout import MONITOR_FILTERS,CATEGORIES,modern_shell_css
+from src.ui.executive.layout import MONITOR_FILTERS,CATEGORIES,kpi_rupiah_html,modern_shell_css
 from src.ui.shared.formatters import number,rupiah,compact_rupiah,percent
 from src.ui.shared.paths import ROOT
 from src.ui.shared.assets import asset_text
@@ -21,8 +21,10 @@ def kpis_html(result):
     for key in ('overdue','due','next30'):
         g=by_key.get(key)
         motion=' data-bmt-stage-card data-bmt-visual-key="'+key+'"' if g is not None else ''
+        exact='—' if g is None else rupiah(g['outstanding_principal'])
+        shown='—' if g is None else kpi_rupiah_html(g['outstanding_principal'])
         cards.append('<article'+motion+'><span>'+RANGES[key][0]+'</span><strong>'+('—' if g is None else number(g['contracts'])+' kontrak')+
-            '</strong><b>Sisa pokok '+('—' if g is None else rupiah(g['outstanding_principal']))+'</b></article>')
+            f'</strong><b title="Sisa pokok {escape(exact, quote=True)}">Sisa pokok {shown}</b></article>')
     attributes=stage_attributes(result,'Jatuh Tempo Pembiayaan','maturity-kpis') if by_key else ''
     return '<section class="mt-kpis" '+attributes+' aria-label="Ringkasan jatuh tempo">'+''.join(cards)+'</section>'
 

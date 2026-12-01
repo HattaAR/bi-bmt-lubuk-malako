@@ -1,18 +1,24 @@
-"""Plot Marketing workload from published counts and amounts."""
+"""Render mirrored Marketing workload bars from published counts and amounts."""
 from decimal import Decimal
 from html import escape
-from math import ceil, sqrt
 
-from src.ui.executive.chart_svg import svg_image
 from src.ui.executive.motion import stage_attributes
 from src.ui.shared.formatters import compact_rupiah, number, percent, rupiah
+
+
+def _amount(value):
+    if value is None:
+        return "—"
+    if value == 0:
+        return "Rp0"
+    return compact_rupiah(value, include_thousands=True)
 
 
 def _finding(groups):
     findings = []
     for field, label, format_value in (
         ("review_contracts", "Kasus terbanyak", lambda value: f"{number(value)} kasus"),
-        ("overdue_principal", "Tunggakan terbesar", compact_rupiah),
+        ("overdue_principal", "Tunggakan terbesar", _amount),
     ):
         known = [group for group in groups if group[field] is not None]
         if known:
@@ -28,99 +34,78 @@ def _finding(groups):
     return " · ".join(findings) + "."
 
 
-def _detail(group):
-    count, total = group["review_contracts"], group["contracts"]
+def _review_detail(group):
+    count = group["review_contracts"]
     if count is None:
-        review = (f'Sedikitnya {number(group["known_review_contracts"])} kontrak memenuhi kriteria. '
-                  f'Status {number(group["unknown_review_records"])} belum dapat dipastikan.')
+        return (f'Sedikitnya {number(group["known_review_contracts"])} kontrak memenuhi kriteria. '
+                f'Status {number(group["unknown_review_records"])} belum dapat dipastikan.')
+    return (f'{number(count)} dari {number(group["contracts"])} kontrak perlu ditinjau '
+            f'({percent(group["review_share_percent"])}).')
+
+
+def _metric_cell(kind, value, maximum, label, detail):
+    fill = ""
+    if value is None:
+        width_attribute = ""
     else:
-        review = f'{number(count)} dari {number(total)} kontrak perlu ditinjau ({percent(group["review_share_percent"])}).'
-    return (f'{group["label"]}. {review} Tunggakan pokok {rupiah(group["overdue_principal"])}. '
-            f'Sisa pokok {rupiah(group["outstanding_principal"])}.')
+        width = Decimal(value) * 100 / maximum if maximum else 0
+        width_attribute = f' style="width:{width:.5f}%"'
+        fill = '<span class="mk-workload-fill" aria-hidden="true"></span>'
+    emphasis = ' mk-workload-max' if maximum > 0 and value == maximum else ''
+    tip = escape(detail, quote=True)
+    return (f'<td class="mk-workload-{kind}" tabindex="0" title="{tip}" aria-label="{tip}">'
+            f'<div class="mk-workload-metric"><span class="mk-workload-bar"{width_attribute}>{fill}'
+            f'<span class="mk-workload-value{emphasis}">{label}</span></span></div></td>')
 
 
-def _bubble(group, x, y, largest_balance):
-    balance = group["outstanding_principal"]
-    radius = max(5.0, 17 * sqrt(balance / largest_balance)) if balance and largest_balance else 4.0
-    fill = "#9ccdc4" if balance else "white"
-    dash = ' stroke-dasharray="10 8"' if balance is None else ''
-    bubble = svg_image(
-        f'<circle cx="50" cy="50" r="43" fill="{fill}" stroke="#0f766e" stroke-width="8"{dash}/>',
-        "mk-bubble-svg",
-    )
-    return (f'<span class="mk-bubble" data-marketing="{escape(group["key"], quote=True)}" '
-            f'data-cases="{group["review_contracts"]}" data-arrears="{group["overdue_principal"]}" '
-            f'title="{escape(_detail(group), quote=True)}" '
-            f'style="left:{x:.5f}%;top:{y:.5f}%;--diameter:{2 * radius:.3f}px">{bubble}</span>')
+def _scale_cell(kind, maximum, zero, label):
+    outer_tick = f'<span class="mk-workload-scale-max">{label}</span>' if maximum > 0 else ''
+    return (f'<td class="mk-workload-{kind}"><div class="mk-workload-scale">'
+            f'{outer_tick}<span class="mk-workload-scale-zero">{zero}</span></div></td>')
 
 
-def _quadrant(groups):
-    by_height = sorted(groups, key=lambda g: (-g["overdue_principal"], -g["review_contracts"]))
-    max_cases = max(g["review_contracts"] for g in groups)
-    max_arrears = max(g["overdue_principal"] for g in groups)
-    largest_balance = max((g["outstanding_principal"] or 0 for g in groups))
-    cases_domain, arrears_domain = max_cases or 1, max_arrears or Decimal(1)
-    mean_x = Decimal(sum(g["review_contracts"] for g in groups)) / len(groups) / cases_domain * 100
-    mean_y = 100 - sum(g["overdue_principal"] for g in groups) / len(groups) / arrears_domain * 100
-    # Labels use a shared side rail. Align each leader with the middle of its
-    # reserved row so coincident or nearly coincident bubbles still read clearly.
-    heights = [max(58, 16 * (ceil(len(g["label"]) / 12) + 2) + 8) for g in by_height]
-    height = max(244, sum(heights))
-    cell_extra = (height - sum(heights)) / len(groups)
-    top, connectors, labels, bubbles = 0, [], [], []
-    for group, size in zip(by_height, heights):
-        x = Decimal(group["review_contracts"]) / cases_domain * 100
-        y = 100 - group["overdue_principal"] / arrears_domain * 100
-        lane_height = size + cell_extra
-        label_y = (top + lane_height / 2) / height * 100
-        top += lane_height
-        connectors.append(
-            f'<path d="M{x:.5f} {y:.5f}L100 {label_y:.5f}" vector-effect="non-scaling-stroke"/>'
-        )
-        bubbles.append((group["outstanding_principal"] or 0, _bubble(group, x, y, largest_balance)))
-        labels.append(
-            f'<div class="mk-bubble-label" tabindex="0" '
-            f'title="{escape(_detail(group), quote=True)}" aria-label="{escape(_detail(group), quote=True)}" '
-            f'style="top:{label_y:.5f}%"><strong>{escape(group["label"])}</strong>'
-            f'<small>{number(group["review_contracts"])} kasus · {compact_rupiah(group["overdue_principal"], include_thousands=True)}</small></div>'
-        )
-    grid = "".join(f'<path d="M0 {line}H100" vector-effect="non-scaling-stroke"/>' for line in (0, 25, 50, 75, 100))
-    area = f'<rect x="{mean_x:.5f}" y="0" width="{100 - mean_x:.5f}" height="{mean_y:.5f}" fill="#fffbeb"/>'
-    drawing = (
-        area + f'<g fill="none" stroke="#e0e8e4">{grid}</g>'
-        f'<g fill="none" stroke="#b0c4be">{"".join(connectors)}</g>'
-        '<path d="M0 0V100H100" fill="none" stroke="#8b9e97" vector-effect="non-scaling-stroke"/>'
-        f'<path id="average" d="M{mean_x:.5f} 0V100 M0 {mean_y:.5f}H100" fill="none" '
-        'stroke="#778b83" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'
-    )
-    priority = '<span>Prioritas pantau: kasus &amp; tunggakan tinggi</span>' if max_cases and max_arrears else ''
-    sorted_bubbles = "".join(bubble for _, bubble in sorted(bubbles, key=lambda pair: pair[0], reverse=True))
-    return f"""
-      <figure class="mk-quadrant" aria-label="Kuadran beban pemantauan">
-        <div class="mk-plot-heading"><strong>Tunggakan pokok (Rp)</strong>{priority}</div>
-        <div class="mk-plot-grid" style="--mk-plot-height:{height:.1f}px">
-          <div class="mk-ticks-y" aria-hidden="true"><span>{compact_rupiah(arrears_domain, include_thousands=True)}</span><span>Rp0</span></div>
-          <div class="mk-plane">{svg_image(drawing, "mk-quadrant-svg", stretch=True)}{sorted_bubbles}</div>
-          <div class="mk-plot-labels">{"".join(labels)}</div>
-          <div class="mk-ticks-x" aria-hidden="true"><span>0</span><span>{number(cases_domain)}</span></div>
-          <strong class="mk-axis-x">Jumlah kontrak perlu ditinjau (kasus)</strong>
-        </div>
-        <figcaption>Ukuran gelembung mengikuti sisa pokok. Garis putus-putus menandai rata-rata petugas pada grafik.</figcaption>
-      </figure>"""
+def ordered_workload_groups(result):
+    return sorted(result["groups"], key=lambda group: (
+        group["review_contracts"] is None,
+        -(group["review_contracts"] or 0),
+        group["overdue_principal"] is None,
+        -(group["overdue_principal"] or 0),
+        group["label"].casefold(),
+    ))
 
 
 def workload_html(result):
     scope = stage_attributes(result, "Portofolio Marketing", "marketing-review")
-    groups = result["groups"]
-    plotted = [g for g in groups if g["review_contracts"] is not None and g["overdue_principal"] is not None]
-    excluded = [g for g in groups if g not in plotted]
-    chart = _quadrant(plotted) if plotted else ""
+    groups = ordered_workload_groups(result)
     finding = _finding(groups) if groups else "Tidak ada marketing pada filter aktif."
-    notes = "".join(f'<li>{escape(_detail(g))}</li>' for g in excluded)
-    if notes:
-        notes = f'<div class="mk-unplotted"><strong>Data belum lengkap untuk diplot</strong><ul>{notes}</ul></div>'
+    ranking = ""
+    if groups:
+        max_cases = max(group["review_contracts"] or 0 for group in groups)
+        max_arrears = max(group["overdue_principal"] or 0 for group in groups)
+        rows = []
+        for group in groups:
+            count, arrears = group["review_contracts"], group["overdue_principal"]
+            cases_cell = _metric_cell("cases", count, max_cases, number(count), _review_detail(group))
+            arrears_detail = "Tunggakan pokok belum tersedia." if arrears is None else f"Tunggakan pokok {rupiah(arrears)}."
+            arrears_cell = _metric_cell("arrears", arrears, max_arrears,
+                                        _amount(arrears), arrears_detail)
+            rows.append(f'<tr data-marketing="{escape(group["key"], quote=True)}">'
+                        f'{cases_cell}<th scope="row">{escape(group["label"])}</th>{arrears_cell}</tr>')
+        cases_scale = _scale_cell("cases", max_cases, "0", number(max_cases))
+        arrears_scale = _scale_cell("arrears", max_arrears, "Rp0", _amount(max_arrears))
+        ranking = (
+            '<table class="mk-workload-ranking" aria-labelledby="mk-workload-title">'
+            '<colgroup><col><col class="mk-workload-name-column"><col></colgroup>'
+            '<thead><tr><th scope="col" class="mk-workload-cases" aria-sort="descending">'
+            '<span class="mk-workload-key">Kontrak perlu ditinjau</span></th>'
+            '<th scope="col">Marketing</th>'
+            '<th scope="col" class="mk-workload-arrears">'
+            '<span class="mk-workload-key">Tunggakan pokok</span></th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody><tfoot aria-hidden="true">'
+            f'<tr>{cases_scale}<td></td>{arrears_scale}</tr></tfoot></table>'
+        )
     return (
         f'<section class="mk-panel mk-workload" aria-labelledby="mk-workload-title" {scope} data-bmt-stage-enter>'
         '<h2 id="mk-workload-title">Kasus perlu ditinjau dan tunggakan per marketing</h2>'
-        f'<p class="mk-finding">{escape(finding)}</p>{chart}{notes}</section>'
+        f'<p class="mk-finding">{escape(finding)}</p>{ranking}</section>'
     )

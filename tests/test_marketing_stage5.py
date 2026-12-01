@@ -166,14 +166,15 @@ class MarketingDatabaseTests(unittest.TestCase):
         self.assertNotIn('marketing_selected',app.session_state)
 
 class MarketingPresentationTests(unittest.TestCase):
-    def test_workload_shows_whole_portfolio_denominator_without_detail_table(self):
+    def test_workload_ranking_preserves_denominator_in_review_tooltip(self):
         from src.services.marketing_groups import summarize
         from src.ui.executive.marketing import workload_html
         r=dict(publication=dict(publication_id=1),filters={},**summarize([row(1,arrears='10'),row(2,code='KL',arrears='20')]))
         html=workload_html(r)
-        self.assertNotIn('<table',html)
-        self.assertIn('mk-quadrant-svg',html)
-        self.assertEqual(html.count('class="mk-bubble-label"'),1)
+        self.assertEqual(html.count('<table'),1)
+        self.assertIn('mk-workload-ranking',html)
+        self.assertEqual(html.count('<tr data-marketing='),1)
+        self.assertIn('mk-workload-value mk-workload-max">2</span>', html)
         self.assertNotIn('NPF Gabungan',html)
         self.assertIn('2 dari 2 kontrak perlu ditinjau (100,00%)',html)
         self.assertIn('data-marketing="1"',html)
@@ -195,4 +196,5 @@ class MarketingPresentationTests(unittest.TestCase):
         self.assertIn('sisa pokok tidak valid atau kosong',html)
         self.assertIn('<strong>T/A</strong><span>NPF (KL/D/M)</span>',html)
         self.assertIn('<dt>Kontrak KL/D/M</dt><dd>0 kontrak (0,00%)</dd>',html)
-        self.assertNotIn('mk-quadrant-svg',html)
+        self.assertNotIn('mk-workload-fill',html)
+        self.assertEqual(html.count('mk-workload-value">—</span>'),2)

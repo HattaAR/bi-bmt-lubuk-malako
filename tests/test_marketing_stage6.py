@@ -2,11 +2,11 @@
 
 from decimal import Decimal
 import os
+import re
 import unittest
 
 from tests.marketing_stage6_support import install_fixture, rows, synthetic_database
 from tests.svg_support import chart_svg
-from tests.test_marketing_redesign import Nodes
 
 
 class MarketingDecisionTests(unittest.TestCase):
@@ -31,9 +31,14 @@ class MarketingDecisionTests(unittest.TestCase):
             self.assertIn('<span>NPF (KL/D/M)</span>', html)
         self.assertIn('sisa pokok tidak valid atau kosong', html)
 
-    def test_workload_coordinates_and_radius_use_separate_measures(self):
+    def test_workload_mirrors_independent_scales_and_breaks_ties(self):
         from src.services.marketing_groups import summarize
+        from src.ui.executive.layout import kpi_rupiah_html
         from src.ui.executive.marketing import workload_html
+        from src.ui.executive.marketing_workload import ordered_workload_groups
+
+        self.assertEqual(kpi_rupiah_html(Decimal("6497629974.00")), 'Rp6.497.629.974<span class="bmt-kpi-dec">,00</span>')
+        self.assertEqual(kpi_rupiah_html(None), "—")
 
         rows = [
             dict(active_fact_id=i, marketing_id=marketing, marketing_name=name,
@@ -41,23 +46,52 @@ class MarketingDecisionTests(unittest.TestCase):
                  outstanding_principal='2000', overdue_principal=arrears)
             for i, (marketing, name, code, arrears) in enumerate(
                 [(1, 'A', 'KL', '10'), (1, 'A', 'L', '10'), (1, 'A', 'L', '0'),
-                 (2, 'B', 'D', '600'), (3, 'C', 'L', None)], 1)
+                 (2, 'B', 'D', '600'), (3, 'C', 'L', None), (4, 'D', 'L', '0'),
+                 (5, 'Z', 'L', '600'), (6, '<Nama & aman>', 'KL', '100')], 1)
         ]
-        html = workload_html(dict(summarize(rows), publication={'publication_id': 1}))
+        result_data = dict(summarize(rows), publication={'publication_id': 1})
+        html = workload_html(result_data)
         self.assertIn('2 dari 3 kontrak perlu ditinjau (66,67%)', html)
         self.assertIn('Rp20,00', html)
         self.assertIn('Rp600,00', html)
-        bubbles={n['data-marketing']: n for n in Nodes(html).nodes if n.get('class')=='mk-bubble'}
-        self.assertEqual(set(bubbles),{'1','2'})
-        self.assertIn('left:100.00000%;top:96.66667%;--diameter:34.000px',bubbles['1']['style'])
-        self.assertIn('left:50.00000%;top:0.00000%;--diameter:19.630px',bubbles['2']['style'])
-        self.assertIsNotNone(chart_svg(html,"mk-bubble-svg").find('{*}circle'))
-        plot=chart_svg(html,'mk-quadrant-svg')
-        mean=next(path for path in plot.findall('{*}path') if path.get('id')=='average')
-        self.assertEqual(mean.get('d'),'M75.00000 0V100 M0 48.33333H100')
+        result_rows = dict(re.findall(r'<tr data-marketing="([^"]+)">(.*?)</tr>', html))
+        self.assertEqual(list(result_rows), ['1', '2', '5', '6', '4', '3'])
+        self.assertEqual([g['key'] for g in ordered_workload_groups(result_data)], ['1', '2', '5', '6', '4', '3'])
+        header = re.search(r'<thead>(.*?)</thead>', html).group(1)
+        self.assertEqual(re.findall(r'<th [^>]*>(?:<span [^>]*>)?([^<]+)', header),
+                         ['Kontrak perlu ditinjau', 'Marketing', 'Tunggakan pokok'])
+        first = result_rows['1']
+        self.assertLess(first.index('class="mk-workload-cases"'), first.index('<th scope="row">A</th>'))
+        self.assertLess(first.index('<th scope="row">A</th>'), first.index('class="mk-workload-arrears"'))
+        self.assertIn('mk-workload-scale-max">2</span>', html)
+        self.assertIn('mk-workload-scale-max">Rp600,00</span>', html)
+        self.assertIn('mk-workload-scale-zero">0</span>', html)
+        self.assertIn('mk-workload-scale-zero">Rp0</span>', html)
+        self.assertNotIn('mk-workload-track', html)
+        for key, expected in {
+            '1': ['100.00000', '3.33333'], '2': ['50.00000', '100.00000'],
+            '5': ['50.00000', '100.00000'], '6': ['50.00000', '16.66667'],
+            '4': ['0.00000', '0.00000'], '3': [],
+        }.items():
+            self.assertEqual(re.findall(r'width:([\d.]+)%', result_rows[key]), expected)
+        self.assertIn('mk-workload-value mk-workload-max">2</span>', result_rows['1'])
+        self.assertIn('mk-workload-value mk-workload-max">Rp600,00</span>', result_rows['2'])
+        self.assertIn('mk-workload-value mk-workload-max">Rp600,00</span>', result_rows['5'])
+        self.assertIn('mk-workload-value">0</span>', result_rows['4'])
+        self.assertIn('mk-workload-value">Rp0</span>', result_rows['4'])
+        self.assertIn('&lt;Nama &amp; aman&gt;', result_rows['6'])
         self.assertIn('Kasus terbanyak pada A (2 kasus)',html)
         self.assertIn('Tunggakan terbesar pada B (Rp600,00)',html)
-        self.assertIn('belum dapat dipastikan', html)
+        self.assertIn('belum dapat dipastikan', result_rows['3'])
+        self.assertNotIn('Garis putus-putus', html)
+
+        thousands = workload_html(dict(summarize([
+            dict(active_fact_id=1, marketing_id=1, marketing_name='A', mapping_status='mapped',
+                 collectibility_code='KL', outstanding_principal='5000000', overdue_principal='750000'),
+        ]), publication={'publication_id': 1}))
+        self.assertIn('Tunggakan terbesar pada A (Rp750 ribu)', thousands)
+        self.assertIn('mk-workload-value mk-workload-max">Rp750 ribu</span>', thousands)
+        self.assertIn('mk-workload-scale-max">Rp750 ribu</span>', thousands)
 
     def test_empty_and_single_zero_group(self):
         from src.services.marketing_groups import summarize
@@ -67,8 +101,15 @@ class MarketingDecisionTests(unittest.TestCase):
                     collectibility_code='L',outstanding_principal='0',overdue_principal='0')
         html = workload_html(summarize([zero]))
         self.assertIn('Tidak ada kasus perlu ditinjau · Tidak ada tunggakan pokok',html)
-        self.assertIn('left:0.00000%;top:100.00000%;--diameter:8.000px',html)
-        self.assertNotIn('mk-quadrant-svg',workload_html(summarize([])))
+        self.assertEqual(html.count('style="width:0.00000%"'), 2)
+        self.assertNotIn('mk-workload-max', html)
+        self.assertNotIn('mk-workload-scale-max', html)
+        self.assertNotIn('mk-workload-ranking',workload_html(summarize([])))
+
+        only_cases = workload_html(summarize([dict(zero, collectibility_code='KL')]))
+        self.assertIn('style="width:100.00000%"', only_cases)
+        self.assertIn('style="width:0.00000%"', only_cases)
+        self.assertEqual(only_cases.count('mk-workload-max'), 1)
 
     def test_count_rate_and_composition_have_separate_denominators(self):
         from src.services.marketing_groups import summarize

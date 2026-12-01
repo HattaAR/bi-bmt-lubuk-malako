@@ -87,8 +87,11 @@ class ExecutiveHomeTests(unittest.TestCase):
             rendered = '\n'.join(el.value for el in app.get('html') if not el.value.lstrip().startswith('<style>'))
             self.assertEqual(rendered.count('class="bmt-kpi ps-kpi"'), 3)
             self.assertIn('<strong>T/A</strong><span>NPF (KL/D/M)</span>', rendered)
-            self.assertNotIn('Dalam acuan', rendered)
-            self.assertNotIn('Di atas acuan', rendered)
+            self.assertIn('Batas umum NPF 5,00%', rendered)
+            self.assertIn('Status batas belum tersedia untuk cakupan ini', rendered)
+            self.assertNotIn('ps-ring-badge', rendered)
+            self.assertNotIn('Aman (≤ 5%)', rendered)
+            self.assertNotIn('Waspada (&gt; 5%)', rendered)
 
     def test_sidebar_visits_preserve_only_each_pages_filters(self):
         app = self.app()

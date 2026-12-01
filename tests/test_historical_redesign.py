@@ -26,6 +26,7 @@ class HistoricalPresentationTests(unittest.TestCase):
         from src.ui.executive.historical import analysis_html
         html = analysis_html(summary())
         self.assertNotIn('Rincian Durasi Kontrak', html)
+        self.assertIn('<h3>Penyelesaian Menurut Durasi Kontrak</h3>', html)
         self.assertIn('Median hari terlambat', html)
         self.assertRegex(html, r'class="hi-stat hi-late-rate">[^<]*<span[^>]*>[^<]+</span>\s*<strong>35,71%</strong>')
         self.assertRegex(html, r'class="hi-stat hi-median">[^<]*<span[^>]*>[^<]+</span>\s*<strong>8 hari</strong>')
@@ -123,7 +124,7 @@ class HistoricalReadTests(unittest.TestCase):
             app.run().switch_page('pages/executive/historical.py').run();self.assertFalse(app.exception)
             next(s for s in app.selectbox if s.label=='Tahun realisasi').select(2021).run()
             next(s for s in app.selectbox if s.label=='Durasi kontrak').select('90').run()
-            next(b for b in app.button if b.label=='Reset Filter').click().run()
+            next(b for b in app.button if b.label=='Reset filter').click().run()
             self.assertIsNone(app.session_state['historical_year']);self.assertIsNone(app.session_state['historical_duration'])
             admin={};establish_session(admin,read_principal(self.actor,connection_factory=self.factory))
             denied=AppTest.from_file(str(root/'app.py'));denied.session_state[SESSION_KEY]=admin[SESSION_KEY];denied.run()

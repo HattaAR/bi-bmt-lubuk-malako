@@ -61,7 +61,7 @@ def analysis_html(result):
         </div>''')
     return f'''<div class="hi-root" data-bmt-motion="historical" {scope_attributes(result,'Evaluasi Pembiayaan Selesai')}>
 <section class="hi-summary" aria-label="Ringkasan historis"><div class="hi-kpis">{cards}</div><div class="hi-scope">Sumber: {number(q['source_rows'])} record · Identitas kontrak unik belum tersedia · Dalam cakupan filter: {number(q['in_scope'])} record · Di luar filter: {number(q['excluded_filters'])} · Cakupan tidak dapat ditentukan: {number(q['unassignable_filters'])}</div></section>
-<section class="hi-panel hi-chart"><header><h2>Penyelesaian Menurut Durasi Kontrak</h2><div class="hi-legend"><span><i class="hi-on"></i>Tepat waktu</span><span><i class="hi-late"></i>Terlambat</span></div></header>
+<section class="hi-panel hi-chart"><header><h3>Penyelesaian Menurut Durasi Kontrak</h3><div class="hi-legend"><span><i class="hi-on"></i>Tepat waktu</span><span><i class="hi-late"></i>Terlambat</span></div></header>
 <div class="hi-chart-columns" aria-hidden="true">
   <span>Durasi</span><div class="hi-stack-axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
   <span>Terlambat</span><span>Median hari terlambat</span><span>Record layak</span>

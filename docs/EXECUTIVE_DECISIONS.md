@@ -272,3 +272,42 @@ sorotan.
 [Pemantauan 320](screenshots/polish-executive-ui/monitoring-320.png) ·
 [Panduan 320](screenshots/polish-executive-ui/methodology-320.png) ·
 [Login 1440](screenshots/polish-executive-ui/login-1440.png)
+
+## Konsolidasi acuan NPF ke donat — Ringkasan Portofolio, 29 November 2026
+
+Menyatukan indikator acuan NPF ke area donat panel `Komposisi kolektibilitas` dan menghapus pengulangan jumlah kontrak KL/D/M di bawah donat:
+
+- **Header panel bersih:** blok `Acuan umum NPF ≤ 5,00%` dan lencana status dilepas dari pojok kanan atas header panel.
+- **Tengah donat SVG:** menampilkan angka NPF (`NPF (KL/D/M)` atau `T/A`), diikuti kapsul status acuan (`Dalam acuan` `#E8F5EE`/`#14532D` atau `Di atas acuan` `#FEF2F2`/`#991B1B`) hanya saat NPF tersedia (tidak tampil saat `T/A`).
+- **Strip 2 baris di bawah donat (`#F8FAF9`, border `#E2E8E5`, radius `10px`):** menghitung `batas_acuan = 0,05 × total_sisa_pokok` dan `selisih_acuan = batas_acuan - sisa_pokok_KL/D/M`. Saat NPF tersedia menampilkan `Acuan umum ≤ 5,00%` dengan `Ruang ke acuan: <nominal>` (`Tepat di acuan 5,00%` bila nol) atau `Melewati acuan: <nominal>` dan `Total sisa pokok KL/D/M: <nominal>` beserta tooltip nominal penuh; saat `T/A` menampilkan `Acuan umum NPF ≤ 5,00%` dan `Status acuan belum tersedia untuk cakupan ini`.
+- **Komponen tetap:** 3 kartu KPI atas, tabel 3 kolom, panel `Fokus pemeriksaan` beserta 3 drill-down, filter lokal, tab `Riwayat & Tren`, serta seluruh halaman lain, Login, dan Admin tetap tidak berubah.
+
+### Verifikasi konsolidasi acuan NPF ke donat
+
+- **Suite tes:** `unittest discover -s tests` (`BI_BMT_MYSQL_TESTS=1`) menjalankan 590 item pengujian: **587 lulus, 0 gagal, 0 error**, dengan 3 tes `ModelUIDatabaseTests` dilewati karena fixture rahasia `BI_BMT_MODEL_UI_DB_TESTS` tidak diaktifkan; tes JavaScript `node tests/test_motion_presenter.mjs` lulus. [Hasil suite Python](screenshots/ringkasan-donat-acuan/python-suite.json)
+- **Rekonsiliasi baca-saja (24 Juli 2026):** publikasi 3, dataset 54 menghasilkan 427 kontrak, sisa pokok Rp6.497.629.974,00, tunggakan pokok Rp213.735.116,00 (3,29%), NPF 4,00%, sisa pokok KL/D/M Rp260.089.849,00, ruang ke acuan 5% Rp64.791.649,70 (`Rp64,79 juta`), 62 Perlu Ditinjau (35 Lancar menunggak, 27 KL/D/M), dan 17 lewat jatuh tempo. [Hasil rekonsiliasi](screenshots/ringkasan-donat-acuan/read-only-reconciliation.json)
+- **Browser/CDP (`scripts.run_dashboard`, data & akun sintetis):** lulus pada `1440×900`, `1366×768`, `390×844`, dan `320×844` untuk kondisi `Di atas acuan`, `Dalam acuan`, `100,00%` (`320 px`), dan `T/A`. Jarak tepi dalam cincin donat minimum `17,57 px` (aman dari tabrakan), kontras minimum terukur `6,75:1`, fokus keyboard `#0f766e`, zero overflow/teks terpotong/overlap, dan tiga drill-down `Fokus pemeriksaan` tetap berjalan. Proses uji ditutup dan akun sintetis dinonaktifkan (`remaining_active_or_password_hash=0`). [Bukti browser](screenshots/ringkasan-donat-acuan/browser.json) · [Dalam acuan 1366](screenshots/ringkasan-donat-acuan/dalam-acuan-1366.png) · [Di atas acuan 320](screenshots/ringkasan-donat-acuan/di-atas-acuan-320.png) · [100% 320](screenshots/ringkasan-donat-acuan/seratus-persen-320.png) · [T/A 320](screenshots/ringkasan-donat-acuan/ta-unavailable-320.png)
+
+## Status dan batas NPF di donat — Opsi 3, 29 November 2026
+
+Kapsul memakai `Aman (≤ 5%)` atau `Waspada (> 5%)` menurut NPF sebelum
+pembulatan. Label ini menjelaskan posisi NPF untuk cakupan terpilih terhadap
+acuan umum. Strip memuat `Batas umum NPF 5,00%` dengan `Ruang aman`,
+`Tepat di batas 5,00%` atau `Melewati batas`, diikuti `Total sisa pokok KL/D/M`.
+Tooltip memuat batas nominal, selisih, dan nominal KL/D/M dalam rupiah penuh.
+Saat `T/A`, kapsul tidak tampil dan strip memuat batas umum serta status yang
+belum tersedia. Jumlah kontrak KL/D/M tetap dibaca di tabel dan Fokus pemeriksaan.
+
+- Browser/CDP lewat launcher resmi memeriksa 17 kombinasi kondisi dan ukuran.
+  Keterangan batas muat satu baris pada kedua ukuran desktop. Kontras minimum
+  terukur 6,75:1. Jarak dalam minimum 13,54 px tercatat pada NPF 100,00% di
+  320 px. Tata letak, fokus tooltip, dan tiga drill-down Fokus pemeriksaan
+  lulus dengan data sintetis. [Bukti browser](screenshots/ringkasan-donat-acuan/opsi3-browser.json)
+- Rekonsiliasi baca-saja publikasi 3/dataset 54 pada posisi 24 Juli 2026
+  mengonfirmasi batas Rp324.881.498,70, sisa pokok KL/D/M Rp260.089.849,00,
+  dan selisih Rp64.791.649,70. Tampilan baru memformatnya sebagai
+  `Ruang aman: Rp64,79 juta`. [Bukti rekonsiliasi](screenshots/ringkasan-donat-acuan/opsi3-read-only-reconciliation.json)
+- Suite Python dengan `BI_BMT_MYSQL_TESTS=1` menjalankan 590 tes dengan
+  587 lulus, 0 gagal, 0 error, dan 3 tes integrasi UI model dilewati karena
+  fixture privatnya tidak tersedia. `node tests/test_motion_presenter.mjs` lulus.
+  [Bukti suite](screenshots/ringkasan-donat-acuan/opsi3-python-suite.json)

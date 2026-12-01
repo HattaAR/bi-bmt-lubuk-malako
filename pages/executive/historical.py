@@ -14,9 +14,9 @@ with st.container(key='executive_home'),st.container(key='executive_historical_p
     st.html('<style>'+modern_shell_css()+asset_text(ROOT/'assets/css/historical.css')+'</style>')
     result=protected_action(read_historical,year=st.session_state.get(KEYS[0]),duration=st.session_state.get(KEYS[1]),nominal=st.session_state.get(KEYS[2]))
     page_header('Evaluasi Pembiayaan Selesai')
-    st.subheader('Pola Penyelesaian Pembiayaan')
+    st.html('<h2 class="hi-section-title">Pola Penyelesaian Pembiayaan</h2>')
     if result['publication'] is None:
-        st.html('<section class="hi-empty"><h2>Data historis belum tersedia</h2><p>Menunggu publikasi historis SQLRESULT.</p></section>')
+        st.html('<section class="hi-empty"><h3>Data historis belum tersedia</h3><p>Menunggu publikasi historis SQLRESULT.</p></section>')
     else:
         with st.container(key='historical_filters',border=True):
             columns=st.columns(4,vertical_alignment='bottom')
@@ -25,7 +25,7 @@ with st.container(key='executive_home'),st.container(key='executive_historical_p
                 st.selectbox('Tahun realisasi',[None,*result['years']],key=KEYS[0],format_func=lambda y:'Semua tahun' if y is None else str(y),help='Tahun realisasi kontrak awal, bukan tahun penyelesaian.')
             with columns[1]:st.selectbox('Durasi kontrak',[None,*DURATIONS],format_func=lambda k:DURATIONS.get(k,'Semua durasi'),key=KEYS[1])
             with columns[2]:st.selectbox('Nominal pembiayaan',[None,*NOMINALS],format_func=lambda k:NOMINALS.get(k,'Semua nominal'),key=KEYS[2])
-            with columns[3]:st.button('Reset Filter',on_click=reset_historical,icon=':material/restart_alt:',width='stretch')
+            with columns[3]:st.button('Reset filter',on_click=reset_historical,icon=':material/restart_alt:',width='stretch')
         if result['status']!='available':st.info('Tidak ada record dengan tanggal valid pada cakupan filter ini. Nilai persentase tidak tersedia.')
         st.html(analysis_html(result))
     render_coverage()

@@ -82,43 +82,67 @@ def charts_html(result):
     elif not kpis['outstanding_principal']:
         guide = 'Total sisa pokok nol. Persentase nominal tidak tersedia.'
     npf = kpis['npf_percent']
-    reference = f'<div class="ps-composition-ref"><span>Acuan umum NPF ≤ {percent(NPF_REFERENCE)}</span>'
+    total_outstanding = kpis['outstanding_principal']
+    limit_label = f'Batas umum NPF {percent(NPF_REFERENCE)}'
     if npf is not None:
-        status, status_label = ('within', 'Dalam acuan') if npf <= NPF_REFERENCE else ('above', 'Di atas acuan')
-        reference += (f'<span class="ps-reference ps-reference-{status}" '
-                      f'title="Status memakai NPF sebelum pembulatan.">{status_label}</span>')
-    reference += '</div>'
-    numerator_context = ''
-    if kpis['active_contracts'] and not result.get('unknown_collectibility_contracts') and npf is not None:
-        problem = [row for row in composition if row['code'] in ('KL', 'D', 'M')]
-        npf_contracts = sum(row['contracts'] for row in problem)
-        contract_share = sum((row['contract_share_percent'] or Decimal(0)) for row in problem)
-        npf_outstanding = sum((row['outstanding_principal'] for row in problem), Decimal(0))
-        shown_outstanding = compact_rupiah(npf_outstanding, include_thousands=True)
-        exact_outstanding = rupiah(npf_outstanding)
-        tip = escape(
-            f'Pembilang NPF (KL/D/M): {number(npf_contracts)} kontrak '
-            f'({percent(contract_share)} dari {number(kpis["active_contracts"])} kontrak), '
-            f'sisa pokok {exact_outstanding}.',
+        status, status_label = ('within', 'Aman (≤ 5%)') if npf <= NPF_REFERENCE else ('above', 'Waspada (> 5%)')
+        ring_badge = (
+            f'<span class="ps-ring-badge ps-ring-badge-{status}" '
+            f'title="Status memakai NPF sebelum pembulatan.">{escape(status_label)}</span>'
+        )
+        kldm_outstanding = kpis.get('npf_outstanding')
+        if kldm_outstanding is None:
+            kldm_outstanding = sum((row['outstanding_principal'] for row in composition if row['code'] in ('KL', 'D', 'M')), Decimal(0))
+        batas_acuan = Decimal('0.05') * total_outstanding
+        selisih_acuan = batas_acuan - kldm_outstanding
+        if status == 'within':
+            if selisih_acuan == 0:
+                gap_text = 'Tepat di batas 5,00%'
+                gap_tip = 'Sisa pokok KL/D/M tepat di batas 5,00%.'
+            else:
+                gap_text = f'Ruang aman: {compact_rupiah(selisih_acuan, include_thousands=True)}'
+                gap_tip = f'Ruang aman: {rupiah(selisih_acuan)}.'
+        else:
+            excess = abs(selisih_acuan)
+            gap_text = f'Melewati batas: {compact_rupiah(excess, include_thousands=True)}'
+            gap_tip = f'Melewati batas: {rupiah(excess)}.'
+        line1_tip = escape(
+            f'{limit_label}: {rupiah(batas_acuan)} dari total sisa pokok {rupiah(total_outstanding)}. {gap_tip}',
             quote=True,
         )
-        numerator_context = (
-            f'<div class="ps-ring-context" tabindex="0" title="{tip}" aria-label="{tip}">'
-            f'KL/D/M: <strong>{number(npf_contracts)} kontrak</strong> ({percent(contract_share)}) · '
-            f'<strong>{shown_outstanding}</strong></div>'
+        line2_tip = escape(f'Total sisa pokok KL/D/M: {rupiah(kldm_outstanding)}.', quote=True)
+        ring_context = (
+            f'<div class="ps-ring-context ps-ring-context-{status}">'
+            f'<div class="ps-ring-ctx-row" tabindex="0" title="{line1_tip}" aria-label="{line1_tip}">'
+            f'<span>{limit_label}</span>'
+            f'<span class="ps-ring-ctx-sep" aria-hidden="true">·</span>'
+            f'<strong class="ps-ring-gap ps-ring-gap-{status}">{gap_text}</strong>'
+            f'</div>'
+            f'<div class="ps-ring-ctx-row" tabindex="0" title="{line2_tip}" aria-label="{line2_tip}">'
+            f'<span>Total sisa pokok KL/D/M: <strong>{compact_rupiah(kldm_outstanding, include_thousands=True)}</strong></span>'
+            f'</div>'
+            f'</div>'
+        )
+    else:
+        ring_badge = ''
+        ring_context = (
+            f'<div class="ps-ring-context ps-ring-context-unavailable">'
+            f'<div class="ps-ring-ctx-row"><span>{limit_label}</span></div>'
+            f'<div class="ps-ring-ctx-row"><span>Status batas belum tersedia untuk cakupan ini</span></div>'
+            f'</div>'
         )
     entry = ' data-bmt-stage-enter' if kpis['active_contracts'] else ''
     center = percent(npf) if npf is not None else 'T/A'
     ring = (
         f'<div class="ps-ring-col">'
         f'<div class="ps-ring">{ring_image(segments, "ps-donut")}'
-        f'<div class="ps-ring-label"><strong>{center}</strong><span>NPF (KL/D/M)</span></div></div>'
-        f'{numerator_context}</div>'
+        f'<div class="ps-ring-label"><strong>{center}</strong><span>NPF (KL/D/M)</span>{ring_badge}</div></div>'
+        f'{ring_context}</div>'
     )
     return (
         f'<section {_scope(result, "summary-composition")}{entry} class="ps-composition" aria-labelledby="ps-composition-title">'
-        '<div class="ps-composition-heading"><h2 id="ps-composition-title">Komposisi kolektibilitas</h2>'
-        f'{reference}</div><p class="ps-guide">{guide}</p><div class="ps-composition-body">{ring}'
+        '<h2 id="ps-composition-title">Komposisi kolektibilitas</h2>'
+        f'<p class="ps-guide">{guide}</p><div class="ps-composition-body">{ring}'
         '<table class="ps-comparison" aria-labelledby="ps-composition-title">'
         '<thead><tr><th scope="col">Kolektibilitas</th><th scope="col">Jumlah kontrak</th>'
         f'<th scope="col">Sisa pokok</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>'

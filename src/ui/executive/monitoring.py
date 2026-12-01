@@ -126,7 +126,7 @@ def controls(context,*,publication,maturity=None,concentration=None):
                 st.caption('Kontrak menunggak dan KL/D/M dapat tumpang tindih; jangan menjumlahkan kedua hitungan sebagai kontrak unik.')
     with st.container(key='monitor_filters',border=True,gap=None):
       with st.container(key='monitor_filter_primary'):
-        first=st.columns([1.2,1,1,0.55],vertical_alignment='center')
+        first=st.columns([1.2,1,1,0.7],vertical_alignment='center')
         with first[0]:st.text_input('Cari kode pembiayaan',key='monitor_search',placeholder='Cari kode pembiayaan…',max_chars=64,icon=':material/search:',label_visibility='collapsed',on_change=reset_page,persist_state='session')
         with first[1]:dimension_filter('Marketing',context['marketing'],MONITOR_FILTERS[0],on_change=reset_page)
         with first[2]:dimension_filter('Sektor',context['sectors'],MONITOR_FILTERS[1],on_change=reset_page)

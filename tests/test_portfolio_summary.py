@@ -30,9 +30,16 @@ class SummaryTextTests(unittest.TestCase):
         self.assertIn('33,33% dari total 6 kontrak', lancar)
         self.assertIn('Rp170,00', lancar)
         self.assertIn('43,59% dari total Rp390,00', lancar)
-        self.assertIn('KL/D/M: <strong>4 kontrak</strong> (66,67%) · <strong>Rp220,00</strong>', html)
+        self.assertIn('Batas umum NPF 5,00%', html)
+        self.assertIn('Melewati batas: Rp200,50', html)
+        self.assertIn('Total sisa pokok KL/D/M: <strong>Rp220,00</strong>', html)
+        self.assertIn('title="Batas umum NPF 5,00%: Rp19,50 dari total sisa pokok Rp390,00. Melewati batas: Rp200,50."', html)
+        self.assertIn('title="Total sisa pokok KL/D/M: Rp220,00."', html)
         self.assertNotIn('Gabungan KL/D/M', html)
         self.assertNotIn('56,41% sisa pokok', html)
+        self.assertNotIn('ps-composition-heading', html)
+        self.assertNotIn('KL/D/M: <strong>4 kontrak</strong>', html)
+        self.assertNotIn('(66,67%)', html)
         donut = chart_svg(html, 'ps-donut')
         segments = {arc.get('data-category'): Decimal(arc.get('data-share'))
                     for arc in donut.findall('{*}circle') if arc.get('data-category')}
@@ -41,9 +48,9 @@ class SummaryTextTests(unittest.TestCase):
         self.assertLess(Decimal(next(arc for arc in donut.findall('{*}circle') if arc.get('data-category')=='L')
                                 .get('stroke-dasharray').split()[0]), segments['L'])
         self.assertIn('NPF (KL/D/M)', html)
+        self.assertIn('class="ps-ring-badge ps-ring-badge-above"', html)
         self.assertEqual(html.count('56,41%'), 1)
         self.assertEqual((kpi_html(data) + html).count('56,41%'), 1)
-        self.assertIn('title="Pembilang NPF (KL/D/M): 4 kontrak (66,67% dari 6 kontrak), sisa pokok Rp220,00."', html)
         self.assertNotIn('<p>Porsi terhadap total',html)
         self.assertNotIn('<p>',kpi_html(data))
 
@@ -53,8 +60,10 @@ class SummaryTextTests(unittest.TestCase):
         kpis = kpi_html(data)
         html = charts_html(data)
         self.assertEqual(kpis.count('class="bmt-kpi ps-kpi"'), 3)
-        self.assertIn('Dalam acuan', html)
-        self.assertIn('KL/D/M: <strong>0 kontrak</strong> (0,00%) · <strong>Rp0,00</strong>', html)
+        self.assertIn('class="ps-ring-badge ps-ring-badge-within"', html)
+        self.assertIn('Aman (≤ 5%)', html)
+        self.assertIn('Ruang aman: Rp15,00', html)
+        self.assertIn('Total sisa pokok KL/D/M: <strong>Rp0,00</strong>', html)
         self.assertEqual((kpis + html).count('<strong>0,00%</strong><span>NPF (KL/D/M)</span>'), 1)
 
     def test_npf_percentage_appears_only_once_across_kpis_and_composition(self):
@@ -72,9 +81,14 @@ class SummaryTextTests(unittest.TestCase):
         combined = kpi_html(data) + charts_html(data)
         self.assertEqual(combined.count('4,00%'), 1)
         self.assertIn('<strong>4,00%</strong><span>NPF (KL/D/M)</span>', combined)
-        self.assertIn('Acuan umum NPF ≤ 5,00%', combined)
-        self.assertIn('Dalam acuan', combined)
-        self.assertIn('KL/D/M: <strong>3 kontrak</strong> (13,04%) · <strong>Rp100,00</strong>', combined)
+        self.assertIn('Aman (≤ 5%)', combined)
+        self.assertIn('Batas umum NPF 5,00%', combined)
+        self.assertIn('Ruang aman: Rp25,00', combined)
+        self.assertIn('title="Batas umum NPF 5,00%: Rp125,00 dari total sisa pokok Rp2.500,00. Ruang aman: Rp25,00."', combined)
+        self.assertIn('Total sisa pokok KL/D/M: <strong>Rp100,00</strong>', combined)
+        ring_col = combined.split('<div class="ps-ring-col">', 1)[1].split('<table class="ps-comparison"', 1)[0]
+        self.assertNotIn('kontrak', ring_col)
+        self.assertNotIn('13,04%', ring_col)
 
     def test_kpi_context_uses_scoped_ratio_and_exact_npf_for_reference(self):
         data=example()
@@ -82,22 +96,39 @@ class SummaryTextTests(unittest.TestCase):
         self.assertEqual(kpis.count('class="bmt-kpi ps-kpi"'), 3)
         self.assertIn('17,95% dari sisa pokok', kpis)
         self.assertNotIn('NPF', kpis)
-        self.assertNotIn('Acuan umum NPF', kpis)
+        self.assertNotIn('Batas umum NPF', kpis)
         self.assertNotIn('56,41%', kpis)
         composition = charts_html(data)
-        self.assertIn('Acuan umum NPF ≤ 5,00%', composition)
-        self.assertIn('Di atas acuan', composition)
-        for value,expected in ((Decimal('5'), 'Dalam acuan'),(Decimal('5.001'), 'Di atas acuan')):
-            data['kpis']['npf_percent']=value
-            rendered = charts_html(data)
-            self.assertIn(expected, rendered)
-            self.assertEqual(rendered.count(f'<strong>{value:,.2f}%</strong>'.replace('.', ',')), 1)
+        self.assertIn('Batas umum NPF 5,00%', composition)
+        self.assertIn('Waspada (&gt; 5%)', composition)
+        exact_five = example([
+            dict(category='L', contracts=1, original_principal=Decimal('95000'),
+                 outstanding_principal=Decimal('95000'), overdue_principal=Decimal('0'), contracts_with_arrears=0),
+            dict(category='KL', contracts=1, original_principal=Decimal('5000'),
+                 outstanding_principal=Decimal('5000'), overdue_principal=Decimal('0'), contracts_with_arrears=0),
+        ])
+        exact_five_html = charts_html(exact_five)
+        self.assertIn('Aman (≤ 5%)', exact_five_html)
+        self.assertIn('Tepat di batas 5,00%', exact_five_html)
+        self.assertNotIn('Ruang aman:', exact_five_html)
+        self.assertEqual(exact_five_html.count('<strong>5,00%</strong>'), 1)
+        just_above = example([
+            dict(category='L', contracts=1, original_principal=Decimal('94999'),
+                 outstanding_principal=Decimal('94999'), overdue_principal=Decimal('0'), contracts_with_arrears=0),
+            dict(category='KL', contracts=1, original_principal=Decimal('5001'),
+                 outstanding_principal=Decimal('5001'), overdue_principal=Decimal('0'), contracts_with_arrears=0),
+        ])
+        just_above_html = charts_html(just_above)
+        self.assertIn('Waspada (&gt; 5%)', just_above_html)
+        self.assertIn('Melewati batas: Rp1,00', just_above_html)
+        self.assertEqual(just_above_html.count('<strong>5,00%</strong>'), 1)
         data['kpis']['npf_percent']=None
         unavailable = charts_html(data)
-        self.assertIn('Acuan umum NPF ≤ 5,00%', unavailable)
-        self.assertNotIn('Dalam acuan', unavailable)
-        self.assertNotIn('Di atas acuan', unavailable)
-        self.assertNotIn('ps-ring-context', unavailable)
+        self.assertIn('Batas umum NPF 5,00%', unavailable)
+        self.assertIn('Status batas belum tersedia untuk cakupan ini', unavailable)
+        self.assertNotIn('ps-ring-badge', unavailable)
+        self.assertNotIn('Aman (≤ 5%)', unavailable)
+        self.assertNotIn('Waspada (&gt; 5%)', unavailable)
 
     def test_zero_empty_unknown_and_missing_not_fabricated(self):
         for data in (example([]),example([dict(category='L',contracts=1,original_principal=Decimal(0),
@@ -108,9 +139,11 @@ class SummaryTextTests(unittest.TestCase):
             self.assertIn('Rasio dari sisa pokok belum tersedia', kpis)
             html=charts_html(data)
             self.assertIn('T/A',html)
-            self.assertNotIn('Dalam acuan', html)
-            self.assertNotIn('Di atas acuan', html)
-            self.assertNotIn('ps-ring-context', html)
+            self.assertIn('Batas umum NPF 5,00%', html)
+            self.assertIn('Status batas belum tersedia untuk cakupan ini', html)
+            self.assertNotIn('ps-ring-badge', html)
+            self.assertNotIn('Aman (≤ 5%)', html)
+            self.assertNotIn('Waspada (&gt; 5%)', html)
             self.assertTrue(all(arc.get('data-category') is None for arc in chart_svg(html,'ps-donut').findall('{*}circle')))
         unknown=example([dict(category='UNKNOWN',contracts=1,original_principal=Decimal(10),
                     outstanding_principal=Decimal(10),overdue_principal=Decimal(0),contracts_with_arrears=0)])
@@ -118,9 +151,11 @@ class SummaryTextTests(unittest.TestCase):
         unknown_html = charts_html(unknown)
         self.assertIn('Tidak dikenali', unknown_html)
         self.assertIn('T/A', unknown_html)
-        self.assertNotIn('Dalam acuan', unknown_html)
-        self.assertNotIn('Di atas acuan', unknown_html)
-        self.assertNotIn('ps-ring-context', unknown_html)
+        self.assertIn('Batas umum NPF 5,00%', unknown_html)
+        self.assertIn('Status batas belum tersedia untuk cakupan ini', unknown_html)
+        self.assertNotIn('ps-ring-badge', unknown_html)
+        self.assertNotIn('Aman (≤ 5%)', unknown_html)
+        self.assertNotIn('Waspada (&gt; 5%)', unknown_html)
         absent=_summarize(None,{},[])
         self.assertIn('—', kpi_html(absent))
         self.assertNotIn('data-bmt-count="0',kpi_html(absent))
