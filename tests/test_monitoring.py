@@ -63,6 +63,10 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(self.read(scope='all',collectibility='NPF')['summary']['contracts'],3)
         self.assertEqual(self.read(scope='all',collectibility='NPF',condition='arrears')['summary']['contracts'],2)
         self.assertEqual(self.read(scope='all',collectibility='UNKNOWN')['summary']['contracts'],1)
+        self.assertEqual(self.read(scope='all',nominal_group='lt10')['summary']['contracts'],6)
+        self.assertEqual(self.read(scope='all',nominal_group='gt50')['summary']['contracts'],0)
+        with self.assertRaises(ValueError):
+            self.read(scope='all',nominal_group='invalid_bucket')
 
     def test_collectibility_menu_and_row_label_read_the_database_dimension(self):
         with self.factory() as conn, conn.cursor() as cursor:

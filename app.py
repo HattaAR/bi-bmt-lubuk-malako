@@ -61,6 +61,15 @@ def main():
         from src.ui.executive.motion import load_motion
         executive_titles={page.title for page in pages['Pimpinan']}
         if navigation.title in executive_titles:
+            prev_route = st.session_state.get('_bmt_last_exec_route')
+            if navigation.url_path == 'pemantauan':
+                is_drilldown = st.session_state.pop('_bmt_monitor_drilldown', False)
+                if prev_route is not None and prev_route != 'pemantauan' and not is_drilldown:
+                    from src.ui.executive.monitoring import reset_monitor
+                    reset_monitor()
+            else:
+                st.session_state.pop('_bmt_monitor_drilldown', None)
+            st.session_state['_bmt_last_exec_route'] = navigation.url_path
             load_motion(navigation.title,navigation.url_path)
             with read_session(),loading_frame(
                 navigation.title,navigation.url_path,

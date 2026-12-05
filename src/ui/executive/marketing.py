@@ -102,13 +102,14 @@ def open_marketing(result, *, review=True, selected=None):
     if type(selected) is not int or not any(g["id"] == selected for g in result["groups"]):
         return
 
-    from src.ui.executive.monitoring import reset_monitor
+    from src.ui.executive.monitoring import mark_monitor_drilldown, reset_monitor
 
     reset_monitor()
     st.session_state[MONITOR_FILTERS[0]] = selected
     st.session_state[MONITOR_FILTERS[1]] = result["filters"]["sector_id"]
     st.session_state["monitor_scope"] = "Perlu Ditinjau" if review else "Semua Pembiayaan"
     st.session_state["monitor_expected_publication"] = result["publication"]["publication_id"]
+    mark_monitor_drilldown()
     st.switch_page(ROOT / "pages/executive/monitoring.py")
 
 

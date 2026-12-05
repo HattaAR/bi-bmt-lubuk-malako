@@ -56,9 +56,11 @@ def filter_args(keys):
     return dict(marketing_id=st.session_state.get(keys[0]), sector_id=st.session_state.get(keys[1]))
 
 
-def reset_filters(keys):
+def reset_filters(keys, on_reset=None):
     for key in keys:
         st.session_state[key] = None
+    if on_reset is not None:
+        on_reset()
 
 
 def dimension_filter(label, options, key, *, on_change=None):
@@ -73,14 +75,14 @@ def dimension_filter(label, options, key, *, on_change=None):
                        on_change=on_change, persist_state='session',
                        format_func=lambda value: 'Semua ' + label if value is None else labels[value])
 
-def filters(context, keys):
+def filters(context, keys, *, on_reset=None):
     with st.container(key='executive_filters', border=True):
         columns = st.columns([1, 1, 1], vertical_alignment='center')
         for column, label, options, key in zip(columns, ('Marketing','Sektor'), (context['marketing'],context['sectors']), keys):
             with column:
                 dimension_filter(label, options, key)
         with columns[2]:
-            st.button('Reset filter', on_click=reset_filters, args=(keys,), width='content', icon=':material/restart_alt:')
+            st.button('Reset filter', on_click=reset_filters, args=(keys, on_reset), width='content', icon=':material/restart_alt:')
 
 
 def kpi_rupiah_html(value):

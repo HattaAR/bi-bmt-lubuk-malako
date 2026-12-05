@@ -30,11 +30,25 @@ class HistoricalPresentationTests(unittest.TestCase):
         self.assertIn('Median hari terlambat', html)
         self.assertRegex(html, r'class="hi-stat hi-late-rate">[^<]*<span[^>]*>[^<]+</span>\s*<strong>35,71%</strong>')
         self.assertRegex(html, r'class="hi-stat hi-median">[^<]*<span[^>]*>[^<]+</span>\s*<strong>8 hari</strong>')
-        self.assertRegex(html, r'class="hi-stat hi-records">[^<]*<span[^>]*>[^<]+</span>\s*<strong>n=14</strong>')
+        self.assertRegex(html, r'class="hi-stat hi-records">[^<]*<span[^>]*>[^<]+</span>\s*<strong>14</strong>')
+        self.assertNotIn('n=14', html)
+        self.assertIn('hi-avg-line', html)
         empty = analysis_html(summary(year=1900))
         self.assertRegex(empty, r'class="hi-stat hi-median">[^<]*<span[^>]*>[^<]+</span>\s*<strong>—</strong>')
         only_on_time = analysis_html(summary(year=2021))
         self.assertRegex(only_on_time, r'class="hi-stat hi-median">[^<]*<span[^>]*>[^<]+</span>\s*<strong>—</strong>')
+
+    def test_duration_filter_renders_focus_and_muted_context_with_average_line(self):
+        from src.ui.executive.historical import analysis_html
+        r = summary(duration='90')
+        self.assertEqual(r['contracts'], 14)
+        html = analysis_html(r)
+        self.assertEqual(html.count('data-focus="active"'), 1)
+        self.assertEqual(html.count('data-context="muted"'), 3)
+        self.assertIn('hi-group-focused', html)
+        self.assertIn('hi-group-muted', html)
+        self.assertIn('hi-avg-line', html)
+        self.assertIn('Menyorot durasi terpilih', html)
 
     def test_stack_uses_each_groups_eligible_denominator_and_exact_counts(self):
         from src.ui.executive.historical import analysis_html

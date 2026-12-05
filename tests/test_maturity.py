@@ -67,8 +67,58 @@ class MaturityRulesTests(unittest.TestCase):
         charts = charts_html(result)
         self.assertIn('Sisa pokok menurut jatuh tempo', charts)
         self.assertIn('Kolektibilitas kontrak yang sudah lewat jatuh tempo', charts)
+        self.assertIn('data-active-title="Kolektibilitas — Lewat jatuh tempo"', charts)
         self.assertIn('data-group="due" data-count="1" data-amount="100.01"', charts)
+        self.assertNotIn('has-selection', charts)
+        self.assertNotIn('is-active', charts)
         self.assertNotIn('<p>', charts)
+
+    def test_cross_filter_panels_render_all_groups_and_collectibility_breakdowns(self):
+        from src.services.maturity import summarize
+        from src.ui.executive.maturity import charts_html
+
+        position = date(2026, 7, 24)
+        publication = dict(position_date=position, position_date_status='confirmed')
+        records = [
+            dict(outstanding_principal=Decimal('50000000'), maturity_date=position - timedelta(days=10), realization_date=date(2024, 1, 1), collectibility_code='M'),
+            dict(outstanding_principal=Decimal('20000000'), maturity_date=position + timedelta(days=10), realization_date=date(2024, 1, 1), collectibility_code='L'),
+            dict(outstanding_principal=Decimal('10000000'), maturity_date=position + timedelta(days=15), realization_date=date(2024, 1, 1), collectibility_code='KL'),
+            dict(outstanding_principal=Decimal('5000000'), maturity_date=position + timedelta(days=45), realization_date=date(2024, 1, 1), collectibility_code='UNKNOWN'),
+            dict(outstanding_principal=Decimal('80000000'), maturity_date=position + timedelta(days=120), realization_date=date(2024, 1, 1), collectibility_code='L'),
+        ]
+        summary = summarize(records, publication)
+        html = charts_html(summary)
+        self.assertNotIn('<p>', html)
+        self.assertNotIn('has-selection', html)
+        self.assertNotIn('is-active', html)
+        self.assertIn('Kolektibilitas kontrak yang sudah lewat jatuh tempo', html)
+        self.assertIn('data-active-title="Kolektibilitas — Lewat jatuh tempo"', html)
+        for group_key, expected_title in (
+            ('next30', 'Kolektibilitas — Akan jatuh tempo 1–30 hari'),
+            ('next60', 'Kolektibilitas — Akan jatuh tempo 31–60 hari'),
+            ('next90', 'Kolektibilitas — Akan jatuh tempo 61–90 hari'),
+            ('later', 'Kolektibilitas — Akan jatuh tempo &gt;90 hari'),
+        ):
+            self.assertIn(f'data-group="{group_key}"', html)
+            self.assertIn(f'data-panel-group="{group_key}"', html)
+            self.assertIn(expected_title, html)
+        self.assertIn('data-group="overdue" data-count="1" data-amount="50000000" role="button" tabindex="0" aria-pressed="false"', html)
+        self.assertIn('data-group="next30" data-count="2" data-amount="30000000" role="button" tabindex="0" aria-pressed="false"', html)
+        self.assertIn('<div class="mt-panel-view" data-panel-group="overdue"', html)
+        self.assertIn('<div class="mt-panel-view" data-panel-group="next30" hidden>', html)
+        self.assertIn('1 kontrak · Rp20,00 juta', html)
+        self.assertIn('Tidak ada kontrak jatuh tempo pada kelompok ini dalam cakupan filter saat ini.', html)
+        next60_block = html.split('data-panel-group="next60"', 1)[1].split('data-panel-group="next90"', 1)[0]
+        self.assertIn('Tidak dikenali', next60_block)
+        next30_block = html.split('data-panel-group="next30"', 1)[1].split('data-panel-group="next60"', 1)[0]
+        self.assertNotIn('Tidak dikenali', next30_block)
+        self.assertIn('<span>Rp20,00 juta</span>', next30_block)
+
+        active_html = charts_html(summary, active_group='overdue')
+        self.assertIn('mt-column-series has-selection', active_html)
+        self.assertIn('class="mt-column is-active" data-group="overdue"', active_html)
+        self.assertIn('aria-pressed="true"', active_html)
+        self.assertIn('Kolektibilitas — Lewat jatuh tempo', active_html)
 
     def test_one_coverage_caption_reports_actual_separate_exclusions(self):
         from src.services.maturity import summarize
@@ -267,6 +317,32 @@ class MaturityDatabaseTests(unittest.TestCase):
         with patch('src.ui.executive.maturity.st.session_state',saved),patch('src.ui.executive.monitoring.st.session_state',saved),patch('src.ui.executive.maturity.st.switch_page'):
             open_monitoring(result,None)
         self.assertEqual(saved['monitor_maturity'],'late_180')
+
+    def test_cross_filter_reset_and_dropdown_sync_helpers(self):
+        from src.ui.executive.maturity import reset_maturity_selection, sync_from_dropdown
+        fake_state = {
+            'maturity_active_group': 'next60',
+            'maturity_selected_group': 'next60',
+            'maturity_chart_reset': 2,
+            'maturity_chart_sync_token': 0,
+        }
+        with patch('src.ui.executive.maturity.st.session_state', fake_state):
+            reset_maturity_selection()
+        self.assertIsNone(fake_state['maturity_active_group'])
+        self.assertEqual(fake_state['maturity_selected_group'], 'overdue')
+        self.assertIsNone(fake_state['maturity_chart_sync_group'])
+        self.assertEqual(fake_state['maturity_chart_reset'], 3)
+        with patch('src.ui.executive.maturity.st.session_state', fake_state):
+            fake_state['maturity_selected_group'] = 'late_90'
+            sync_from_dropdown()
+            self.assertEqual(fake_state['maturity_active_group'], 'overdue')
+            self.assertEqual(fake_state['maturity_chart_sync_group'], 'overdue')
+            self.assertEqual(fake_state['maturity_chart_sync_token'], 1)
+            fake_state['maturity_selected_group'] = 'next30'
+            sync_from_dropdown()
+            self.assertEqual(fake_state['maturity_active_group'], 'next30')
+            self.assertEqual(fake_state['maturity_chart_sync_group'], 'next30')
+            self.assertEqual(fake_state['maturity_chart_sync_token'], 2)
 
     def test_no_publication_and_database_errors_do_not_show_zero_analysis(self):
         from src.database.maturity import get_maturity

@@ -43,9 +43,29 @@ def aggregate_historical(rows,*,year=None,duration=None,nominal=None):
     for key,label in DURATIONS.items():
         part=[r for r in eligible if duration_group(r['contract_duration_days'])==key];l=sum(r['target_late']==1 for r in part)
         groups.append(dict(key=key,label=label,contracts=len(part),late=l,on_time=len(part)-l,late_percent=_percentage(l,len(part)),median_late_days=median_late(part)))
+    if duration is None:
+        context_groups=groups
+        overall_on_time_percent=_percentage(n-late,n)
+        overall_late_percent=_percentage(late,n)
+    else:
+        context_selected=[]
+        for row in rows:
+            checks=[]
+            if year is not None:checks.append(None if row['realization_date'] is None else row['realization_date'].year==year)
+            if nominal is not None:checks.append(None if row['original_principal'] is None else nominal_group(row['original_principal'])==nominal)
+            if False not in checks and None not in checks:context_selected.append(row)
+        context_eligible=[r for r in context_selected if r['eligible']]
+        context_n=len(context_eligible);context_late=sum(r['target_late']==1 for r in context_eligible)
+        context_groups=[]
+        for key,label in DURATIONS.items():
+            part=[r for r in context_eligible if duration_group(r['contract_duration_days'])==key];l=sum(r['target_late']==1 for r in part)
+            context_groups.append(dict(key=key,label=label,contracts=len(part),late=l,on_time=len(part)-l,late_percent=_percentage(l,len(part)),median_late_days=median_late(part)))
+        overall_on_time_percent=_percentage(context_n-context_late,context_n)
+        overall_late_percent=_percentage(context_late,context_n)
     return dict(status='available' if n else 'no_eligible_dates' if selected else 'empty_selection',
         median_late_days=median_late(eligible),contracts=n,on_time=n-late,late=late,on_time_percent=_percentage(n-late,n),late_percent=_percentage(late,n),
         delays=[dict(label=k,contracts=v,percent=_percentage(v,late)) for k,v in zip(DELAYS,buckets)],duration_groups=groups,
+        context_duration_groups=context_groups,overall_on_time_percent=overall_on_time_percent,overall_late_percent=overall_late_percent,
         quality=dict(source_rows=len(rows),in_scope=len(selected),excluded_dates=len(selected)-n,excluded_filters=out,
                      unassignable_filters=unassignable,invalid_nominal=sum(r['original_principal'] is None for r in selected),
                      reasons=dict(Counter(issue for r in selected for issue in json.loads(r['date_issues']) if not r['eligible']))),

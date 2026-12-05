@@ -18,7 +18,7 @@ def load_styles():
 
 
 def _scope(result,identity):
-    return stage_attributes(result,'Ringkasan Portofolio',identity,mode='home')
+    return stage_attributes(result,'Ringkasan Portofolio',identity,mode='stage')
 
 
 def kpi_html(result):
@@ -41,7 +41,8 @@ def kpi_html(result):
             markup=number_markup(value,final,scale=scale,prefix='Rp',suffix=suffix)
         exact=rupiah(value) if key in ('outstanding_principal','overdue_principal') else final
         context = f'<small class="ps-kpi-note">{notes[key]}</small>' if key in notes else ''
-        rows.append('<article class="bmt-kpi ps-kpi" tabindex="0" title="'+escape(exact,quote=True)+'">'
+        card_motion = f' data-bmt-stage-card data-bmt-visual-key="{key}"' if value is not None else ''
+        rows.append('<article class="bmt-kpi ps-kpi"'+card_motion+' tabindex="0" title="'+escape(exact,quote=True)+'">'
             '<span>'+label+'</span><strong>'+markup+'</strong>'+context+'</article>')
     return '<section class="ps-kpis" '+_scope(result,'summary-kpis')+' aria-label="KPI pembiayaan aktif">'+''.join(rows)+'</section>'
 
@@ -132,10 +133,11 @@ def charts_html(result):
             f'</div>'
         )
     entry = ' data-bmt-stage-enter' if kpis['active_contracts'] else ''
-    center = percent(npf) if npf is not None else 'T/A'
+    donut_motion = ' data-bmt-quality-donut' if kpis['active_contracts'] and kpis['outstanding_principal'] else ''
+    center = percent_markup(npf, percent(npf)) if npf is not None else 'T/A'
     ring = (
         f'<div class="ps-ring-col">'
-        f'<div class="ps-ring">{ring_image(segments, "ps-donut")}'
+        f'<div class="ps-ring"{donut_motion}>{ring_image(segments, "ps-donut")}'
         f'<div class="ps-ring-label"><strong>{center}</strong><span>NPF (KL/D/M)</span>{ring_badge}</div></div>'
         f'{ring_context}</div>'
     )
@@ -153,7 +155,7 @@ def open_monitoring(result,kind):
     page_guard('executive')
     categories = {'arrears': 'L', 'npf': 'NPF', 'unknown_arrears': 'UNKNOWN', 'review': None}
     if kind not in categories or not result.get('publication'):return
-    from src.ui.executive.monitoring import reset_monitor
+    from src.ui.executive.monitoring import mark_monitor_drilldown,reset_monitor
     selected=result['filters'].copy()
     reset_monitor()
     st.session_state[MONITOR_FILTERS[0]]=selected['marketing_id']
@@ -162,6 +164,7 @@ def open_monitoring(result,kind):
     if kind in ('arrears', 'unknown_arrears'):
         st.session_state['monitor_condition']='arrears'
     st.session_state['monitor_category'] = categories[kind]
+    mark_monitor_drilldown()
     st.switch_page(ROOT/'pages/executive/monitoring.py')
 
 

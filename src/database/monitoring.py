@@ -54,7 +54,8 @@ def _row(row, publication):
 def get_monitoring(*, marketing_id=None, sector_id=None, scope='review', collectibility=None,
                    condition='all', search='', sort='arrears_desc', page=1, page_size=10,
                    detail_code=None, expected_publication_id=None, maturity_group=None, maturity_status=None,
-                   concentration_dimension=None, concentration_group=None, connection_factory=get_connection):
+                   nominal_group=None, concentration_dimension=None, concentration_group=None,
+                   connection_factory=get_connection):
     for value in (marketing_id,sector_id):_validate_id(value)
     _validate_id(expected_publication_id)
     concentration_clause=None
@@ -62,6 +63,10 @@ def get_monitoring(*, marketing_id=None, sector_id=None, scope='review', collect
         from src.services.concentration_groups import sql_group_scope
         if expected_publication_id is None:raise ValueError('Kelompok Konsentrasi memerlukan publikasi terkait.')
         concentration_clause,concentration_values=sql_group_scope(concentration_dimension,concentration_group)
+    nominal_clause=None
+    if nominal_group is not None:
+        from src.services.concentration_groups import sql_group_scope
+        nominal_clause,nominal_values=sql_group_scope('nominal',nominal_group)
     if maturity_group is not None and (not isinstance(maturity_group,str) or maturity_group not in RANGES or expected_publication_id is None):
         raise ValueError('Filter jatuh tempo memerlukan kelompok dan publikasi terkait.')
     if maturity_status is not None and (
@@ -85,6 +90,7 @@ def get_monitoring(*, marketing_id=None, sector_id=None, scope='review', collect
                    condition=condition,search=search.strip().upper(),sort=sort)
     if maturity_group is not None:filters['maturity_group']=maturity_group
     if maturity_status is not None:filters['maturity_status']=maturity_status
+    if nominal_group is not None:filters['nominal_group']=nominal_group
     if concentration_clause is not None:
         filters.update(concentration_dimension=concentration_dimension,concentration_group=concentration_group)
     result = dict(publication=None,filters=filters,status='no_publication',context={'marketing':[],'sectors':[],'collectibility':[]},
@@ -125,6 +131,8 @@ def get_monitoring(*, marketing_id=None, sector_id=None, scope='review', collect
                     label=group_identity(dict(recorded_tenor=tenor,installment_unit_code=unit),'tenor')[1]
                 result['concentration_scope']=dict(dimension=concentration_dimension,key=concentration_group,
                     label=DIMENSIONS[concentration_dimension]+': '+label)
+            if nominal_clause is not None and not (concentration_dimension=='nominal' and concentration_group==nominal_group):
+                where.append('('+nominal_clause+')');params.extend(nominal_values)
             if maturity_group is not None or maturity_status is not None:
                 if not confirmed_position(publication):
                     result['status']='position_unconfirmed'

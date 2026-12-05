@@ -81,6 +81,27 @@ class MonitoringRedesignTests(unittest.TestCase):
         result['rows'] = []
         self.assertIn('colspan="7"', table_html(result))
 
+    def test_detail_hides_raw_type_and_akad_codes_and_formats_tenor_cleanly(self):
+        from src.ui.executive.monitoring import detail_html
+        result = self.result()
+        result['detail'].update(
+            financing_type_code='301',
+            contract_type_code='1',
+            recorded_tenor=Decimal('36.00'),
+        )
+        html = detail_html(result)
+        for hidden_text in ('Jenis pembiayaan (kode sumber)', 'Akad (kode sumber)', '<dd>301</dd>', '<dd>1</dd>'):
+            self.assertNotIn(hidden_text, html)
+        self.assertIn('<dt>Tenor sesuai sumber</dt><dd>36</dd>', html)
+        self.assertNotIn('<dd>36,00</dd>', html)
+        self.assertIn('<dt>Satuan periode (kode sumber)</dt><dd>B</dd>', html)
+        self.assertNotIn('36 bulan', html)
+
+        result['detail']['recorded_tenor'] = Decimal('12.50')
+        self.assertIn('<dt>Tenor sesuai sumber</dt><dd>12,5</dd>', detail_html(result))
+        result['detail']['recorded_tenor'] = Decimal('12.25')
+        self.assertIn('<dt>Tenor sesuai sumber</dt><dd>12,25</dd>', detail_html(result))
+
     def test_principal_summary_compares_unrounded_values_and_preserves_missing(self):
         from src.ui.executive.monitoring import detail_html
         cases = (

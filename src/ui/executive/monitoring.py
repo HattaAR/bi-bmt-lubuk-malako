@@ -2,6 +2,7 @@
 from datetime import date
 from html import escape
 import streamlit as st
+from src.services.concentration_groups import NOMINAL_LABELS
 from src.services.maturity import RANGES, STATUS_FILTERS, confirmed_position
 from src.services.review_criteria import REVIEW_CATEGORIES
 from src.ui.shared.paths import ROOT
@@ -16,11 +17,15 @@ SCOPES={'Perlu Ditinjau':'review','Semua Pembiayaan':'all'}
 SORTS={'arrears_desc':'Tunggakan pokok terbesar','outstanding_desc':'Sisa pokok terbesar','maturity_asc':'Tanggal jatuh tempo paling awal','maturity_desc':'Tanggal jatuh tempo paling akhir'}
 CONDITIONS={'all':'Semua','arrears':'Memiliki tunggakan pokok','no_arrears':'Tanpa tunggakan pokok'}
 DEFAULTS=dict(monitor_scope='Perlu Ditinjau',monitor_search='',monitor_category=None,
-              monitor_condition='all',monitor_sort='arrears_desc',monitor_page=1,
+              monitor_nominal=None,monitor_condition='all',monitor_sort='arrears_desc',monitor_page=1,
               monitor_page_size=10,monitor_detail=None,monitor_expected_publication=None,
               monitor_maturity=None,monitor_maturity_status=None,monitor_concentration=None)
 _TABLE=st.components.v2.component('monitor_table',html='<div class="pm-table-mount"></div>',
                                 js=(ROOT/'assets/js/monitor_table.js').read_text(encoding='utf-8'),isolate_styles=False)
+
+
+def mark_monitor_drilldown():
+    st.session_state['_bmt_monitor_drilldown'] = True
 
 
 def initialize():
@@ -30,6 +35,11 @@ def initialize():
         for key,value in saved.items():st.session_state[key]=value
     for key,value in DEFAULTS.items():st.session_state.setdefault(key,value)
     st.session_state.setdefault('monitor_detail_visit',0)
+    conc=st.session_state.get('monitor_concentration') or {}
+    if conc.get('dimension')=='nominal' and conc.get('key') in NOMINAL_LABELS and st.session_state.get('monitor_nominal') is None:
+        st.session_state['monitor_nominal']=conc['key']
+    if conc.get('dimension')=='sector' and str(conc.get('key','')).isdecimal() and st.session_state.get(MONITOR_FILTERS[1]) is None:
+        st.session_state[MONITOR_FILTERS[1]]=int(conc['key'])
 
 
 def load_monitor_styles():
@@ -71,6 +81,7 @@ def open_group_monitoring(raw, scope):
     st.session_state[MONITOR_FILTERS[1]]=sector
     st.session_state['monitor_scope']='Semua Pembiayaan'
     st.session_state['monitor_expected_publication']=scope['publication_id']
+    mark_monitor_drilldown()
     st.switch_page(ROOT/'pages/executive/monitoring.py')
     return True
 
@@ -79,14 +90,57 @@ def request_args():
     concentration=st.session_state.get('monitor_concentration') or {}
     maturity_group = st.session_state['monitor_maturity']
     status = st.session_state['monitor_maturity_status']
-    return dict(**filter_args(MONITOR_FILTERS),
+    nominal = st.session_state['monitor_nominal']
+    dims = filter_args(MONITOR_FILTERS)
+    if dims['sector_id'] == 'linked:unknown':
+        dims['sector_id'] = None
+    return dict(**dims,
                 scope=SCOPES[st.session_state['monitor_scope']],search=st.session_state['monitor_search'],
                 collectibility=st.session_state['monitor_category'],condition=st.session_state['monitor_condition'],
                 sort=st.session_state['monitor_sort'],page=st.session_state['monitor_page'],
                 page_size=st.session_state['monitor_page_size'],detail_code=st.session_state['monitor_detail'],
                 expected_publication_id=st.session_state['monitor_expected_publication'],maturity_group=maturity_group,
                 maturity_status=status if maturity_group is None and status in STATUS_FILTERS else None,
+                nominal_group=nominal if nominal in NOMINAL_LABELS else None,
                 concentration_dimension=concentration.get('dimension'),concentration_group=concentration.get('key'))
+
+
+def _change_sector():
+    conc = st.session_state.get('monitor_concentration')
+    if conc and conc.get('dimension') == 'sector':
+        st.session_state['monitor_concentration'] = None
+    if st.session_state.get(MONITOR_FILTERS[1]) == 'linked:unknown':
+        st.session_state[MONITOR_FILTERS[1]] = None
+    reset_page()
+
+
+def _sector_filter(context, concentration):
+    if concentration and concentration.get('dimension') == 'sector' and concentration.get('key') == 'unknown':
+        key = MONITOR_FILTERS[1]
+        options = [{'id': 'linked:unknown', 'label': 'Tidak diketahui'}, *context['sectors']]
+        if st.session_state.get(key) is None:
+            st.session_state[key] = 'linked:unknown'
+        dimension_filter('Sektor', options, key, on_change=_change_sector)
+        return
+    if st.session_state.get(MONITOR_FILTERS[1]) == 'linked:unknown':
+        st.session_state[MONITOR_FILTERS[1]] = None
+    dimension_filter('Sektor', context['sectors'], MONITOR_FILTERS[1], on_change=_change_sector)
+
+
+def _change_nominal():
+    conc = st.session_state.get('monitor_concentration')
+    if conc and conc.get('dimension') == 'nominal':
+        st.session_state['monitor_concentration'] = None
+    reset_page()
+
+
+def _nominal_filter():
+    key = 'monitor_nominal'
+    if st.session_state.get(key) not in {None, *NOMINAL_LABELS}:
+        st.session_state[key] = None
+    st.selectbox('Nominal Awal', [None, *NOMINAL_LABELS], key=key, placeholder='Semua Nominal',
+                 format_func=lambda value: 'Semua Nominal' if value is None else NOMINAL_LABELS[value],
+                 on_change=_change_nominal, persist_state='session')
 
 
 def _change_maturity_status():
@@ -129,17 +183,18 @@ def controls(context,*,publication,maturity=None,concentration=None):
         first=st.columns([1.2,1,1,0.7],vertical_alignment='center')
         with first[0]:st.text_input('Cari kode pembiayaan',key='monitor_search',placeholder='Cari kode pembiayaan…',max_chars=64,icon=':material/search:',label_visibility='collapsed',on_change=reset_page,persist_state='session')
         with first[1]:dimension_filter('Marketing',context['marketing'],MONITOR_FILTERS[0],on_change=reset_page)
-        with first[2]:dimension_filter('Sektor',context['sectors'],MONITOR_FILTERS[1],on_change=reset_page)
+        with first[2]:_sector_filter(context,concentration)
         with first[3]:st.button('Reset filter',on_click=reset_monitor,icon=':material/restart_alt:',width='content')
       with st.container(key='monitor_filter_secondary'):
-        second=st.columns([1,1,1.15,1.25],vertical_alignment='bottom')
+        second=st.columns([1,1.2,1,1.1,1.15],vertical_alignment='bottom')
         categories=context['collectibility']
         if any(entry['id'] in REVIEW_CATEGORIES for entry in categories):
             categories=[{'id': 'NPF', 'label': 'Kolektibilitas KL/D/M'},*categories]
         with second[0]:dimension_filter('Kolektibilitas',categories,'monitor_category',on_change=reset_page)
-        with second[1]:st.selectbox('Tunggakan Pokok',list(CONDITIONS),index=None,format_func=CONDITIONS.get,key='monitor_condition',on_change=reset_page,persist_state='session')
-        with second[2]:_maturity_filter(publication,maturity)
-        with second[3]:st.selectbox('Urutkan',list(SORTS),index=None,format_func=SORTS.get,key='monitor_sort',on_change=reset_page,persist_state='session')
+        with second[1]:_nominal_filter()
+        with second[2]:st.selectbox('Tunggakan Pokok',list(CONDITIONS),index=None,format_func=CONDITIONS.get,key='monitor_condition',on_change=reset_page,persist_state='session')
+        with second[3]:_maturity_filter(publication,maturity)
+        with second[4]:st.selectbox('Urutkan',list(SORTS),index=None,format_func=SORTS.get,key='monitor_sort',on_change=reset_page,persist_state='session')
 
 
 def badge(code, label=None):
@@ -160,6 +215,11 @@ def _status_badges(row):
 
 def _date_text(value):
     return value.strftime('%d-%m-%Y') if type(value) is date else '—'
+
+
+def _tenor_text(value):
+    formatted = number(value, 2)
+    return formatted.rstrip('0').rstrip(',') if ',' in formatted else formatted
 
 
 def table_html(result):
@@ -250,9 +310,8 @@ def detail_html(result):
         aging = '<p class="pm-maturity-age">'+escape(f"Lewat {number(row['maturity_overdue_days'])} hari ({bucket})")+'</p>'
     condition=principal_condition(row['outstanding_principal'],row['overdue_principal'])
     information=(('Marketing',row['marketing_name']),('Sektor',row['sector_name']),
-                 ('Jenis pembiayaan (kode sumber)',row['financing_type_code']),('Akad (kode sumber)',row['contract_type_code']),
                  ('Nominal pembiayaan awal',rupiah(row['original_principal'])),('Tanggal realisasi',_date_text(row['realization_date'])),
-                 ('Tenor sesuai sumber',number(row['recorded_tenor'],2)),('Satuan periode (kode sumber)',row['installment_unit_code']),
+                 ('Tenor sesuai sumber',_tenor_text(row['recorded_tenor'])),('Satuan periode (kode sumber)',row['installment_unit_code']),
                  ('Jatuh tempo kontrak',_date_text(row['maturity_date'])))
     position=(('Angsuran pokok per periode',rupiah(row.get('source_installment_principal'))),)
     blocks=[]

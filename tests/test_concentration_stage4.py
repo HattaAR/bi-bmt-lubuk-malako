@@ -83,6 +83,30 @@ class GroupingTests(unittest.TestCase):
                 self.assertNotIn('ca-dumbbell',html)
                 self.assertNotIn('Tunggakan ÷ sisa pokok kelompok',html)
 
+    def test_sort_toggle_reverses_order_for_both_metrics_and_keeps_factual_finding(self):
+        from src.ui.executive.concentration_analysis import ranked_groups, ranking_html
+
+        result = dict(publication={'publication_id': 1}, filters={}, **summarize([
+            row(out='750', arrears='15', sector=1, label='Sektor A'),
+            row(out='250', arrears='30', sector=2, label='Sektor B'),
+            row(out='500', arrears=None, sector=3, label='Sektor C'),
+        ]))
+        default_html = ranking_html(result, 'sector')
+        self.assertIn('data-sort-col="outstanding"', default_html)
+        self.assertIn('data-sort-col="arrears"', default_html)
+        self.assertIn('class="ca-sortable" data-sort-col="outstanding" tabindex="0" aria-sort="none"', default_html)
+        self.assertIn('class="ca-sortable ca-col-sorted" data-sort-col="arrears" tabindex="0" aria-sort="descending"', default_html)
+        self.assertIn('data-out-cents="75000"', default_html)
+        self.assertIn('data-arr-null="1"', default_html)
+        self.assertIn('data-arr-null="0" data-arr-cents="3000"', default_html)
+        self.assertEqual([g['key'] for g in ranked_groups(result, 'sector', 'arrears', 'asc')], ['1', '2', '3'])
+        self.assertEqual([g['key'] for g in ranked_groups(result, 'sector', 'outstanding', 'desc')], ['1', '3', '2'])
+        self.assertEqual([g['key'] for g in ranked_groups(result, 'sector', 'outstanding', 'asc')], ['2', '3', '1'])
+        asc_html = ranking_html(result, 'sector', 'outstanding', 'asc')
+        self.assertIn('aria-sort="ascending"', asc_html)
+        self.assertIn('<span class="ca-sort-arrow" aria-hidden="true">↑</span>', asc_html)
+        self.assertIn('Dana terbesar ada di Sektor A (Rp750,00).', asc_html)
+
     def test_summary_scenarios_for_all_dimensions(self):
         from src.ui.executive.concentration_analysis import ranking_html
 
@@ -226,6 +250,7 @@ class ConcentrationDatabaseTests(unittest.TestCase):
         from src.database.active_kpis import get_active_kpis
         r=self.read();app=self.app();app.switch_page('pages/executive/concentration.py').run()
         self.assertFalse(app.exception)
+        self.assertFalse(any('ca-sort-label' in e.value or 'Urutkan:' in e.value for e in app.get('html')))
         self.assertTrue(any('ca-ranking' in e.value for e in app.get('html')))
         self.assertTrue(any('Tanggal posisi belum dikonfirmasi' in e.value for e in app.get('html')))
         from src.auth.session import SESSION_KEY
@@ -274,4 +299,31 @@ class ConcentrationDatabaseTests(unittest.TestCase):
         self.assertNotEqual(selected,original)
         self.assertEqual(selected,str(self.stored['sectors'][1]))
         self.assertEqual(app.session_state['concentration_selected_group'],selected)
+
+    def test_drilldown_syncs_nominal_and_sector_widgets_and_normal_nav_resets_all(self):
+        from src.auth.session import SESSION_KEY
+        from src.ui.executive.concentration_analysis import open_monitoring
+        from src.ui.executive.layout import MONITOR_FILTERS
+        r = self.read()
+        app = self.app()
+        state = {SESSION_KEY: app.session_state[SESSION_KEY], 'concentration_selected_group': 'from10to50'}
+        with patch('src.ui.executive.concentration_analysis.st.session_state', state), \
+                patch('src.ui.executive.monitoring.st.session_state', state), \
+                patch('src.ui.executive.concentration_analysis.st.switch_page'):
+            open_monitoring(r, 'nominal')
+        self.assertEqual(state['monitor_nominal'], 'from10to50')
+        self.assertTrue(state['_bmt_monitor_drilldown'])
+        for k, v in state.items():
+            app.session_state[k] = v
+        app.switch_page('pages/executive/monitoring.py').run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.selectbox(key='monitor_nominal').value, 'from10to50')
+        # Normal navigation away and back resets all filters (including drilldown and manual filters).
+        app.switch_page('pages/executive/home.py').run()
+        app.switch_page('pages/executive/monitoring.py').run()
+        self.assertFalse(app.exception)
+        self.assertIsNone(app.session_state['monitor_nominal'])
+        self.assertIsNone(app.session_state['monitor_concentration'])
+        self.assertIsNone(app.session_state[MONITOR_FILTERS[1]])
+        self.assertEqual(app.session_state['monitor_scope'], 'Perlu Ditinjau')
 

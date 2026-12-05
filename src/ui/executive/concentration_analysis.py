@@ -19,6 +19,13 @@ METRICS = (
     ('overdue_principal', 'arrears_contribution_percent', 'Tunggakan pokok', 'arrears'),
 )
 
+_SORT_BINDER = st.components.v2.component(
+    'concentration_table_sort',
+    html='<span data-ca-sort-binder hidden></span>',
+    js=(ROOT / 'assets/js/concentration_sort.js').read_text(encoding='utf-8'),
+    isolate_styles=False,
+)
+
 
 def controls(context):
     # Keep unknown source labels selectable without a blank dropdown entry.
@@ -34,6 +41,12 @@ def summary_html(result):
 
 def _amount(value):
     return 'Rp0' if value == 0 else compact_rupiah(value)
+
+
+def _sort_cents(value):
+    if value is None:
+        return ''
+    return str(int((value * 100).to_integral_value()))
 
 
 def _finding(totals, outstanding, arrears):
@@ -75,43 +88,82 @@ def _metric_cell(group, metric, maximum, total):
             f'</{value_tag}><small>{contribution}</small></div>{bar}</td>')
 
 
-def ranked_groups(result, dimension):
+def _metric_header(col_key, label, active_metric, sort_dir):
+    active = active_metric == col_key
+    aria_sort = ('ascending' if sort_dir == 'asc' else 'descending') if active else 'none'
+    arrow = ('↑' if sort_dir == 'asc' else '↓') if active else '↕'
+    cls = 'ca-sortable ca-col-sorted' if active else 'ca-sortable'
+    dir_hint = 'terkecil ke terbesar' if sort_dir == 'asc' else 'terbesar ke terkecil'
+    tip = (
+        f'Diurutkan menurut {label.lower()} ({dir_hint}). Klik lagi untuk membalik urutan.'
+        if active else f'Klik untuk mengurutkan menurut {label.lower()} dari terbesar ke terkecil.'
+    )
+    return (
+        f'<th scope="col" role="columnheader" class="{cls}" data-sort-col="{col_key}" '
+        f'tabindex="0" aria-sort="{aria_sort}" title="{escape(tip, quote=True)}">'
+        f'<span class="ca-th-inner"><span>{label}</span>'
+        f'<span class="ca-sort-arrow" aria-hidden="true">{arrow}</span></span></th>'
+    )
+
+
+def ranked_groups(result, dimension, sort_metric='arrears', sort_dir='desc'):
+    primary = 'overdue_principal' if sort_metric == 'arrears' else 'outstanding_principal'
+    secondary = 'outstanding_principal' if primary == 'overdue_principal' else 'overdue_principal'
+    sign = 1 if sort_dir == 'asc' else -1
     return sorted(result['dimensions'][dimension], key=lambda group: (
-        group['overdue_principal'] is None, -(group['overdue_principal'] or 0),
-        group['outstanding_principal'] is None, -(group['outstanding_principal'] or 0),
+        group[primary] is None, sign * (group[primary] or 0),
+        group[secondary] is None, -(group[secondary] or 0),
         group['label'].casefold(), group['key'],
     ))
 
 
-def ranking_html(result, dimension):
-    groups = ranked_groups(result, dimension)
+def ranking_html(result, dimension, sort_metric='arrears', sort_dir='desc'):
+    groups = ranked_groups(result, dimension, sort_metric, sort_dir)
     if not groups:
         return ''
     totals = result['totals']
     maxima = {field: max((g[field] for g in groups if g[field] is not None), default=None)
               for field, *_ in METRICS}
-    outstanding_leader = next(g for g in groups if g['outstanding_principal'] == maxima['outstanding_principal'])
-    finding = escape(_finding(totals, outstanding_leader, groups[0]))
+    outstanding_leader = next(
+        (g for g in ranked_groups(result, dimension, 'outstanding', 'desc')
+         if g['outstanding_principal'] == maxima['outstanding_principal']),
+        groups[0],
+    )
+    arrears_leader = next(
+        (g for g in ranked_groups(result, dimension, 'arrears', 'desc')
+         if g['overdue_principal'] == maxima['overdue_principal']),
+        groups[0],
+    )
+    finding = escape(_finding(totals, outstanding_leader, arrears_leader))
 
     rows = []
     for group in groups:
         cells = ''.join(_metric_cell(group, metric, maxima[metric[0]], totals[metric[0]]) for metric in METRICS)
-        rows.append(f'<tr role="row" class="ca-row" data-group="{escape(group["key"], quote=True)}" '
-                    f'data-count="{group["contracts"]}">'
-                    f'<th scope="row" role="rowheader" class="ca-label"><strong>{escape(group["label"])}</strong>'
-                    f'<small>{number(group["contracts"])} kontrak</small></th>{cells}</tr>')
+        out_val = group['outstanding_principal']
+        arr_val = group['overdue_principal']
+        rows.append(
+            f'<tr role="row" class="ca-row" data-group="{escape(group["key"], quote=True)}" '
+            f'data-count="{group["contracts"]}" '
+            f'data-out-null="{"1" if out_val is None else "0"}" data-out-cents="{_sort_cents(out_val)}" '
+            f'data-arr-null="{"1" if arr_val is None else "0"}" data-arr-cents="{_sort_cents(arr_val)}" '
+            f'data-label-key="{escape(group["label"].casefold(), quote=True)}">'
+            f'<th scope="row" role="rowheader" class="ca-label"><strong>{escape(group["label"])}</strong>'
+            f'<small>{number(group["contracts"])} kontrak</small></th>{cells}</tr>'
+        )
 
     subject, column = DIMENSION_HEADINGS[dimension]
-    attributes = stage_attributes(dict(result, group_by=dimension, metric='ranking'),
+    out_head = _metric_header('outstanding', 'Sisa pokok', sort_metric, sort_dir)
+    arr_head = _metric_header('arrears', 'Tunggakan pokok', sort_metric, sort_dir)
+    attributes = stage_attributes(dict(result, group_by=dimension, metric=f'ranking-{sort_metric}-{sort_dir}'),
                                   'Konsentrasi Portofolio', f'concentration-{dimension}-ranking')
-    return f"""<section class="ca-panel ca-ranking" data-dimension="{dimension}" data-bmt-stage-enter
+    return f"""<section class="ca-panel ca-ranking" data-dimension="{dimension}" data-sort-metric="{sort_metric}" data-sort-dir="{sort_dir}" data-bmt-stage-enter
                        {attributes} aria-labelledby="ca-ranking-title">
       <h2 id="ca-ranking-title">Peringkat sisa pokok dan tunggakan per {subject}</h2>
       <p class="ca-finding">{finding}</p>
       <table role="table" aria-labelledby="ca-ranking-title">
         <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{column}</th>
-        <th scope="col" role="columnheader">Sisa pokok</th>
-        <th scope="col" role="columnheader" aria-sort="descending">Tunggakan pokok <span aria-hidden="true">↓</span></th></tr></thead>
+        {out_head}
+        {arr_head}</tr></thead>
         <tbody role="rowgroup">{''.join(rows)}</tbody>
       </table>
     </section>"""
@@ -122,12 +174,17 @@ def open_monitoring(result,dimension):
     # Read latest widget state in the callback, never a previously rendered option.
     key=st.session_state.get('concentration_selected_group')
     if not any(g['key']==key for g in result['dimensions'][dimension]):return
-    from src.ui.executive.monitoring import reset_monitor
+    from src.ui.executive.monitoring import mark_monitor_drilldown,reset_monitor
     reset_monitor()
     for field,value in zip(MONITOR_FILTERS,(result['filters']['marketing_id'],result['filters']['sector_id'])):st.session_state[field]=value
+    if dimension=='sector' and isinstance(key,str) and key.isdecimal():
+        st.session_state[MONITOR_FILTERS[1]]=int(key)
+    elif dimension=='nominal':
+        st.session_state['monitor_nominal']=key
     st.session_state['monitor_scope']='Semua Pembiayaan'
     st.session_state['monitor_expected_publication']=result['publication']['publication_id']
     st.session_state['monitor_concentration']=dict(dimension=dimension,key=key)
+    mark_monitor_drilldown()
     st.switch_page(ROOT/'pages/executive/monitoring.py')
 
 
@@ -148,6 +205,7 @@ def render(result):
             elif dimension=='nominal':
                 st.caption('Kelompok nominal memakai pokok awal. Nilai kosong atau tidak valid masuk kelompok Tidak diketahui.')
             st.html(ranking_html(result,dimension))
+            _SORT_BINDER(data={'dimension': dimension, 'scope': motion_scope(result)}, key=f'ca_sort_{dimension}')
             groups=ranked_groups(result,dimension);labels={g['key']:g['label'] for g in groups}
             if st.session_state.get('concentration_selected_group') not in labels:
                 # Explicit replacement also updates the live native widget.

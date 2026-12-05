@@ -12,6 +12,7 @@
 .st-key-portfolio_summary .ps-ring-col{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .st-key-portfolio_summary .ps-ring{width:min(100%,240px);position:relative}
 .st-key-portfolio_summary .ps-donut{display:block;width:100%;aspect-ratio:1}
+.st-key-portfolio_summary .ps-ring[data-bmt-quality-donut] .ps-donut{mask-image:conic-gradient(#000 var(--bmt-donut-progress,360deg),transparent 0);-webkit-mask-image:conic-gradient(#000 var(--bmt-donut-progress,360deg),transparent 0)}
 .st-key-portfolio_summary .ps-ring-label{position:absolute;inset:16%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
 .st-key-portfolio_summary .ps-ring-label strong{font-size:clamp(20px,3cqi,29px);font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.4px;color:var(--exec-ink,#182323)}
 .st-key-portfolio_summary .ps-ring-label>span:not(.ps-ring-badge){font-size:11px;line-height:1.25;color:#485d54;font-weight:500}

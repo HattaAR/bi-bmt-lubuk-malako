@@ -49,8 +49,10 @@ class SummaryTextTests(unittest.TestCase):
                                 .get('stroke-dasharray').split()[0]), segments['L'])
         self.assertIn('NPF (KL/D/M)', html)
         self.assertIn('class="ps-ring-badge ps-ring-badge-above"', html)
-        self.assertEqual(html.count('56,41%'), 1)
-        self.assertEqual((kpi_html(data) + html).count('56,41%'), 1)
+        self.assertIn('data-bmt-quality-donut', html)
+        self.assertIn('data-bmt-final="56,41%"', html)
+        self.assertNotIn('56,41%', kpi_html(data))
+        self.assertNotIn('56,41%', html.split('<table class="ps-comparison"', 1)[1])
         self.assertNotIn('<p>Porsi terhadap total',html)
         self.assertNotIn('<p>',kpi_html(data))
 
@@ -60,11 +62,12 @@ class SummaryTextTests(unittest.TestCase):
         kpis = kpi_html(data)
         html = charts_html(data)
         self.assertEqual(kpis.count('class="bmt-kpi ps-kpi"'), 3)
+        self.assertIn('data-bmt-stage-card', kpis)
         self.assertIn('class="ps-ring-badge ps-ring-badge-within"', html)
         self.assertIn('Aman (≤ 5%)', html)
         self.assertIn('Ruang aman: Rp15,00', html)
         self.assertIn('Total sisa pokok KL/D/M: <strong>Rp0,00</strong>', html)
-        self.assertEqual((kpis + html).count('<strong>0,00%</strong><span>NPF (KL/D/M)</span>'), 1)
+        self.assertEqual((kpis + html).count('data-bmt-final="0,00%"'), 1)
 
     def test_npf_percentage_appears_only_once_across_kpis_and_composition(self):
         # 427-style ratio: 4.00% NPF must appear solely inside the donut center.
@@ -78,9 +81,12 @@ class SummaryTextTests(unittest.TestCase):
             dict(category='M', contracts=1, original_principal=Decimal('30'),
                  outstanding_principal=Decimal('30'), overdue_principal=Decimal('0'), contracts_with_arrears=0),
         ])
-        combined = kpi_html(data) + charts_html(data)
-        self.assertEqual(combined.count('4,00%'), 1)
-        self.assertIn('<strong>4,00%</strong><span>NPF (KL/D/M)</span>', combined)
+        kpis = kpi_html(data)
+        html = charts_html(data)
+        combined = kpis + html
+        self.assertNotIn('4,00%', kpis)
+        self.assertEqual(combined.count('data-bmt-final="4,00%"'), 1)
+        self.assertIn('<span>NPF (KL/D/M)</span>', combined)
         self.assertIn('Aman (≤ 5%)', combined)
         self.assertIn('Batas umum NPF 5,00%', combined)
         self.assertIn('Ruang aman: Rp25,00', combined)
@@ -89,6 +95,7 @@ class SummaryTextTests(unittest.TestCase):
         ring_col = combined.split('<div class="ps-ring-col">', 1)[1].split('<table class="ps-comparison"', 1)[0]
         self.assertNotIn('kontrak', ring_col)
         self.assertNotIn('13,04%', ring_col)
+        self.assertNotIn('4,00%', combined.split('<table class="ps-comparison"', 1)[1])
 
     def test_kpi_context_uses_scoped_ratio_and_exact_npf_for_reference(self):
         data=example()
@@ -111,7 +118,7 @@ class SummaryTextTests(unittest.TestCase):
         self.assertIn('Aman (≤ 5%)', exact_five_html)
         self.assertIn('Tepat di batas 5,00%', exact_five_html)
         self.assertNotIn('Ruang aman:', exact_five_html)
-        self.assertEqual(exact_five_html.count('<strong>5,00%</strong>'), 1)
+        self.assertEqual(exact_five_html.count('data-bmt-final="5,00%"'), 1)
         just_above = example([
             dict(category='L', contracts=1, original_principal=Decimal('94999'),
                  outstanding_principal=Decimal('94999'), overdue_principal=Decimal('0'), contracts_with_arrears=0),
@@ -121,7 +128,7 @@ class SummaryTextTests(unittest.TestCase):
         just_above_html = charts_html(just_above)
         self.assertIn('Waspada (&gt; 5%)', just_above_html)
         self.assertIn('Melewati batas: Rp1,00', just_above_html)
-        self.assertEqual(just_above_html.count('<strong>5,00%</strong>'), 1)
+        self.assertEqual(just_above_html.count('data-bmt-final="5,00%"'), 1)
         data['kpis']['npf_percent']=None
         unavailable = charts_html(data)
         self.assertIn('Batas umum NPF 5,00%', unavailable)
