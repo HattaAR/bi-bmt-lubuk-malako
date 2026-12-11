@@ -206,13 +206,18 @@ class MonitoringTests(unittest.TestCase):
     def test_ui_filters_reset_pagination_access_and_failure(self):
         app=self.app();app.switch_page('pages/executive/monitoring.py').run()
         self.assertFalse(app.exception)
+        self.assertTrue(any('pm-extra-state' in node.value and 'data-active="false"' in node.value for node in app.get('html')))
         next(x for x in app.selectbox if x.label=='Kolektibilitas').select('NPF').run()
         self.assertIn('3 kontrak', '\n'.join(x.value for x in app.caption))
-        next(x for x in app.text_input if x.label=='Cari kode pembiayaan').set_value('NOTFOUND').run()
+        self.assertTrue(any('pm-extra-state' in node.value and 'data-active="true"' in node.value for node in app.get('html')))
+        self.assertTrue(any(p.proto.popover.label=='Filter lainnya (1)' for p in app.get('popover')))
+        next(x for x in app.text_input if x.label=='Cari pembiayaan').set_value('NOTFOUND').run()
         self.assertTrue(app.info)
         next(x for x in app.button if x.label=='Reset filter').click().run()
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state['monitor_search'],'')
+        self.assertTrue(any('pm-extra-state' in node.value and 'data-active="false"' in node.value for node in app.get('html')))
+        self.assertTrue(any(p.proto.popover.label=='Filter lainnya' for p in app.get('popover')))
         app.switch_page('pages/executive/home.py').run()
         self.assertFalse(app.exception)
         app.switch_page('pages/executive/quality.py').run()
@@ -229,9 +234,212 @@ class MonitoringTests(unittest.TestCase):
     def test_cleared_required_controls_restore_valid_defaults(self):
         app=self.app();app.switch_page('pages/executive/monitoring.py').run()
         for label,key,value in (('Urutkan','monitor_sort','arrears_desc'),
-                                ('Tunggakan Pokok','monitor_condition','all'),
+                                ('Tunggakan pokok','monitor_condition','all'),
                                 ('Baris per halaman','monitor_page_size',10)):
             next(x for x in app.selectbox if x.label==label).select(None).run()
             self.assertFalse(app.exception)
             self.assertFalse(app.error)
             self.assertEqual(app.session_state[key],value)
+
+    def test_priority_segment_filtering_detail_and_auto_reset(self):
+        # Build synthetic portfolio with 3 clean clusters + non-review Lancar rows
+        facts = [
+            ('M', '25000000', '25000000', '25000000', 0, 0),
+            ('M', '20000000', '20000000', '20000000', 0, 1),
+            ('D', '3000000', '3000000', '3000000', 1, 0),
+            ('D', '2000000', '2000000', '2000000', 1, 1),
+            ('L', '15000000', '12000000', '1200000', 0, 0),
+            ('L', '10000000', '10000000', '1000000', 1, 0),
+            ('L', '10000000', '8000000', '0', 0, 1),  # non-review Lancar
+        ]
+        stored = self.portfolio(facts)
+        full = self.read(scope='all', page_size=50)
+        seg = full['segmentation']
+        self.assertEqual(seg['status'], 'available')
+        self.assertEqual(seg['evaluated_contracts'], 6)
+        self.assertIsNotNone(seg['silhouette_score'])
+        self.enterContext(patch('src.services.segmentation.KMeans.fit',
+                                side_effect=AssertionError('Filter must reuse snapshot segmentation')))
+
+        counts = {}
+        for key in ('major_priority', 'moderate_severe', 'partial'):
+            part = self.read(scope='review', priority_segment=key, page_size=50)
+            counts[key] = part['summary']['contracts']
+            self.assertTrue(all(r['priority_segment_key'] == key for r in part['rows']))
+            self.assertEqual(part['segment_profile']['contracts'], 6)
+            self.assertEqual(part['segment_profile']['overdue_principal'], Decimal('52200000'))
+            self.assertEqual([group['contracts'] for group in part['segment_profile']['groups'].values()], [2, 2, 2])
+        self.assertEqual(counts, {'major_priority': 2, 'moderate_severe': 2, 'partial': 2})
+
+        # Non-review contract has no segment key/label in list or detail
+        lancar_row = next(r for r in full['rows'] if r['overdue_principal'] == 0 and r['collectibility_code'] == 'L')
+        self.assertIsNone(lancar_row['priority_segment_key'])
+        self.assertIsNone(self.read(scope='all', detail_code=lancar_row['financing_code'])['detail']['priority_segment_key'])
+
+        with self.assertRaises(ValueError):
+            self.read(priority_segment='invalid_segment')
+
+        matches = self.read(search=lancar_row['financing_code'], priority_segment='major_priority')
+        self.assertEqual(matches['segment_profile']['contracts'], 0)
+        self.assertEqual(matches['summary']['contracts'], 0)
+
+        # One control handles both narrowing the list and clearing only the segment.
+        app = self.app()
+        app.switch_page('pages/executive/monitoring.py').run()
+        self.assertFalse(app.exception)
+        self.assertEqual([widget.key for widget in app.segmented_control], ['monitor_scope'])
+        self.assertTrue(next(x for x in app.button if x.label == 'Reset filter').disabled)
+        from src.ui.executive.monitoring import select_segment
+
+        def select(key):
+            # AppTest cannot dispatch CCv2 DOM events. Exercise the same server callback.
+            with patch('streamlit.session_state', app.session_state):
+                select_segment(key)
+            app.run()
+
+        select('partial')
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state['monitor_segment'], 'partial')
+        self.assertTrue(any('2 kontrak</strong>' in node.value and 'Rp2.200.000,00' in node.value
+                            for node in app.get('html') if 'pm-scope-summary' in node.value))
+        app.text_input(key='monitor_search').set_value('PB-').run()
+        from src.ui.executive.layout import MONITOR_FILTERS
+        app.selectbox(key=MONITOR_FILTERS[0]).select(stored['marketing'][1]).run()
+        self.assertFalse(app.exception)
+        profile = self.read(marketing_id=stored['marketing'][1], search='PB-', priority_segment='partial')['segment_profile']
+        self.assertEqual([group['contracts'] for group in profile['groups'].values()], [0, 2, 1])
+        self.assertTrue(any('1 kontrak</strong>' in node.value and 'Rp1.000.000,00' in node.value
+                            for node in app.get('html') if 'pm-scope-summary' in node.value))
+        select('all')
+        self.assertEqual(app.session_state[MONITOR_FILTERS[0]], stored['marketing'][1])
+        self.assertEqual(app.session_state['monitor_search'], 'PB-')
+        self.assertTrue(any('3 kontrak</strong>' in node.value and 'Rp6.000.000,00' in node.value
+                            for node in app.get('html') if 'pm-scope-summary' in node.value))
+        next(x for x in app.button if x.label=='Reset filter').click().run()
+        self.assertFalse(app.exception)
+        self.assertIsNone(app.session_state[MONITOR_FILTERS[0]])
+        self.assertEqual(app.session_state['monitor_search'], '')
+        self.assertEqual(app.session_state['monitor_segment'], 'all')
+        app.segmented_control(key='monitor_scope').set_value('Semua Pembiayaan').run()
+        app.text_input(key='monitor_search').set_value('PB-').run()
+        app.button(key='monitor_reset_filters').click().run()
+        self.assertEqual(app.session_state['monitor_scope'], 'Semua Pembiayaan')
+        self.assertEqual(app.session_state['monitor_page'], 1)
+        self.assertEqual(app.session_state['monitor_search'], '')
+        app.segmented_control(key='monitor_scope').set_value('Perlu Ditinjau').run()
+        select('major_priority')
+        app.segmented_control(key='monitor_scope').set_value('Semua Pembiayaan').run()
+        self.assertTrue(app.button(key='monitor_reset_filters').disabled)
+        app.segmented_control(key='monitor_scope').set_value('Perlu Ditinjau').run()
+        self.assertFalse(app.button(key='monitor_reset_filters').disabled)
+        app.switch_page('pages/executive/home.py').run()
+        app.switch_page('pages/executive/monitoring.py').run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state['monitor_segment'], 'all')
+
+    def test_data_driven_filter_options_hide_zero_and_sort_fallbacks_last(self):
+        # Set up portfolio with valid mapped dimensions, plus zero-contract unmapped & UNKNOWN rows in dim tables.
+        stored = self.portfolio([
+            ('L', '5000000', '4000000', '0', 0, 0),
+            ('M', '25000000', '20000000', '10000000', 0, 1),
+            ('D', '60000000', '55000000', '20000000', 1, 0),
+        ])
+        with self.factory() as conn, conn.cursor() as cur:
+            cur.execute("UPDATE dim_marketing SET marketing_name='Zaki' WHERE marketing_id=%s", (stored['marketing'][0],))
+            cur.execute("UPDATE dim_marketing SET marketing_name='Arif' WHERE marketing_id=%s", (stored['marketing'][1],))
+            cur.execute("UPDATE dim_sektor SET sector_name='Perdagangan' WHERE sector_id=%s", (stored['sectors'][0],))
+            cur.execute("UPDATE dim_sektor SET sector_name='Agribisnis' WHERE sector_id=%s", (stored['sectors'][1],))
+            # Add unmapped fallback rows with 0 contracts in this publication (starts with 'B', before 'Zaki'/'Perdagangan').
+            cur.execute(
+                "INSERT INTO dim_marketing (reference_dataset_version_id, marketing_code, marketing_name, mapping_status) "
+                "VALUES (%s, 'UNMAPPED_M', 'Belum terpetakan', 'unmapped')",
+                (stored['reference'],),
+            )
+            unmapped_m = cur.lastrowid
+            cur.execute(
+                "INSERT INTO dim_sektor (reference_dataset_version_id, sector_code, sector_name, mapping_status) "
+                "VALUES (%s, 'UNMAPPED_S', 'Belum terpetakan', 'unmapped')",
+                (stored['reference'],),
+            )
+            unmapped_s = cur.lastrowid
+            cur.execute(
+                "INSERT IGNORE INTO dim_kolektibilitas (collectibility_code, collectibility_name, display_order) "
+                "VALUES ('UNKNOWN', 'Tidak diketahui', 99)"
+            )
+            cur.execute("SELECT collectibility_id FROM dim_kolektibilitas WHERE collectibility_code='UNKNOWN'")
+            unknown_col_id = cur.fetchone()['collectibility_id']
+            conn.commit()
+
+        # When fallback/empty options have 0 contracts, they must NOT appear in context options.
+        res_review = self.read(scope='review')
+        ctx_r = res_review['context']
+        self.assertEqual([x['label'] for x in ctx_r['marketing']], ['Arif', 'Zaki'])
+        self.assertEqual([x['label'] for x in ctx_r['sectors']], ['Agribisnis', 'Perdagangan'])
+        self.assertEqual([x['id'] for x in ctx_r['collectibility']], ['D', 'M'])
+        self.assertEqual([x['id'] for x in ctx_r['nominal']], ['from10to50', 'gt50'])
+        self.assertEqual(ctx_r['conditions'], ['arrears'])
+
+        # User-selected filter must NOT narrow dropdown options (depends only on publication & active tab).
+        filtered = self.read(scope='review', marketing_id=stored['marketing'][0], collectibility='M')
+        self.assertEqual(filtered['context'], ctx_r)
+
+        # Now attach contracts to Belum terpetakan (marketing & sector), UNKNOWN collectibility, and NULL nominal.
+        with self.factory() as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT active_fact_id FROM fact_pembiayaan_aktif WHERE dataset_version_id=%s ORDER BY active_fact_id ASC LIMIT 1",
+                (stored['dataset'],),
+            )
+            fact_id = cur.fetchone()['active_fact_id']
+            cur.execute(
+                "UPDATE fact_pembiayaan_aktif "
+                "SET marketing_id=%s, sector_id=%s, collectibility_id=%s, original_principal=-1, overdue_principal=500000 "
+                "WHERE active_fact_id=%s",
+                (unmapped_m, unmapped_s, unknown_col_id, fact_id),
+            )
+            conn.commit()
+
+        res_after = self.read(scope='review')
+        ctx_after = res_after['context']
+        # Fallbacks now have >0 contracts and MUST sit strictly at the bottom (last index), never alphabetically mid-list.
+        self.assertEqual([x['label'] for x in ctx_after['marketing']], ['Arif', 'Zaki', 'Belum terpetakan'])
+        self.assertEqual([x['label'] for x in ctx_after['sectors']], ['Agribisnis', 'Perdagangan', 'Belum terpetakan'])
+        self.assertEqual([x['id'] for x in ctx_after['collectibility']], ['D', 'M', 'UNKNOWN'])
+        self.assertEqual([x['id'] for x in ctx_after['nominal']], ['from10to50', 'gt50', 'unknown'])
+
+    def test_popover_reset_filter_does_not_resurrect_on_reselect_marketing(self):
+        from src.ui.executive.layout import MONITOR_FILTERS
+        app = self.app()
+        app.switch_page('pages/executive/monitoring.py').run()
+        self.assertFalse(app.exception)
+
+        # Select Marketing + 2 popover filters (Sektor + Kolektibilitas)
+        app.selectbox(key=MONITOR_FILTERS[0]).select(self.stored['marketing'][0]).run()
+        next(x for x in app.selectbox if x.label == 'Sektor').select(self.stored['sectors'][1]).run()
+        next(x for x in app.selectbox if x.label == 'Kolektibilitas').select('NPF').run()
+        self.assertFalse(app.exception)
+        self.assertTrue(any(p.proto.popover.label == 'Filter lainnya (2)' for p in app.get('popover')))
+        self.assertTrue(any('pm-extra-state' in node.value and 'data-active="true"' in node.value for node in app.get('html')))
+
+        # Click Reset filter -> all canonical & popover widget states clear, popover epoch advances
+        app.button(key='monitor_reset_filters').click().run()
+        self.assertFalse(app.exception)
+        self.assertIsNone(app.session_state[MONITOR_FILTERS[0]])
+        self.assertIsNone(app.session_state[MONITOR_FILTERS[1]])
+        self.assertIsNone(app.session_state['monitor_category'])
+        self.assertEqual(app.session_state['_monitor_popover_epoch'], 1)
+        self.assertTrue(any(p.proto.popover.label == 'Filter lainnya' for p in app.get('popover')))
+        self.assertTrue(any('pm-extra-state' in node.value and 'data-active="false"' in node.value for node in app.get('html')))
+
+        # Reselect Marketing -> Filter lainnya MUST stay at 0 active filters!
+        app.selectbox(key=MONITOR_FILTERS[0]).select(self.stored['marketing'][1]).run()
+        self.assertFalse(app.exception)
+        self.assertIsNone(app.session_state[MONITOR_FILTERS[1]])
+        self.assertIsNone(app.session_state['monitor_category'])
+        self.assertTrue(any(p.proto.popover.label == 'Filter lainnya' for p in app.get('popover')))
+        self.assertTrue(any('pm-extra-state' in node.value and 'data-active="false"' in node.value for node in app.get('html')))
+
+        # Selecting a popover filter again after reset still works & syncs cleanly
+        next(x for x in app.selectbox if x.label == 'Kolektibilitas').select('NPF').run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state['monitor_category'], 'NPF')
+        self.assertTrue(any(p.proto.popover.label == 'Filter lainnya (1)' for p in app.get('popover')))

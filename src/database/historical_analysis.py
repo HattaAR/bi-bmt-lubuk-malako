@@ -69,7 +69,9 @@ def aggregate_historical(rows,*,year=None,duration=None,nominal=None):
         quality=dict(source_rows=len(rows),in_scope=len(selected),excluded_dates=len(selected)-n,excluded_filters=out,
                      unassignable_filters=unassignable,invalid_nominal=sum(r['original_principal'] is None for r in selected),
                      reasons=dict(Counter(issue for r in selected for issue in json.loads(r['date_issues']) if not r['eligible']))),
-        years=sorted({r['realization_date'].year for r in rows if r['realization_date']},reverse=True))
+        years=sorted({r['realization_date'].year for r in rows if r['realization_date']},reverse=True),
+        durations=[k for k in DURATIONS if any(duration_group(r['contract_duration_days'])==k for r in rows)],
+        nominals=[k for k in NOMINALS if any(nominal_group(r['original_principal'])==k for r in rows)])
 
 
 def get_historical_summary(*,year=None,duration=None,nominal=None,connection_factory=get_connection):

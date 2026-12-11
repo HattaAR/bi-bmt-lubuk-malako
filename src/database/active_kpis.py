@@ -5,6 +5,7 @@ from decimal import Decimal, localcontext
 from src.database.active_portfolio import current_active_publication
 from src.database.connection import get_connection
 from src.database.active_review import read_review
+from src.services.review_criteria import REVIEW_PREDICATE
 
 
 KNOWN_CODES = ("L", "KL", "D", "M")
@@ -12,6 +13,7 @@ CATEGORY_ORDER = (*KNOWN_CODES, "UNKNOWN")
 MONEY_FIELDS = ("original_principal", "outstanding_principal", "overdue_principal")
 KPI_FIELDS = ("active_contracts", *MONEY_FIELDS, "contracts_with_arrears", "npf_outstanding", "npf_percent")
 ZERO = Decimal("0.00")
+FALLBACK_LABEL_SQL = "('', 'belum terpetakan', 'tidak diketahui', 'tidak dikenali')"
 
 
 class KPIDataError(ValueError):
@@ -129,18 +131,47 @@ def _summarize(publication, filters, groups):
     return result
 
 
-def _dashboard_context(cursor, publication):
-    context = {"marketing": [], "sectors": [], "sources": [], "findings": []}
+def active_dimension_options(cursor, publication, *, scope="all"):
+    """Return Marketing and Sector filter options with >0 contracts in the active publication/scope.
+
+    Fallback/unmapped options (such as 'Belum terpetakan' or 'Tidak diketahui') are hidden
+    when 0 contracts use them, and sorted strictly at the bottom when >0 contracts use them.
+    """
     if not publication:
-        return context
+        return [], []
+    dataset = publication["dataset_version_id"]
     reference = publication["reference_dataset_version_id"]
+    scope_sql = " AND " + REVIEW_PREDICATE if scope == "review" else ""
+    collectibility_join = (
+        " LEFT JOIN dim_kolektibilitas c ON f.collectibility_id=c.collectibility_id"
+        if scope == "review" else ""
+    )
+    results = {}
     for table, key, name, target in (
         ("dim_marketing", "marketing_id", "marketing_name", "marketing"),
         ("dim_sektor", "sector_id", "sector_name", "sectors"),
     ):
-        cursor.execute(f"SELECT {key} AS id,{name} AS label FROM {table} "
-                       f"WHERE reference_dataset_version_id=%s ORDER BY {name},{key}", (reference,))
-        context[target] = list(cursor.fetchall())
+        cursor.execute(
+            f"SELECT d.{key} AS id, d.{name} AS label "
+            f"FROM fact_pembiayaan_aktif f "
+            f"JOIN {table} d ON f.{key}=d.{key}{collectibility_join} "
+            f"WHERE f.dataset_version_id=%s AND d.reference_dataset_version_id=%s{scope_sql} "
+            f"GROUP BY d.{key}, d.{name}, d.mapping_status "
+            f"ORDER BY (d.mapping_status<>'mapped' "
+            f"OR LOWER(TRIM(COALESCE(d.{name},''))) IN {FALLBACK_LABEL_SQL}) ASC, "
+            f"d.{name} ASC, d.{key} ASC",
+            (dataset, reference),
+        )
+        results[target] = list(cursor.fetchall())
+    return results["marketing"], results["sectors"]
+
+
+def _dashboard_context(cursor, publication, *, scope="all"):
+    context = {"marketing": [], "sectors": [], "sources": [], "findings": []}
+    if not publication:
+        return context
+    reference = publication["reference_dataset_version_id"]
+    context["marketing"], context["sectors"] = active_dimension_options(cursor, publication, scope=scope)
     cursor.execute("""SELECT sf.original_filename,sf.file_sha256,ds.sheet_name,ds.source_role
         FROM dataset_sources ds JOIN source_files sf USING(source_file_id)
         WHERE ds.dataset_version_id=%s ORDER BY ds.source_role,sf.original_filename""",

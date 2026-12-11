@@ -206,6 +206,84 @@ class ActiveKPIMySQLTests(unittest.TestCase):
         with self.assertRaises(KPIDataError):
             self.kpis()
 
+    def test_dashboard_context_hides_zero_count_and_sorts_fallbacks_last_across_active_services(self):
+        from src.database.concentration_analysis import get_concentration_analysis
+        from src.database.marketing_analysis import get_marketing_analysis
+        from src.database.maturity import get_maturity
+
+        stored = self.portfolio([
+            ("L", "10000000", "8000000", "0", 0, 0),
+            ("M", "20000000", "15000000", "5000000", 1, 1),
+        ])
+        with self.factory() as connection, connection.cursor() as cursor:
+            cursor.execute("UPDATE dim_marketing SET marketing_name='Zaki' WHERE marketing_id=%s", (stored["marketing"][0],))
+            cursor.execute("UPDATE dim_marketing SET marketing_name='Arif' WHERE marketing_id=%s", (stored["marketing"][1],))
+            cursor.execute("UPDATE dim_sektor SET sector_name='Perdagangan' WHERE sector_id=%s", (stored["sectors"][0],))
+            cursor.execute("UPDATE dim_sektor SET sector_name='Agribisnis' WHERE sector_id=%s", (stored["sectors"][1],))
+            # Insert 0-contract unmapped fallback rows ('Belum terpetakan' starts with 'B', before 'Zaki'/'Perdagangan')
+            # plus a 0-contract mapped marketing.
+            cursor.execute(
+                "INSERT INTO dim_marketing (reference_dataset_version_id, marketing_code, marketing_name, mapping_status) "
+                "VALUES (%s, 'UNM_M', 'Belum terpetakan', 'unmapped')",
+                (stored["reference"],),
+            )
+            unmapped_m = cursor.lastrowid
+            cursor.execute(
+                "INSERT INTO dim_marketing (reference_dataset_version_id, marketing_code, marketing_name, mapping_status) "
+                "VALUES (%s, 'ZERO_M', 'Kosong', 'mapped')",
+                (stored["reference"],),
+            )
+            cursor.execute(
+                "INSERT INTO dim_sektor (reference_dataset_version_id, sector_code, sector_name, mapping_status) "
+                "VALUES (%s, 'UNM_S', 'Belum terpetakan', 'unmapped')",
+                (stored["reference"],),
+            )
+            unmapped_s = cursor.lastrowid
+            connection.commit()
+
+        readers = (
+            lambda **kw: get_active_kpis(include_context=True, connection_factory=self.factory, **kw),
+            lambda **kw: get_maturity(connection_factory=self.factory, **kw),
+            lambda **kw: get_concentration_analysis(connection_factory=self.factory, **kw),
+            lambda **kw: get_marketing_analysis(connection_factory=self.factory, **kw),
+        )
+        # 1. Zero-contract options must be hidden; active user filters must NOT shrink dropdown options.
+        for reader in readers:
+            base_ctx = reader()["context"]
+            self.assertEqual([x["label"] for x in base_ctx["marketing"]], ["Arif", "Zaki"])
+            self.assertEqual([x["label"] for x in base_ctx["sectors"]], ["Agribisnis", "Perdagangan"])
+            filtered_ctx = reader(marketing_id=stored["marketing"][0])["context"]
+            self.assertEqual(filtered_ctx["marketing"], base_ctx["marketing"])
+            self.assertEqual(filtered_ctx["sectors"], base_ctx["sectors"])
+
+        # 2. When a contract uses 'Belum terpetakan', it appears strictly at the very bottom across all 4 services.
+        with self.factory() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT account_id, collectibility_id, source_file_id FROM fact_pembiayaan_aktif "
+                "WHERE dataset_version_id=%s LIMIT 1",
+                (stored["dataset"],),
+            )
+            sample = cursor.fetchone()
+            cursor.execute(
+                "INSERT INTO dim_rekening(source_system_code,account_number,public_code) VALUES(%s,%s,%s)",
+                ("TEST", uuid.uuid4().hex, uuid.uuid4().hex),
+            )
+            extra_acc = cursor.lastrowid
+            cursor.execute(
+                "INSERT INTO fact_pembiayaan_aktif(dataset_version_id,account_id,marketing_id,sector_id,"
+                "collectibility_id,original_principal,outstanding_principal,overdue_principal,"
+                "model_input_status,source_file_id,source_sheet,source_row_number) "
+                "VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'ineligible',%s,'SQLRESULT',99)",
+                (stored["dataset"], extra_acc, unmapped_m, unmapped_s, sample["collectibility_id"],
+                 Decimal("5000000"), Decimal("5000000"), Decimal("0"), sample["source_file_id"]),
+            )
+            connection.commit()
+
+        for reader in readers:
+            ctx = reader()["context"]
+            self.assertEqual([x["label"] for x in ctx["marketing"]], ["Arif", "Zaki", "Belum terpetakan"])
+            self.assertEqual([x["label"] for x in ctx["sectors"]], ["Agribisnis", "Perdagangan", "Belum terpetakan"])
+
 
 class FilterValidationTests(unittest.TestCase):
     def test_invalid_ids_are_rejected_before_connecting(self):

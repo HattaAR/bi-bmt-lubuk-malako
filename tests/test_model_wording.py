@@ -45,11 +45,14 @@ class ModelWordingTests(unittest.TestCase):
         with patch.object(ui,'st') as st,patch.object(ui,'dimension_filter'):
             st.columns.side_effect=lambda ratios,**kwargs:[MagicMock() for _ in ratios]
             st.session_state={'monitor_maturity_status':None}
+            ui.render_scopes()
             ui.controls({'marketing':[],'sectors':[],'collectibility':[]},publication=None)
         text=' '.join(str(c.args[0]) for c in st.write.call_args_list)
         for phrase in ('tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet',
-                       'Kontrak Lancar dengan tunggakan juga masuk'):
+                       'Kontrak Lancar dengan tunggakan juga masuk',
+                       'Tunggakan sebagian'):
             self.assertIn(phrase,text)
+        self.assertNotIn('Tunggakan parsial',text)
         caption=' '.join(str(c.args[0]) for c in st.caption.call_args_list)
         self.assertIn('jangan menjumlahkan',caption)
 

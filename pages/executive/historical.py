@@ -20,11 +20,17 @@ with st.container(key='executive_home'),st.container(key='executive_historical_p
     else:
         with st.container(key='historical_filters',border=True):
             columns=st.columns(4,vertical_alignment='bottom')
+            duration_options=result.get('durations',list(DURATIONS))
+            nominal_options=result.get('nominals',list(NOMINALS))
             with columns[0]:
                 if st.session_state.get(KEYS[0]) not in [None,*result['years']]:st.session_state[KEYS[0]]=None;st.rerun()
-                st.selectbox('Tahun realisasi',[None,*result['years']],key=KEYS[0],format_func=lambda y:'Semua tahun' if y is None else str(y),help='Tahun realisasi kontrak awal, bukan tahun penyelesaian.')
-            with columns[1]:st.selectbox('Durasi kontrak',[None,*DURATIONS],format_func=lambda k:DURATIONS.get(k,'Semua durasi'),key=KEYS[1])
-            with columns[2]:st.selectbox('Nominal pembiayaan',[None,*NOMINALS],format_func=lambda k:NOMINALS.get(k,'Semua nominal'),key=KEYS[2])
+                st.selectbox('Tahun realisasi',[None,*result['years']],key=KEYS[0],placeholder='Semua tahun',format_func=lambda y:'Semua tahun' if y is None else str(y),help='Tahun realisasi kontrak awal, bukan tahun penyelesaian.')
+            with columns[1]:
+                if st.session_state.get(KEYS[1]) not in [None,*duration_options]:st.session_state[KEYS[1]]=None;st.rerun()
+                st.selectbox('Durasi kontrak',[None,*duration_options],placeholder='Semua durasi',format_func=lambda k:DURATIONS.get(k,'Semua durasi'),key=KEYS[1])
+            with columns[2]:
+                if st.session_state.get(KEYS[2]) not in [None,*nominal_options]:st.session_state[KEYS[2]]=None;st.rerun()
+                st.selectbox('Nominal pembiayaan',[None,*nominal_options],placeholder='Semua nominal',format_func=lambda k:NOMINALS.get(k,'Semua nominal'),key=KEYS[2])
             with columns[3]:st.button('Reset filter',on_click=reset_historical,icon=':material/restart_alt:',width='stretch')
         if result['status']!='available':st.info('Tidak ada record dengan tanggal valid pada cakupan filter ini. Nilai persentase tidak tersedia.')
         st.html(analysis_html(result))

@@ -3,7 +3,7 @@ from src.auth.ui import page_guard,protected_action
 from src.auth.actions import read_monitoring
 from src.ui.shared.header import page_header
 from src.ui.shared.paths import ROOT
-from src.ui.executive.monitoring import initialize,request_args,controls,render_list,detail_dialog,reset_monitor,load_monitor_styles
+from src.ui.executive.monitoring import initialize,request_args,controls,render_scopes,render_segment_profile,render_list,detail_dialog,reset_monitor_filters,load_monitor_styles
 
 page_guard('executive')
 initialize()
@@ -23,8 +23,10 @@ with st.container(key='executive_home'),st.container(key='executive_monitoring')
         st.page_link(ROOT/'pages/executive/home.py',label='Kembali ke Ringkasan Portofolio')
         st.page_link(ROOT/'pages/executive/concentration.py',label='Kembali ke Konsentrasi Portofolio')
         st.page_link(ROOT/'pages/executive/maturity.py',label='Kembali ke Jatuh Tempo Pembiayaan')
-        st.button('Reset filter',on_click=reset_monitor)
+        st.button('Reset filter',on_click=reset_monitor_filters)
     else:
+        render_scopes()
+        render_segment_profile(result)
         controls(result['context'],publication=result['publication'],maturity=result.get('maturity_scope'),concentration=result.get('concentration_scope'))
         if result['status']=='empty_selection':st.info('Tidak ada pembiayaan pada cakupan filter ini. Ubah pilihan atau reset filter.')
         render_list(result)

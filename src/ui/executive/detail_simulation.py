@@ -3,7 +3,7 @@ import streamlit as st
 from datetime import date
 from src.auth.ui import page_guard,protected_action
 from src.auth.actions import simulate_monitoring_principal
-from src.ui.shared.formatters import rupiah
+from src.ui.executive.monitoring import rupiah_clean
 
 KEYS=dict(monitor_sim_months=12,monitor_sim_start=None,monitor_sim_unit=None,
           monitor_sim_result=None,monitor_sim_context=None)
@@ -31,7 +31,7 @@ def render(context):
     with st.expander('Simulasi pokok',key='monitor_sim_expander',on_change='rerun') as panel:
         if not panel.open:return
         st.caption('Simulasi pokok saja. Jadwal resmi dan akad tetap berlaku.')
-        st.write('Sisa pokok sumber: **'+rupiah(row['outstanding_principal'])+'**')
+        st.write('Sisa pokok sumber: **'+rupiah_clean(row['outstanding_principal'])+'**')
         st.caption('Periode bulanan adalah asumsi skenario.')
         st.selectbox('Periode skenario',[None,'monthly'],key='monitor_sim_unit',
             placeholder='Pilih asumsi periode',
@@ -62,7 +62,7 @@ def render(context):
             from src.ui.executive.motion import stage_attributes
             r=stored['result']
             attributes=stage_attributes(dict(publication=p,filters=dict(signature=current)),'Pemantauan Pembiayaan','detail-simulation-result')
-            st.html('<section class="pm-simulation-result" data-bmt-result-enter '+attributes+'><h3>Hasil simulasi pokok</h3><p>Pembayaran reguler per bulan: <strong>'+rupiah(r['regular_principal'])+'</strong></p><p>Pembayaran terakhir: '+rupiah(r['last_principal'])+' · Total pokok: '+rupiah(r['total_principal'])+'</p></section>')
+            st.html('<section class="pm-simulation-result" data-bmt-result-enter '+attributes+'><h3>Hasil simulasi pokok</h3><p>Pembayaran reguler per bulan: <strong>'+rupiah_clean(r['regular_principal'])+'</strong></p><p>Pembayaran terakhir: '+rupiah_clean(r['last_principal'])+' · Total pokok: '+rupiah_clean(r['total_principal'])+'</p></section>')
             if r['status']=='zero_outstanding':st.info('Sisa pokok nol; pembayaran pokok skenario seluruhnya nol.')
             st.caption('Pembayaran reguler dibulatkan turun ke Rp0,01; sisa dibayar pada periode terakhir. Kalender mengikuti aturan akhir bulan layanan simulasi.')
             with st.expander('Alternatif skenario bulanan'):

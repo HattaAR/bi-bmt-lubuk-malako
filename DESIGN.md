@@ -621,6 +621,29 @@ Jangan mengubah kategori berdasarkan aturan hari yang diasumsikan.
 
 Fokus utama adalah tabel.
 
+Di bawah tab **Perlu Ditinjau**, **Profil tunggakan** memuat tiga kartu yang
+sekaligus menjadi pemilih *toggle* kelompok: **Tunggakan besar**, **Tunggakan
+kecil–menengah**, dan **Tunggakan sebagian**. Setiap kartu menampilkan subjudul
+ringkas 1 baris, nominal tunggakan pokok, jumlah kontrak, dan porsi dari total
+tunggakan setelah pencarian dan filter lain (sebelum filter kelompok). Kartu
+terpilih ditandai dengan border dan latar hijau tipis (`aria-pressed="true"`).
+Mengklik ulang kartu yang sedang aktif atau tombol **Reset filter** melepas
+filter kelompok. Label profil berada di bawah kode pembiayaan dan alasan
+peninjauan tetap di kolom tersendiri.
+
+Bar utama menyediakan pencarian, Marketing, **Filter lainnya**, dan **Reset
+filter**. Popover memuat Sektor, Kolektibilitas, Nominal awal, Tunggakan pokok,
+dan Status jatuh tempo kontrak. Opsi dropdown diisi secara dinamis hanya dari
+nilai yang memiliki minimal satu kontrak pada publikasi dan tab aktif (opsi
+pengaman seperti `Belum terpetakan` / `Tidak diketahui` otomatis tidak tampil
+bila kosong, dan ditempatkan di urutan paling bawah bila ada kontrak terkait).
+Saat minimal satu filter tambahan aktif, tombol menampilkan jumlahnya
+(`Filter lainnya (n)`) dengan aksen warna aktif. Reset berada di luar popover,
+mengosongkan seluruh state & widget popover secara bersih, mempertahankan tab,
+dan kembali ke halaman pertama. Kontrol **Urutkan** berada di header daftar.
+Nominal Rupiah bulat pada tabel dan modal detail ditampilkan bersih tanpa
+akhiran `,00` dengan tetap menjaga pecahan sen non-nol.
+
 Pilihan:
 
 - Perlu Ditinjau.
@@ -661,25 +684,21 @@ yang dibuat hanya untuk mengisi desain.
 
 Susunan:
 
-1. Kembali ke daftar.
-2. Identitas record dan kolektibilitas.
-3. Outstanding dan tunggakan.
-4. Marketing, sektor, dan alasan ditinjau.
-5. Informasi kontrak.
-6. Konteks sumber.
-7. Simulasi pokok dengan periode bulanan yang dipilih sebagai asumsi pengguna.
-8. Kembali ke daftar dengan state pencarian/filter/pagination tetap.
+1. Kode pembiayaan, kolektibilitas, profil tunggakan jika tersedia, dan tanggal posisi.
+2. Kondisi pokok dalam satu ringkasan.
+3. Alasan ditinjau, jika memenuhi kriteria.
+4. Informasi kontrak.
+5. Rincian saldo, setoran tercatat, dan simulasi pokok jika tersedia atau relevan.
+6. Kembali ke daftar dengan pencarian, filter, dan halaman tetap.
 
-Panel skor tidak ditampilkan dalam alur detail operasional.
+Panel skor dan metadata teknis sumber tidak ditampilkan dalam detail operasional.
 
 Informasi kontrak:
 
-- nominal awal;
-- realisasi;
-- tenor tercatat;
-- satuan jika valid;
-- jatuh tempo tercatat;
-- atribut yang relevan.
+- marketing dan sektor;
+- nominal awal dan tanggal realisasi;
+- tenor hanya dengan satuan terverifikasi;
+- tanggal jatuh tempo kontrak dan lama lewat jatuh tempo terhadap tanggal posisi terkonfirmasi.
 
 Jangan menampilkan angsuranke sebagai “angsuran ke-...” sebelum
 anomali dan maknanya diselesaikan.

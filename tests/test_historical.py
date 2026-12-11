@@ -190,3 +190,22 @@ class HistoricalMySQLTests(unittest.TestCase):
             with c.cursor() as cur:
                 cur.execute('SELECT status FROM dataset_versions WHERE dataset_version_id=%s',(stored['dataset_version_id'],));self.assertEqual(cur.fetchone()['status'],'ready')
                 cur.execute('SELECT COUNT(*) AS n FROM dataset_publications WHERE dataset_version_id=%s',(stored['dataset_version_id'],));self.assertEqual(cur.fetchone()['n'],0)
+
+    def test_historical_dropdown_options_only_include_populated_buckets_without_shrinking_on_filter(self):
+        from datetime import date
+        from src.database.historical_analysis import aggregate_historical
+        rows = [
+            dict(realization_date=date(2024, 1, 1), original_principal=Decimal('5000000'),
+                 contract_duration_days=60, eligible=1, target_late=0, completion_delay_days=0, date_issues='[]'),
+            dict(realization_date=date(2025, 1, 1), original_principal=Decimal('80000000'),
+                 contract_duration_days=400, eligible=1, target_late=1, completion_delay_days=10, date_issues='[]'),
+        ]
+        base = aggregate_historical(rows)
+        self.assertEqual(base['years'], [2025, 2024])
+        self.assertEqual(base['durations'], ['90', 'gt365'])
+        self.assertEqual(base['nominals'], ['mikro', 'tinggi'])
+        # Active user filter must NOT narrow dropdown choices so users can freely switch.
+        filtered = aggregate_historical(rows, year=2024, duration='90', nominal='mikro')
+        self.assertEqual(filtered['years'], base['years'])
+        self.assertEqual(filtered['durations'], base['durations'])
+        self.assertEqual(filtered['nominals'], base['nominals'])

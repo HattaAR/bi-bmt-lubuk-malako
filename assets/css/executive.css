@@ -343,6 +343,10 @@ body:has(.st-key-executive_sidebar) {
   min-height:0;
   color:var(--exec-muted);
 }
+.st-key-executive_home .react-aria-ComboBox button[aria-label="Clear value"],
+body:has(.st-key-executive_home) [data-testid="stPopoverBody"] .react-aria-ComboBox button[aria-label="Clear value"] {
+  display:none;
+}
 .st-key-executive_home :is([data-testid="stButton"],[data-testid="stDownloadButton"],[data-testid="stPopover"]) button,
 body:has(.st-key-executive_sidebar) [role="dialog"] button {
   transition:background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
