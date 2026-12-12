@@ -36,17 +36,24 @@ class OperationalSimulationTests(unittest.TestCase):
 
     def test_ui_does_not_invoke_model(self):
         from pathlib import Path
+        from src.auth import actions
         text=(Path(__file__).resolve().parents[1]/'src/ui/executive/monitoring.py').read_text(encoding='utf-8')
         self.assertNotIn('render_model_analysis',text)
-        self.assertNotIn('model_analysis import',text)
+        self.assertNotIn('model_analysis',text)
+        self.assertNotIn('lightgbm',text.lower())
+        self.assertFalse(hasattr(actions,'analyze_monitoring_model'))
 
     def test_research_description_does_not_claim_operational_score(self):
-        from src.ui.executive.methodology import metadata_html
+        from src.ui.executive.methodology import segmentation_html
         from src.services.methodology import public_documentation
-        html=metadata_html(dict(status='verified',scoring_enabled=True))
-        self.assertIn('tidak ditampilkan pada detail operasional',html)
-        self.assertNotIn('aktif hanya pada detail',html)
-        self.assertIn('tidak menampilkan atau memanggil skor model',public_documentation())
+        html=segmentation_html()
+        doc=public_documentation()
+        self.assertIn('K-Means',html)
+        self.assertIn('tidak menentukan kolektibilitas',html)
+        self.assertNotIn('LightGBM',html)
+        self.assertNotIn('LightGBM',doc)
+        self.assertNotIn('Skor model',doc)
+        self.assertIn('tidak memberikan skor atau prediksi pada kontrak aktif',doc)
 
 
 @unittest.skipUnless(os.getenv('BI_BMT_MYSQL_TESTS')=='1','Dedicated synthetic DB only')
@@ -140,23 +147,21 @@ class MonitoringStage2Tests(unittest.TestCase):
         data=self.read();code=data['rows'][0]['financing_code']
         app.session_state['monitor_detail']=code
         app.session_state['monitor_sim_expander']=True
-        with patch('src.auth.actions.analyze_monitoring_model',side_effect=AssertionError('Operational detail must not infer')) as inference:
-            app.run();self.assertFalse(app.exception)
-            app.selectbox(key='monitor_sim_unit').select('monthly').run()
-            app.number_input(key='monitor_sim_months').set_value(3).run()
-            app.date_input(key='monitor_sim_start').set_value(date(2024,1,31)).run()
-            app.button(key='monitor_sim_calculate').click().run()
-            self.assertFalse(app.exception)
-            self.assertIsNotNone(app.session_state['monitor_sim_result'])
-            app.number_input(key='monitor_sim_months').set_value(4).run()
-            self.assertIsNone(app.session_state['monitor_sim_result'])
-            app.button(key='monitor_sim_calculate').click().run()
-            self.assertIsNotNone(app.session_state['monitor_sim_result'])
-            before=(app.session_state['monitor_page'],app.session_state['monitor_sort'])
-            next(b for b in app.button if b.label=='Kembali ke daftar').click().run()
-            self.assertIsNone(app.session_state['monitor_sim_result'])
-            self.assertEqual(before,(app.session_state['monitor_page'],app.session_state['monitor_sort']))
-            inference.assert_not_called()
+        app.run();self.assertFalse(app.exception)
+        app.selectbox(key='monitor_sim_unit').select('monthly').run()
+        app.number_input(key='monitor_sim_months').set_value(3).run()
+        app.date_input(key='monitor_sim_start').set_value(date(2024,1,31)).run()
+        app.button(key='monitor_sim_calculate').click().run()
+        self.assertFalse(app.exception)
+        self.assertIsNotNone(app.session_state['monitor_sim_result'])
+        app.number_input(key='monitor_sim_months').set_value(4).run()
+        self.assertIsNone(app.session_state['monitor_sim_result'])
+        app.button(key='monitor_sim_calculate').click().run()
+        self.assertIsNotNone(app.session_state['monitor_sim_result'])
+        before=(app.session_state['monitor_page'],app.session_state['monitor_sort'])
+        next(b for b in app.button if b.label=='Kembali ke daftar').click().run()
+        self.assertIsNone(app.session_state['monitor_sim_result'])
+        self.assertEqual(before,(app.session_state['monitor_page'],app.session_state['monitor_sort']))
         next(b for b in app.button if b.label=='Keluar').click().run()
         self.assertNotIn(SESSION_KEY,app.session_state)
 

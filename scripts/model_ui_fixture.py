@@ -36,7 +36,7 @@ def prepare():
     if SECRET.exists() or (OUT/'fixture.json').exists():raise ValueError('Refuse fixture overwrite')
     OUT.mkdir(parents=True,exist_ok=True)
     paths=[ROOT/'dev.cmd',ROOT/'requirements.txt',ROOT/'.gitignore',ROOT/'.venv/pyvenv.cfg',
-        *[p for folder in ('data/raw','models/lightgbm_6fitur') for p in (ROOT/folder).rglob('*') if p.is_file()]]
+        *[p for folder in ('data/raw','models/lightgbm_6fitur') if (ROOT/folder).exists() for p in (ROOT/folder).rglob('*') if p.is_file()]]
     hashes={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     if (OUT/'integrity-before.json').exists():
         (OUT/'integrity-first-attempt.json').write_bytes((OUT/'integrity-before.json').read_bytes())
@@ -70,17 +70,7 @@ def prepare():
 def serve():
     from tests.mysql_support import test_database_name
     cfg=json.loads((OUT/'fixture.json').read_text());db=test_database_name(cfg['database'])
-    os.environ['DB_NAME']=db;os.environ['BI_BMT_MODEL_UI_DATABASE']=db;os.environ['BI_BMT_MODEL_UI_ENABLED']='1'
-    from src.services import model_ui
-    from src.services.model_inference import LightGBMInference
-    resource=model_ui.engine
-    model_ui.engine=lambda:LightGBMInference(error='synthetic_failure') if (OUT/'fault-model').exists() else resource()
-    original=LightGBMInference.predict
-    def recorded(self,records):
-        records=list(records)
-        with (OUT/'inference-counts.jsonl').open('a') as log:log.write(json.dumps(dict(records=len(records),dataset=records[0].dataset_id if records else None))+'\n')
-        return original(self,records)
-    LightGBMInference.predict=recorded
+    os.environ['DB_NAME']=db
     from scripts.run_dashboard import create_app,launch_options
     import uvicorn
     app=create_app(port=cfg['port']);holder={};init=uvicorn.Server.__init__;done=threading.Event()

@@ -18,8 +18,7 @@ BaseWeb, sementara `st.segmented_control` mempertahankan kapsul `#EBF0ED` dengan
 label di luar track. *Action dock* tindak lanjut (`Jatuh Tempo`, `Konsentrasi`,
 `Portofolio Marketing`) disusun satu baris horizontal dengan dropdown
 proporsional (`260–340 px`) dan urutan opsi mengikuti peringkat tabel/grafik di
-atasnya. Legenda kurva LightGBM diletakkan pada baris horizontal di bawah
-subjudul grafik, dan `page_header` `Ringkasan Portofolio` diletakkan di atas
+atasnya. `page_header` `Ringkasan Portofolio` diletakkan di atas
 `st.tabs` dengan tautan `Fokus pemeriksaan` sejajar kiri. Tipografi minimum
 ruang kerja pimpinan `≥ 11 px` (caption, lencana, header tabel) dan `≥ 12 px`
 (isi tabel/panduan), kontras elemen nonaktif/pemisah memenuhi WCAG AA
@@ -810,14 +809,9 @@ Susunan:
 3. Tabel pola penyelesaian.
 4. Accordion definisi dan kualitas data.
 
-**Simulasi Cakupan Pemeriksaan** dimulai setelah bagian historis. Bagian
-ini mencantumkan cakupan tetap data uji dan memakai kontrol 5%, 10%, dan 20%
-dengan pilihan awal 10% sebagai contoh tampilan. Ringkasan tiga angka dan
-dua batang horizontal membandingkan kasus tercakup dengan ekspektasi acak
-pada skala yang sama. Penjelasan penyebut dan dampak skor seri berada di
-“Cara membaca hasil”. Batang dan angka memakai controller motion bersama
-dan mengikuti reduced-motion. Pesan kegagalan agregat berada di bagian
-simulasi.
+Halaman **Evaluasi Pembiayaan Selesai** adalah analisis BI deskriptif historis
+murni dari `SQLRESULT.XLS` (tanpa Simulasi Cakupan ataupun prediksi/skor
+LightGBM pada kontrak aktif).
 
 Kelompok hari terlambat pada layanan (bukan kelompok batang 100% durasi kontrak):
 
@@ -902,59 +896,14 @@ dan tidak menggantikan grafik outstanding/NPF.
 
 ## 21. Model & Metodologi
 
-Redesign 31 Oktober 2026: marker `methodology_redesign` memakai shell putih–teal
-dan Inter lokal terbaru. Tiga tab/key yang ada dipertahankan, dengan panduan BI
-ringkas pada awal, tabel definisi yang dapat dicari, penjelasan sumber/tanggal,
-dan status model terpisah dari integrasi. Rincian teknis memakai expander lazy;
-tidak menampilkan path kandidat artefak. Unduhan berisi panduan untuk pimpinan.
-Metrik yang belum terverifikasi ditampilkan —, tanpa angka contoh/pemenang atau
-animasi angka. Kemunculan bagian ringan memakai controller yang sudah ada.
-Lihat docs/MODEL_METHODOLOGY.md untuk sumber bukti, konflik status lama dan tes.
-
-Tiga tab:
-
-### Penggunaan Skor
-
-- Target.
-- Arti skor.
-- Status dan versi model.
-- Batas penggunaan.
-- Cara meninjau skor bersama kondisi aktual.
-
-### Evaluasi Model
-
-Algoritma:
-
-- Decision Tree.
-- Random Forest.
-- XGBoost.
-- LightGBM.
-- SVM.
-
-Metrik:
-
-- Accuracy.
-- Precision.
-- Recall.
-- F1-score.
-- ROC-AUC.
-
-Precision, recall, dan F1 untuk kelas terlambat.
-
-Pisahkan OOF, testing, dan temporal.
-Tampilkan paket fitur, tuning, threshold, dan konteks eksperimen.
-Gunakan artefak aktual, bukan angka desain.
-
-### Data & Definisi
-
-- Peran file 1, SQLRESULT, SQLRESULT1, dan transaksi.
-- Rumus KPI.
-- Unit data.
-- Status tanggal posisi.
-- Ringkasan ETL.
-- Batas pemanfaatan data.
-
-Tidak ada tombol training, deploy, atau pilih pemenang.
+Pembaruan 12 Desember 2026: `Panduan Membaca Dashboard` (marker
+`methodology_redesign`, slug `model-metodologi`) memakai 2 tab:
+`Panduan & Segmentasi` (panduan membaca dashboard + ringkasan & expander lazy
+**Segmentasi Profil Tunggakan K-Means** yang aktif pada `Pemantauan Pembiayaan`)
+dan `Data & Definisi` (tabel definisi indikator yang dapat dicari). Tombol
+`Unduh Panduan` menghasilkan berkas `panduan-dashboard.md` untuk pimpinan tanpa
+referensi LightGBM atau skor prediksi aktif. Tidak ada tombol training, deploy,
+atau pilih pemenang.
 
 ---
 

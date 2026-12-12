@@ -11,8 +11,7 @@ import tempfile
 
 from websockets.asyncio.client import connect
 
-from scripts.check_historical_coverage_browser import free_port, spawn, stop, wait_http
-from scripts.check_login_visual import CDP
+from scripts.check_login_visual import CDP, free_port, spawn, stop, wait_http
 from src.ui.shared.paths import ROOT
 from tests.marketing_stage6_support import install_fixture, synthetic_database
 

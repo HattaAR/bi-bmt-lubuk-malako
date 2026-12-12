@@ -538,7 +538,7 @@ button:not([kind="primary"]):hover:enabled {background:var(--exec-dock);border-c
   gap:14px;
   min-width:0;
 }
-.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-coverage-kpis) {grid-template-columns:repeat(3,minmax(0,1fr));}
+.st-key-executive_home :is(.ca-summary,.mk-summary) {grid-template-columns:repeat(3,minmax(0,1fr));}
 .st-key-executive_home .hi-summary .hi-kpis {grid-template-columns:repeat(4,minmax(0,1fr));}
 .st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) > div {
   display:flex;
@@ -584,7 +584,7 @@ button:not([kind="primary"]):hover:enabled {background:var(--exec-dock);border-c
 }
 @container (width < 460px) {
   .st-key-executive_home .st-key-executive_filters [data-testid="stHorizontalBlock"],
-  .st-key-executive_home :is(.ca-summary,.mk-summary,.hi-summary .hi-kpis,.hi-coverage-kpis) {
+  .st-key-executive_home :is(.ca-summary,.mk-summary,.hi-summary .hi-kpis) {
     grid-template-columns:minmax(0,1fr);
   }
   .st-key-executive_home :is(.st-key-maturity_drilldown,.st-key-concentration_drilldown,.st-key-marketing_drilldown)

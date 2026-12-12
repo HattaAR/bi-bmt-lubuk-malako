@@ -7,7 +7,6 @@ from src.ui.shared.paths import ROOT
 from src.ui.shared.header import page_header
 from src.ui.executive.layout import modern_shell_css
 from src.ui.executive.historical import KEYS,reset_historical,analysis_html
-from src.ui.executive.historical_coverage import render_coverage
 
 page_guard('executive')
 with st.container(key='executive_home'),st.container(key='executive_historical_page'),st.container(key='historical_redesign'):
@@ -34,4 +33,3 @@ with st.container(key='executive_home'),st.container(key='executive_historical_p
             with columns[3]:st.button('Reset filter',on_click=reset_historical,icon=':material/restart_alt:',width='stretch')
         if result['status']!='available':st.info('Tidak ada record dengan tanggal valid pada cakupan filter ini. Nilai persentase tidak tersedia.')
         st.html(analysis_html(result))
-    render_coverage()

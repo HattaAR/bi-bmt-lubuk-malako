@@ -136,6 +136,10 @@ class HistoricalReadTests(unittest.TestCase):
         with patch('src.auth.service.get_connection',self.factory),patch('src.auth.actions.get_connection',self.factory):
             app=AppTest.from_file(str(root/'app.py'),default_timeout=25);app.session_state[SESSION_KEY]=state[SESSION_KEY]
             app.run().switch_page('pages/executive/historical.py').run();self.assertFalse(app.exception)
+            page_html=' '.join(x.value for x in app.get('html'))
+            self.assertNotIn('Simulasi Cakupan',page_html)
+            self.assertNotIn('LightGBM',page_html)
+            self.assertEqual(len(app.segmented_control),0)
             next(s for s in app.selectbox if s.label=='Tahun realisasi').select(2021).run()
             next(s for s in app.selectbox if s.label=='Durasi kontrak').select('90').run()
             next(b for b in app.button if b.label=='Reset filter').click().run()

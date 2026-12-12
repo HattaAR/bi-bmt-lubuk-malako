@@ -138,6 +138,11 @@ class HistoricalMySQLTests(unittest.TestCase):
             establish_session(state,read_principal(user,connection_factory=self.factory))
             app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=25);app.session_state[SESSION_KEY]=state[SESSION_KEY];app.run()
             app.switch_page('pages/executive/historical.py').run();self.assertFalse(app.exception)
+            page_html=' '.join(x.value for x in app.get('html'))
+            self.assertIn('Penyelesaian Menurut Durasi Kontrak',page_html)
+            for removed in ('Simulasi Cakupan','LightGBM','hi-coverage'):
+                self.assertNotIn(removed,page_html)
+            self.assertEqual(len(app.segmented_control),0)
             next(s for s in app.selectbox if s.label=='Tahun realisasi').select(2020).run()
             next(s for s in app.selectbox if s.label=='Durasi kontrak').select('90').run()
             next(s for s in app.selectbox if s.label=='Nominal pembiayaan').select('menengah').run()

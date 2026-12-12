@@ -12,8 +12,7 @@ from unittest.mock import patch
 
 from websockets.asyncio.client import connect
 
-from scripts.check_historical_coverage_browser import free_port, spawn, stop, wait_http
-from scripts.check_login_visual import CDP
+from scripts.check_login_visual import CDP, free_port, spawn, stop, wait_http
 from src.database.history_trends import get_history_trends
 from src.database.trend_comparison import TEST_KPI_DEFINITION, publication_signature
 from src.ui.shared.paths import ROOT

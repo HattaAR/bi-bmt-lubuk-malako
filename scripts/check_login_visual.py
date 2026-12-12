@@ -19,6 +19,38 @@ from urllib.parse import urlparse
 from urllib.request import urlopen
 
 from websockets.asyncio.client import connect
+from src.ui.shared.paths import ROOT
+
+
+def free_port():
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        return listener.getsockname()[1]
+
+
+def wait_http(url, process):
+    for _ in range(200):
+        if process.poll() is not None:
+            raise RuntimeError("The isolated process exited before startup")
+        try:
+            with urlopen(url, timeout=1) as response:
+                return response.read()
+        except OSError:
+            time.sleep(0.1)
+    raise TimeoutError("The isolated process did not become ready")
+
+
+def spawn(args, **kwargs):
+    return subprocess.Popen(
+        args, cwd=ROOT, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kwargs,
+    )
+
+
+def stop(process):
+    if process.poll() is None:
+        process.terminate()
+        process.wait(timeout=10)
 
 
 class CDP:

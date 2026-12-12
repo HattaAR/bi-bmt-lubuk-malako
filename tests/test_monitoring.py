@@ -3,7 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import pymysql
 from streamlit.testing.v1 import AppTest
 from tests.test_active_kpis import ActiveKPIMySQLTests
@@ -12,6 +12,26 @@ from src.auth.service import read_principal
 from src.auth.session import establish_session, SESSION_KEY
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class MonitoringBasisWordingTests(unittest.TestCase):
+    def test_monitoring_basis_explains_lancar_overlap_and_kmeans_profiles(self):
+        from src.ui.executive import monitoring as ui
+        with patch.object(ui, 'st') as st, patch.object(ui, 'dimension_filter'):
+            st.columns.side_effect = lambda ratios, **kwargs: [MagicMock() for _ in ratios]
+            st.session_state = {'monitor_maturity_status': None}
+            ui.render_scopes()
+            ui.controls({'marketing': [], 'sectors': [], 'collectibility': []}, publication=None)
+        text = ' '.join(str(c.args[0]) for c in st.write.call_args_list)
+        for phrase in (
+            'tunggakan pokok positif atau kolektibilitas Kurang Lancar, Diragukan, atau Macet',
+            'Kontrak Lancar dengan tunggakan juga masuk',
+            'Tunggakan sebagian',
+        ):
+            self.assertIn(phrase, text)
+        self.assertNotIn('Tunggakan parsial', text)
+        caption = ' '.join(str(c.args[0]) for c in st.caption.call_args_list)
+        self.assertIn('jangan menjumlahkan', caption)
 
 
 @unittest.skipUnless(os.getenv('BI_BMT_MYSQL_TESTS')=='1', 'Dedicated test DB required')

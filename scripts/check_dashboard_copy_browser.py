@@ -10,8 +10,7 @@ import tempfile
 
 from websockets.asyncio.client import connect
 
-from scripts.check_historical_coverage_browser import free_port, spawn, stop, wait_http
-from scripts.check_login_visual import CDP
+from scripts.check_login_visual import CDP, free_port, spawn, stop, wait_http
 from tests.historical_redesign_data import publish_fixture
 from tests.marketing_stage6_support import synthetic_database
 from tests.maturity_support import install_fixture
@@ -326,16 +325,8 @@ async def check(ws_url, url, users, workbook, *, admin_only=False, reminder_code
             await contains(".hi-chart", "median 8 hari")
             await absent("Rincian Durasi Kontrak")
             await contains(".hi-summary", "Dikecualikan")
-            await contains(".st-key-historical_coverage", "Data uji historis: 742 record", "Tidak memprediksi kontrak aktif.")
-            await capture(f"historis-ke-simulasi-{width}", ".hi-chart")
-            for coverage, selected, late, random, outside in ((5, "38", "25", "14,60", "260"), (10, "75", "48", "28,81", "237"), (20, "149", "91", "57,23", "194")):
-                await click_text(".st-key-historical_coverage_percent button", f"{coverage}%")
-                await wait(f'!!document.querySelector(\'.hi-coverage-result[data-coverage="{coverage}"]\')')
-                await contains(".hi-coverage-result", selected, f"{late} kasus", f"{random} kasus", outside)
-                await contains(".hi-coverage-axis span:last-child", f"{selected} kasus")
-            await click_text(".st-key-historical_coverage_percent button", "10%")
-            await wait('!!document.querySelector(\'.hi-coverage-result[data-coverage="10"]\')')
-            await capture(f"simulasi-{width}", ".hi-coverage-result")
+            await absent("Simulasi Cakupan Pemeriksaan", "LightGBM")
+            await capture(f"historis-{width}", ".hi-chart")
 
             await c.call("Page.navigate", url=url+"/riwayat-tren")
             await wait('!!document.querySelector(".rt-trend-unavailable") && location.pathname!=="/riwayat-tren"')
@@ -351,7 +342,7 @@ async def check(ws_url, url, users, workbook, *, admin_only=False, reminder_code
             await click_text('.st-key-trend_empty button','Lihat Kondisi Saat Ini')
             await contains('.ps-kpis','Kontrak aktif')
             await route("model-metodologi", ".st-key-methodology_tabs")
-            for tab, expected in (("Penggunaan Skor", ".st-key-methodology_status"),
+            for tab, expected in (("Panduan & Segmentasi", ".st-key-methodology_status"),
                                   ("Data & Definisi", ".st-key-methodology_definitions")):
                 await click_text(".st-key-methodology_tabs [role=tab]", tab)
                 await wait(f'!!document.querySelector("{expected}")')

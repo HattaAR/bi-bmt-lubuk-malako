@@ -38,12 +38,6 @@ def serve():
     cfg=json.loads((OUT/'fixture.json').read_text())
     from tests.mysql_support import test_database_name
     os.environ['DB_NAME']=test_database_name(cfg['database'])
-    os.environ['BI_BMT_MODEL_UI_ENABLED']='0'
-    from src.auth import actions
-    def forbidden(*a,**kw):
-        (OUT/'unexpected-model-call').write_text('Operational detail called model service')
-        raise AssertionError('Model must not run in operational detail')
-    actions.analyze_monitoring_model=forbidden
     from scripts.run_dashboard import create_app,launch_options
     create_app(port=cfg['port']).run(config=launch_options(port=cfg['port']))
 
