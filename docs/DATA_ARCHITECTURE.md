@@ -41,11 +41,12 @@ Tidak ada skema/migrasi baru. Tanggal realisasi/jatuh tempo memakai dimensi yang
 sudah disimpan; tidak membaca ulang Excel. Kelompok kalender, pengecualian dan
 predicate drilldown Pemantauan didokumentasikan di [MATURITY.md](MATURITY.md).
 
-**Persiapan atribut angsuran, 15 November 2026:** ekstensi nullable
+**Persiapan atribut angsuran, 15 November 2026 (diterapkan ke `bi_bmt` 13 Desember 2026):** ekstensi nullable
 `fact_pembiayaan_aktif.source_installment_principal DECIMAL(20,2)` dipetakan
 dari `1.XLS.angsuran_pokok` tanpa perhitungan pengganti. Fungsi DDL eksplisit
-`src/database/installment_schema.py` hanya diuji pada database sintetis;
-belum diterapkan/backfill di `bi_bmt`. UI memeriksa ketersediaan kolom secara
+`src/database/installment_schema.py:apply_installment_schema` telah diterapkan
+pada tabel `fact_pembiayaan_aktif` di `bi_bmt` tanpa backfill atau perubahan baris
+publikasi lama (baris lama tetap `NULL`). UI memeriksa ketersediaan kolom secara
 baca-saja dan menampilkan NULL sebagai `—`; tidak menjalankan DDL.
 ETL menyimpan warning jika nilai invalid atau skema belum mendukung penyimpanan.
 Versi terpublikasi tidak diubah. B/M adalah kode sumber belum terpetakan, bukan
@@ -775,6 +776,7 @@ Field utama:
 - financing_subtype_code: nullable.
 - contract_duration_days: nullable.
 - model_input_status.
+- source_installment_principal: DECIMAL(20,2), nullable.
 - source_file_id.
 - source_sheet.
 - source_row_number.

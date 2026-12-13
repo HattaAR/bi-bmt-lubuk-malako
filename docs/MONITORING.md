@@ -61,7 +61,7 @@ dan mencatat `INSTALLMENT_STORAGE_UNAVAILABLE` bila sumber memiliki angsuran.
 Identitas ekstraksi mencakup versi pembacaan atribut opsional; lineage file,
 sheet dan baris tetap disimpan. Rekonsiliasi memeriksa atribut jika kolom ada.
 
-**Belum diterapkan ke produksi.** Langkah operator kelak, dengan izin terpisah:
+**Diterapkan ke `bi_bmt` (13 Desember 2026)** melalui `apply_installment_schema` secara non-destruktif tanpa backfill baris publikasi lama. Langkah operator untuk memuat kandidat baru yang menyimpan angsuran:
 
 1. Backup privat dan tinjau/aplikasikan fungsi ekstensi skema di atas.
    DDL MySQL melakukan autocommit; fungsi tidak melakukan backfill.

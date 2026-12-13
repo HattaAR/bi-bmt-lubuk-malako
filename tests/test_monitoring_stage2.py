@@ -64,9 +64,12 @@ class InstallmentDatabaseTests(CandidateFixture):
         ActiveKPIMySQLTests.setUpClass.__func__(cls)
 
     def test_schema_and_candidate_are_idempotent_and_reconcile(self):
-        from src.database.installment_schema import apply_installment_schema
+        from src.database.installment_schema import apply_installment_schema,has_installment_column
         from src.database.active_candidates import store_candidate,assert_dataset_mutable,CandidateLoadError
         with self.factory() as c:
+            with c.cursor() as q:
+                if has_installment_column(q):
+                    q.execute('ALTER TABLE fact_pembiayaan_aktif DROP COLUMN source_installment_principal')
             self.assertTrue(apply_installment_schema(c));self.assertFalse(apply_installment_schema(c))
             candidate=self.prepare([(2,active_row(angsuran_pokok='15.25')),(3,active_row('0000456',angsuran_pokok='0'))])
             with c.cursor() as q:
@@ -74,6 +77,8 @@ class InstallmentDatabaseTests(CandidateFixture):
                 self.assertTrue(second.reused);self.assertEqual(first.dataset_version_id,second.dataset_version_id)
                 q.execute('SELECT source_installment_principal FROM fact_pembiayaan_aktif WHERE dataset_version_id=%s ORDER BY source_row_number',(first.dataset_version_id,))
                 self.assertEqual([r['source_installment_principal'] for r in q.fetchall()],[Decimal('15.25'),Decimal(0)])
+                q.execute("SELECT COUNT(*) AS n FROM validation_findings WHERE dataset_version_id=%s AND rule_code='INSTALLMENT_STORAGE_UNAVAILABLE'",(first.dataset_version_id,))
+                self.assertEqual(q.fetchone()['n'],0)
                 self.assertEqual(first.reconciliation['totals']['saldo_nominatif'],Decimal('160.10'))
                 q.execute("UPDATE dataset_versions SET status='published' WHERE dataset_version_id=%s",(first.dataset_version_id,))
                 with self.assertRaises(CandidateLoadError):assert_dataset_mutable(q,first.dataset_version_id)
@@ -82,6 +87,31 @@ class InstallmentDatabaseTests(CandidateFixture):
             with c.cursor() as q:
                 q.execute('SELECT COUNT(*) AS n FROM fact_pembiayaan_aktif')
                 self.assertEqual(q.fetchone()['n'],0)
+
+    def test_active_1xls_load_stores_installment_without_storage_warning(self):
+        from src.etl.active_candidate import ACTIVE_FILE,REFERENCE_FILE,prepare_candidate
+        from src.database.installment_schema import apply_installment_schema
+        from src.database.active_candidates import store_candidate
+        if not (ACTIVE_FILE.is_file() and REFERENCE_FILE.is_file()):
+            self.skipTest('Local raw source files not present')
+        candidate=prepare_candidate(ACTIVE_FILE,REFERENCE_FILE)
+        with self.factory() as c:
+            apply_installment_schema(c)
+            with c.cursor() as q:
+                stored=store_candidate(q,candidate)
+                q.execute('''SELECT COUNT(*) AS total,
+                    SUM(source_installment_principal IS NOT NULL) AS populated,
+                    SUM(source_installment_principal > 0) AS positive,
+                    SUM(source_installment_principal = 0) AS zero_val
+                    FROM fact_pembiayaan_aktif WHERE dataset_version_id=%s''',(stored.dataset_version_id,))
+                counts=q.fetchone()
+                self.assertEqual(counts['total'],427)
+                self.assertEqual(int(counts['populated']),427)
+                self.assertEqual(int(counts['positive']),426)
+                self.assertEqual(int(counts['zero_val']),1)
+                q.execute("SELECT COUNT(*) AS n FROM validation_findings WHERE dataset_version_id=%s AND rule_code='INSTALLMENT_STORAGE_UNAVAILABLE'",(stored.dataset_version_id,))
+                self.assertEqual(q.fetchone()['n'],0)
+            c.rollback()
 
 
 
@@ -99,8 +129,12 @@ class MonitoringStage2Tests(unittest.TestCase):
         code=self.read(scope='all')['rows'][0]['financing_code']
         with patch('src.etl.validate_active.read_xls',side_effect=AssertionError('UI may not read Excel')):
             detail=self.read(detail_code=code)['detail']
-        self.assertIsNone(detail['source_installment_principal'])
-        self.assertFalse(detail['installment_storage_available'])
+            self.assertIsNone(detail['source_installment_principal'])
+            self.assertTrue(detail['installment_storage_available'])
+            with patch('src.database.installment_schema.has_installment_column',return_value=False):
+                legacy=self.read(detail_code=code)['detail']
+        self.assertIsNone(legacy['source_installment_principal'])
+        self.assertFalse(legacy['installment_storage_available'])
 
     def test_scoped_simulation_live_guards_and_publication_checks(self):
         from src.auth.actions import simulate_monitoring_principal
@@ -179,9 +213,12 @@ class InstallmentLegacyDatabaseTests(CandidateFixture):
 
     def test_old_schema_records_optional_storage_warning(self):
         from src.database.active_candidates import store_candidate
+        from src.database.installment_schema import has_installment_column
         candidate=self.prepare([(2,active_row(angsuran_pokok='15.25'))])
         with self.factory() as c:
             with c.cursor() as q:
+                if has_installment_column(q):
+                    q.execute('ALTER TABLE fact_pembiayaan_aktif DROP COLUMN source_installment_principal')
                 result=store_candidate(q,candidate)
                 q.execute("SELECT severity FROM validation_findings WHERE dataset_version_id=%s AND rule_code='INSTALLMENT_STORAGE_UNAVAILABLE'",(result.dataset_version_id,))
                 self.assertEqual(q.fetchone(),dict(severity='warning'))
