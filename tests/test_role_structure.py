@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 ROOT=Path(__file__).resolve().parents[1]
-ADMIN=('upload','history')
+ADMIN=('upload','history','users')
 EXECUTIVE=('home','quality','monitoring','maturity','concentration','marketing','historical','simulation','history_trends','methodology')
 
 class RoleStructureTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class RoleStructureTests(unittest.TestCase):
                     self.assertTrue(any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='page_guard' and n.args[0].value==role for n in ast.walk(tree)))
 
     def test_explicit_urls_preserved_for_all_eleven_pages(self):
-        expected={'admin/upload.py':'admin-validasi','admin/history.py':'admin-riwayat','executive/home.py':'pimpinan','executive/quality.py':'kualitas-portofolio','executive/monitoring.py':'pemantauan','executive/concentration.py':'konsentrasi','executive/marketing.py':'portofolio-marketing','executive/historical.py':'analisis-historis','executive/simulation.py':'simulasi-jadwal','executive/history_trends.py':'riwayat-tren','executive/methodology.py':'model-metodologi'}
+        expected={'admin/upload.py':'admin-validasi','admin/history.py':'admin-riwayat','admin/users.py':'admin-pengguna','executive/home.py':'pimpinan','executive/quality.py':'kualitas-portofolio','executive/monitoring.py':'pemantauan','executive/concentration.py':'konsentrasi','executive/marketing.py':'portofolio-marketing','executive/historical.py':'analisis-historis','executive/simulation.py':'simulasi-jadwal','executive/history_trends.py':'riwayat-tren','executive/methodology.py':'model-metodologi'}
         from src.ui.shared.routes import ROUTES,ALIASES
         expected['executive/maturity.py']='jatuh-tempo'
         actual={source:url for role,entries in ROUTES.items() for source,_,url in entries+ALIASES.get(role,[])}

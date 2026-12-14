@@ -1,5 +1,5 @@
-"""Read-only history using the paired referensi desain UI and shared admin shell."""
-from datetime import timedelta
+"""Upload history and controlled publication reactivation using the shared admin shell."""
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from html import escape
 import json
@@ -10,7 +10,11 @@ from src.ui.shared.assets import asset_text
 from src.ui.shared.design import scrollable_table
 from src.ui.shared.header import page_header
 from src.ui.admin import layout as admin
-from src.auth.admin_actions import read_admin_history, read_admin_history_detail
+from src.auth.admin_actions import (
+    reactivate_admin_publication,
+    read_admin_history,
+    read_admin_history_detail,
+)
 from src.auth.ui import page_guard
 
 KINDS={None:'Semua Jenis','active':'Pembiayaan aktif','historical':'Historis selesai','transactions':'Transaksi'}
@@ -43,6 +47,13 @@ def timestamp(value):
     return f'{local.day:02d} {month} {local.year}, {local:%H.%M} WIB'
 
 
+def iso_timestamp(value):
+    if not value or not isinstance(value,str):return 'Belum tercatat'
+    try:parsed=datetime.strptime(value,'%Y-%m-%dT%H:%M:%SZ')
+    except ValueError:return text(value)
+    return timestamp(parsed)
+
+
 def position(row):
     if row['position_date'] is None:return '<span class="ah-chip warning">● Belum diketahui</span>'
     return text(row['position_date'].strftime('%d-%m-%Y'))+('' if row['position_date_status']=='confirmed' else '<small>Belum dikonfirmasi</small>')
@@ -50,19 +61,25 @@ def position(row):
 
 def changed():
     st.session_state['ah_page']=1
-    st.session_state['ah_selected']=None
+    close_detail()
 
 
 def reset():
+    close_detail()
     for key,value in DEFAULTS.items():st.session_state[key]=value
 
 
 def move(delta):
     st.session_state['ah_page']+=delta
+    close_detail()
+
+
+def close_detail():
+    previous=st.session_state.get('ah_selected')
+    if previous is not None:
+        st.session_state.pop(f'ah_rollback_confirm_{previous}',None)
+        st.session_state.pop(f'ah_rollback_reason_{previous}',None)
     st.session_state['ah_selected']=None
-
-
-def close_detail():st.session_state['ah_selected']=None
 
 
 def open_detail():
@@ -127,6 +144,51 @@ def pairs(entries):
     st.html('<dl>'+''.join('<div><dt>'+text(k)+'</dt><dd>'+text(v)+'</dd></div>' for k,v in entries)+'</dl>')
 
 
+def _comparison_card(label, row, *, kind, publication_id=None, target=False):
+    cls = 'ah-compare-card target' if target else 'ah-compare-card'
+    if not row:
+        return (
+            f'<div class="{cls}">'
+            f'<span class="ah-compare-label">{escape(label)}</span>'
+            f'<strong>Belum ada publikasi aktif</strong>'
+            f'<small>Belum ada sumber yang tayang untuk jenis {escape(KINDS[kind])}.</small>'
+            f'</div>'
+        )
+    pub_id = publication_id if publication_id is not None else row.get('publication_id')
+    pos_text = (
+        f"Tanggal posisi: {row['position_date'].strftime('%d-%m-%Y')}"
+        if row.get('position_date') is not None
+        else ('Tanggal posisi: Belum diketahui' if kind == 'active' else f"Publikasi: {timestamp(row.get('published_at'))}")
+    )
+    return (
+        f'<div class="{cls}">'
+        f'<span class="ah-compare-label">{escape(label)}</span>'
+        f'<strong>{text(row.get("report_name"), "Nama laporan belum tercatat")}</strong>'
+        f'<small>Publikasi #{text(pub_id)} · Versi #{text(row.get("dataset_version_id"))}</small>'
+        f'<small>{escape(pos_text)}</small>'
+        f'</div>'
+    )
+
+
+def _reactivation_log_html(entries):
+    items = []
+    for entry in reversed(entries):
+        actor = text(entry.get('reactivated_by_name') or entry.get('reactivated_by'), 'Admin')
+        from_id = entry.get('from_publication_id')
+        to_id = entry.get('to_publication_id')
+        transition = f'Publikasi #{from_id} → #{to_id}' if from_id is not None else f'Diaktifkan ke publikasi #{to_id}'
+        reason = entry.get('reason')
+        reason_html = f'<small>Alasan: {text(reason)}</small>' if reason else ''
+        items.append(
+            '<li>'
+            f'<strong>{escape(iso_timestamp(entry.get("reactivated_at")))}</strong>'
+            f'<span> · oleh {actor} · {escape(transition)}</span>'
+            f'{reason_html}'
+            '</li>'
+        )
+    return '<div class="ah-rollback-log"><h4>Riwayat pengaktifan kembali</h4><ul>' + ''.join(items) + '</ul></div>'
+
+
 @st.dialog('Detail Riwayat Unggahan',width='medium',on_dismiss=close_detail)
 def detail_dialog(identifier):
     page_guard('admin')
@@ -169,13 +231,61 @@ def detail_dialog(identifier):
             pairs([('Penggunaan','Digunakan dashboard' if publication['is_current'] else 'Pernah diterbitkan; bukan sumber dashboard saat ini'),
                    ('Waktu publikasi',timestamp(publication['published_at'])),('Diterbitkan oleh',publication['published_by']),
                    ('ID publikasi',publication['publication_id']),('Publikasi sebelumnya',publication['previous_publication_id']),('Versi kamus',publication['reference_dataset_version_id'])])
+            if publication.get('reactivations'):
+                st.html(_reactivation_log_html(publication['reactivations']))
+            if publication.get('can_reactivate'):
+                current_for_kind=detail['current'].get(row['dataset_kind'])
+                with st.container(key='ah_rollback_panel'):
+                    st.html(
+                        '<div class="ah-rollback-head">'
+                        '<h4>Aktifkan Kembali ke Dashboard</h4>'
+                        '<p>Mengalihkan penunjuk sumber dashboard pimpinan ke publikasi terdahulu ini tanpa menghapus riwayat atau mengubah data tersimpan.</p>'
+                        '</div>'
+                        '<div class="ah-rollback-compare">'
+                        + _comparison_card('Sedang tayang saat ini', current_for_kind, kind=row['dataset_kind'])
+                        + _comparison_card('Akan diaktifkan ke dashboard', row, kind=row['dataset_kind'], publication_id=publication['publication_id'], target=True)
+                        + '</div>'
+                    )
+                    reason=st.text_input(
+                        'Alasan pengaktifan kembali (opsional)',
+                        key=f'ah_rollback_reason_{identifier}',
+                        max_chars=250,
+                        placeholder='Contoh: Mengembalikan versi sebelumnya sambil meninjau unggahan baru',
+                    )
+                    confirmed=st.checkbox(
+                        'Saya telah memeriksa perbandingan versi aktif dan target, serta menyetujui pengalihan dashboard pimpinan ke publikasi ini.',
+                        key=f'ah_rollback_confirm_{identifier}',
+                    )
+                    if st.button(
+                        'Aktifkan Kembali ke Dashboard',
+                        key=f'ah_rollback_submit_{identifier}',
+                        type='primary',
+                        disabled=not confirmed,
+                        icon=':material/history:',
+                    ):
+                        reactivated=admin.call(
+                            reactivate_admin_publication,
+                            publication['publication_id'],
+                            dataset_kind=row['dataset_kind'],
+                            expected_current_publication_id=(
+                                current_for_kind['publication_id'] if current_for_kind else None
+                            ),
+                            confirmed=confirmed,
+                            reason=reason,
+                        )
+                        st.session_state['ah_notice']=(
+                            f"Publikasi #{reactivated['publication_id']} ({reactivated['report_name']}) "
+                            f"berhasil diaktifkan kembali ke dashboard ({KINDS[reactivated['dataset_kind']]})."
+                        )
+                        close_detail()
+                        st.rerun()
         else:st.info('Versi ini belum pernah diterbitkan.')
         with st.expander('Berkas, fingerprint & versi aturan',key='ah_source_details',on_change='rerun') as sources:
             if sources.open:
                 pairs([('Versi dataset',identifier),('Dibuat',timestamp(row['created_at'])),('Skema',row['schema_version']),('Pemetaan',row['mapping_version']),('Validasi',row['validation_rule_version'])])
                 for source in detail['sources']:
                     pairs([('File',source['original_filename']),('Peran sumber',source['source_role']),('Sheet',source['sheet_name']),('Ukuran byte',source['byte_size']),('SHA-256',source['file_sha256']),('Pengunggah',source['uploaded_by'])])
-        st.caption('Baca saja. Hapus, rollback, unduh sumber, dan terbitkan ulang tidak tersedia di halaman ini.')
+        st.caption('Penghapusan versi dan unduh berkas sumber tidak tersedia agar jejak audit tetap utuh. Pengaktifan kembali hanya mengalihkan penunjuk dashboard ke publikasi terdahulu yang valid.')
         if st.button('Tutup Detail',key='ah_close'):
             close_detail()
             st.rerun()
@@ -188,6 +298,7 @@ def render():
         left,right=st.columns([4,1.65],vertical_alignment='top')
         with left:page_header('Riwayat Unggahan')
         with right,st.container(key='ah_new_upload',horizontal=True,horizontal_alignment='right'):st.page_link(ROOT/'pages/admin/upload.py',label='Unggah Data Baru',icon=':material/add:')
+        if st.session_state.get('ah_notice'):st.success(st.session_state.pop('ah_notice'))
         top=st.container()
         filters()
         result=admin.call(read_admin_history,search=st.session_state['ah_search'],kind=st.session_state['ah_kind'],status=st.session_state['ah_status'],sort=st.session_state['ah_sort'],page=st.session_state['ah_page'],page_size=st.session_state['ah_size'])

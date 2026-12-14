@@ -4,6 +4,8 @@ import json
 import re
 from src.database.connection import get_connection
 from src.database.active_portfolio import current_active_publication
+from src.database.publications import REACTIVATABLE_KINDS, parse_reactivation_history
+from src.etl.historical import READABLE_VERSIONS
 
 KINDS=('active','historical','transactions')
 STATUSES=('draft','validating','invalid','ready','published','current','previous')
@@ -152,10 +154,27 @@ def get_upload_detail(dataset_id,*,connection_factory=get_connection):
             WHERE dataset_version_id=%s AND rule_code='RECONCILIATION_PASSED' AND severity='information' ORDER BY finding_id''',(dataset_id,))
         reconciliation=[dict(rule_code=r['rule_code'],summary=_control(r['message']),created_at=r['created_at']) for r in cursor.fetchall()]
         cursor.execute('''SELECT p.publication_id,p.reference_dataset_version_id,p.published_at,p.previous_publication_id,
-            u.display_name AS published_by,cp.publication_id IS NOT NULL AS is_current
+            p.notes,u.display_name AS published_by,cp.publication_id IS NOT NULL AS is_current,
+            r.dataset_kind AS reference_kind,r.status AS reference_status
             FROM dataset_publications p LEFT JOIN app_users u ON u.user_id=p.published_by
+            LEFT JOIN dataset_versions r ON r.dataset_version_id=p.reference_dataset_version_id
             LEFT JOIN current_publications cp ON cp.publication_id=p.publication_id AND cp.dataset_kind=%s
             WHERE p.dataset_version_id=%s''',(version['dataset_kind'],dataset_id))
         publication=cursor.fetchone()
+        if publication is not None:
+            publication['is_current']=bool(publication['is_current'])
+            publication['reactivations']=parse_reactivation_history(publication.pop('notes',None))
+            ref_kind=publication.pop('reference_kind',None)
+            ref_status=publication.pop('reference_status',None)
+            kind=version['dataset_kind']
+            valid_active=(kind=='active' and publication['reference_dataset_version_id'] is not None
+                          and ref_kind=='reference' and ref_status in {'ready','published'})
+            valid_historical=(kind=='historical' and version['validation_rule_version'] in READABLE_VERSIONS)
+            publication['can_reactivate']=(
+                kind in REACTIVATABLE_KINDS
+                and version['status']=='published'
+                and not publication['is_current']
+                and (valid_active or valid_historical)
+            )
         return dict(version=version,sources=sources,findings=findings,finding_counts=counts,
                     reconciliation=reconciliation,publication=publication,current=current,findings_limit=100)

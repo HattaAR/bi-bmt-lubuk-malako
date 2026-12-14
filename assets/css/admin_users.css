@@ -1,0 +1,50 @@
+/* Manajemen Pengguna: scoped white–teal shell matching Riwayat Unggahan. */
+.st-key-admin_users_redesign {container-type:inline-size;container-name:admin-users;gap:20px;min-width:0;}
+.st-key-admin_users_redesign .au-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 0 16px;border-bottom:1px solid var(--adm-border);animation:au-enter 220ms ease-out both;}
+.st-key-admin_users_redesign .au-card {padding:12px 16px;border:1px solid var(--adm-border);border-radius:10px;background:#fff;min-width:0;}
+.st-key-admin_users_redesign .au-card.active {border-color:#b8d7cc;background:#f6fbf9;}
+.st-key-admin_users_redesign .au-card span {display:block;font-size:11px;line-height:16px;font-weight:500;color:var(--adm-muted);}
+.st-key-admin_users_redesign .au-card strong {display:block;margin-top:4px;font-size:24px;line-height:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--adm-text);}
+.st-key-admin_users_redesign .au-card.active strong {color:#145844;}
+.st-key-admin_users_redesign .au-card small {display:block;margin-top:2px;font-size:11px;line-height:16px;color:var(--adm-muted);}
+.st-key-admin_users_redesign .st-key-au_filters {padding:0 0 16px;border-bottom:1px solid var(--adm-border);gap:10px;}
+.st-key-admin_users_redesign [data-testid="stWidgetLabel"] p {font-size:12px;font-weight:500;color:var(--adm-muted);}
+.st-key-admin_users_redesign :is(input,[role="combobox"],button) {font-size:12px;line-height:18px;min-height:34px;}
+.st-key-admin_users_redesign :is([data-testid="stTextInputRootElement"],.react-aria-ComboBox [role="group"]) {background:#fff;border:1px solid var(--adm-border);border-radius:6px;}
+.st-key-admin_users_redesign button {border-radius:6px;padding:6px 12px;box-shadow:none;font-weight:500;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease;}
+.st-key-admin_users_redesign button[kind="primary"] {background:#16776b;border-color:#16776b;color:#fff;}
+.st-key-admin_users_redesign button[kind="primary"]:hover {background:#126357;border-color:#126357;}
+.st-key-admin_users_redesign :is(button,input,[role="combobox"],a):focus-visible {outline:2px solid #16776b!important;outline-offset:3px;}
+.st-key-admin_users_redesign :is([data-testid="stTextInputRootElement"],.react-aria-ComboBox [role="group"]):focus-within {border-color:#16776b;box-shadow:0 0 0 1px #16776b;}
+.st-key-admin_users_redesign .st-key-au_inventory {gap:0;border:1px solid var(--adm-border);border-radius:10px;overflow:hidden;background:#fff;}
+.st-key-admin_users_redesign .au-result-summary {padding:12px 16px;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--adm-border);font-size:12px;line-height:20px;}
+.st-key-admin_users_redesign .au-result-summary strong {font-weight:600;color:var(--adm-text);}
+.st-key-admin_users_redesign .au-result-summary span {color:var(--adm-muted);font-size:11px;}
+.st-key-admin_users_redesign .au-table-head {padding:10px 16px;background:#f6f8f7;border-bottom:1px solid var(--adm-border);display:grid;grid-template-columns:2.4fr 1.1fr 1fr 1.5fr 1.8fr;gap:12px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;color:var(--adm-muted);}
+.st-key-admin_users_redesign [class*="st-key-au_row_"] {padding:12px 16px;border-bottom:1px solid var(--adm-border);gap:0;}
+.st-key-admin_users_redesign [class*="st-key-au_row_"]:last-child {border-bottom:0;}
+.st-key-admin_users_redesign .au-identity strong {display:inline;font-size:13px;line-height:19px;font-weight:600;color:var(--adm-text);}
+.st-key-admin_users_redesign .au-identity small {display:block;font-size:12px;line-height:17px;color:var(--adm-muted);margin-top:2px;}
+.st-key-admin_users_redesign .au-self-tag {display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:#edf7f3;border:1px solid #c6e1d7;color:#145844;font-size:11px;font-weight:500;}
+.st-key-admin_users_redesign .au-chip {display:inline-block;border:1px solid var(--adm-border);border-radius:5px;padding:2px 8px;font-size:11px;line-height:16px;font-weight:500;background:#f6f8f7;color:var(--adm-muted);white-space:nowrap;}
+.st-key-admin_users_redesign .au-chip.admin {background:#edf7f3;border-color:#c6e1d7;color:#145844;}
+.st-key-admin_users_redesign .au-chip.executive {background:#eff6ff;border-color:#bfdbfe;color:#1e40af;}
+.st-key-admin_users_redesign .au-chip.active {background:#edf7f3;border-color:#c6e1d7;color:#166156;}
+.st-key-admin_users_redesign .au-chip.inactive {background:#f3f4f6;border-color:#d1d5db;color:#4b5563;}
+.st-key-admin_users_redesign .au-time {font-size:12px;line-height:18px;color:var(--adm-muted);font-variant-numeric:tabular-nums;}
+.st-key-admin_users_redesign .au-empty {padding:32px 16px;text-align:center;color:var(--adm-muted);font-size:13px;line-height:20px;}
+.st-key-admin_users_redesign .au-governance {padding:10px 0;font-size:12px;line-height:19px;color:var(--adm-muted);}
+.st-key-admin_users_redesign .au-footer {font-size:11px;line-height:17px;text-align:left;color:var(--adm-muted);padding-bottom:12px;}
+body:has(.st-key-admin_users_redesign) [data-testid="stDialog"] > div:has(.st-key-au_dialog) {border:1px solid var(--adm-border);border-radius:12px;box-shadow:0 12px 48px #18232324;animation:au-enter 200ms ease-out both;}
+body:has(.st-key-admin_users_redesign) .st-key-au_dialog {gap:12px;min-width:0;}
+body:has(.st-key-admin_users_redesign) .st-key-au_dialog button[kind="primary"] {background:#16776b;border-color:#16776b;color:#fff;}
+body:has(.st-key-admin_users_redesign) .st-key-au_dialog button[kind="primary"]:hover {background:#126357;border-color:#126357;}
+@container admin-users (max-width:860px) {
+ .st-key-admin_users_redesign .au-summary {grid-template-columns:1fr;}
+ .st-key-admin_users_redesign .au-table-head {display:none;}
+ .st-key-admin_users_redesign .st-key-au_filters [data-testid="stHorizontalBlock"] {flex-wrap:wrap;}
+}
+@keyframes au-enter {from {opacity:.7;translate:0 4px;}to {opacity:1;translate:0 0;}}
+@media(prefers-reduced-motion:reduce) {
+ .st-key-admin_users_redesign *,body:has(.st-key-admin_users_redesign) [data-testid="stDialog"] > div:has(.st-key-au_dialog) {animation:none!important;transition:none!important;}
+}

@@ -8,7 +8,7 @@ from argon2.low_level import Type
 # RFC 9106 low-memory profile; the library generates a fresh random salt.
 _HASHER = PasswordHasher(time_cost=3, memory_cost=65536, parallelism=4,
                          hash_len=32, salt_len=16, type=Type.ID)
-MIN_PASSWORD_LENGTH = 12
+MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_BYTES = 1024
 
 
@@ -24,7 +24,7 @@ def _password_valid(password):
 def hash_password(password):
     """Hash exactly the provided string; never trim or log a password."""
     if not _password_valid(password):
-        raise ValueError("Password minimal 12 karakter, maksimal 1024 byte UTF-8, dan tidak seluruhnya spasi.")
+        raise ValueError("Password minimal 8 karakter, maksimal 1024 byte UTF-8, dan tidak seluruhnya spasi.")
     try:
         return _HASHER.hash(password)
     except HashingError:

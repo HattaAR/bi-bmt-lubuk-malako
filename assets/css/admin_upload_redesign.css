@@ -17,6 +17,17 @@
 .st-key-admin_upload_redesign .adm-kind strong {font-size:13px;}
 .st-key-admin_upload_redesign .adm-kind p {margin-top:3px;}
 .st-key-admin_upload_redesign .adm-kind small {color:#166156;}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button {justify-content:flex-start;text-align:left;padding:12px 14px;border-radius:8px;border:1px solid var(--adm-border);background:#fafbfa;color:var(--adm-text);min-height:68px;align-items:flex-start;transition:background-color 150ms ease,border-color 150ms ease;}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button:hover {background:#f4f8f6;border-color:#9fc4b9;}
+.st-key-admin_upload_redesign :is(.st-key-admin_kind_card_active_selected,.st-key-admin_kind_card_historical_selected) button {border-color:#73a99f;background:#f2faf7;box-shadow:inset 0 0 0 1px #73a99f;}
+.st-key-admin_upload_redesign :is(.st-key-admin_kind_card_active_selected,.st-key-admin_kind_card_historical_selected) [data-testid="stIconMaterial"] {color:#16776b;}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button p:first-child {font-size:13px;font-weight:600;color:var(--adm-text);margin:0;}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button p:last-child {font-size:11px;font-weight:400;color:var(--adm-muted);margin:3px 0 0;}
+.st-key-admin_upload_redesign :is(.st-key-admin_identical_box,.st-key-admin_publish_identical_box) {padding:14px 16px;border:1px solid #e7d19b;border-radius:8px;background:#fffdf6;gap:10px;}
+.st-key-admin_upload_redesign .adm-stats.adm-stats-4 {grid-template-columns:repeat(4,minmax(0,1fr));}
+@container admin-upload (max-width:760px) {
+ .st-key-admin_upload_redesign .adm-stats.adm-stats-4 {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
 .st-key-admin_upload_redesign :is(.st-key-admin_dates_export,.st-key-admin_dates_position) {padding:14px;border-radius:7px;background:#fafbfa;gap:12px;}
 .st-key-admin_upload_redesign [data-testid="stTextInputRootElement"],.st-key-admin_upload_redesign textarea,.st-key-admin_upload_redesign .react-aria-ComboBox [role="group"] {background:#fff;border-color:var(--adm-border);border-radius:6px;}
 .st-key-admin_upload_redesign :is(button,input,[role="combobox"]) {min-height:34px;}

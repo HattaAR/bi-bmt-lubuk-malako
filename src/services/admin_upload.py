@@ -8,6 +8,7 @@ import re
 
 from src.etl.active_candidate import prepare_candidate,CandidateValidationError,fingerprint,Finding
 from src.etl.excel_reader import MAX_UPLOAD_BYTES,check_container,open_book
+from src.etl.historical import prepare_historical
 from src.etl.validate_active import REFERENCE_FILE
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -23,7 +24,7 @@ def safe_filename(name):
     return name
 
 
-def check_upload(name,contents):
+def check_upload(name,contents,*,dataset_kind='active'):
     name=safe_filename(name);check_container(name,contents)
     # Structural validation and formula rejection occur before retaining bytes.
     try:
@@ -31,7 +32,7 @@ def check_upload(name,contents):
         try:
             sheets=book.sheet_names()
             if not sheets:raise ValueError('Workbook tidak memiliki sheet.')
-            if 'SQLRESULT' not in sheets:raise ValueError('Sheet SQLRESULT wajib tersedia untuk pembiayaan aktif.')
+            if 'SQLRESULT' not in sheets:raise ValueError('Sheet SQLRESULT wajib tersedia.')
             book.sheet_by_name('SQLRESULT')
         finally:
             if hasattr(book,'release_resources'):book.release_resources()
@@ -93,11 +94,24 @@ def input_key(name,contents,values):
     return fingerprint(dict(filename=name,sha256=hashlib.sha256(contents).hexdigest(),metadata=values))
 
 
+def normalize_historical_metadata(values):
+    name=_text(values.get('report_name'),'Nama laporan',255)
+    raw_scope=values.get('scope_description')
+    if raw_scope is None or (isinstance(raw_scope,str) and not raw_scope.strip()):
+        scope=''
+    elif not isinstance(raw_scope,str) or len(raw_scope.strip())>2000 or any(ord(c)<32 and c not in '\n\t' for c in raw_scope):
+        raise ValueError('Catatan / cakupan laporan maksimal 2000 karakter.')
+    else:
+        scope=raw_scope.strip()
+    return dict(report_name=name,scope_description=scope)
+
+
 def sync_inputs(state,key):
     flow=state.get('admin_workflow')
     if not flow or flow.get('input_key')!=key:
         state['admin_workflow']=dict(input_key=key,stage=1)
         state['admin_warning_ack']=False;state['admin_publish_ack']=False
+        state['admin_identical_ack']=False;state['admin_publish_identical_ack']=False
     return state['admin_workflow']
 
 
@@ -114,9 +128,17 @@ def stage_file(name,contents,*,storage_root=None):
 
 
 def prepare_upload(name,contents,metadata,*,reference_path=None,storage_root=None):
-    name=check_upload(name,contents)
+    name=check_upload(name,contents,dataset_kind='active')
     active=stage_file(name,contents,storage_root=storage_root)
     # Snapshot trusted configured dictionary; never join its contract rows.
     ref_path=Path(reference_path or os.getenv('BI_BMT_REFERENCE_FILE',REFERENCE_FILE))
     ref=stage_file(ref_path.name,ref_path.read_bytes(),storage_root=storage_root)
     return attach_metadata(prepare_candidate(active,ref),metadata)
+
+
+def prepare_historical_upload(name,contents,metadata,*,storage_root=None):
+    checked_meta=normalize_historical_metadata(metadata)
+    name=check_upload(name,contents,dataset_kind='historical')
+    staged=stage_file(name,contents,storage_root=storage_root)
+    candidate=prepare_historical(staged)
+    return replace(candidate,report_metadata=checked_meta)
