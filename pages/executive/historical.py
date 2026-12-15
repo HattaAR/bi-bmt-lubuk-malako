@@ -29,7 +29,7 @@ with st.container(key='executive_home'),st.container(key='executive_historical_p
                 st.selectbox('Durasi kontrak',[None,*duration_options],placeholder='Semua durasi',format_func=lambda k:DURATIONS.get(k,'Semua durasi'),key=KEYS[1])
             with columns[2]:
                 if st.session_state.get(KEYS[2]) not in [None,*nominal_options]:st.session_state[KEYS[2]]=None;st.rerun()
-                st.selectbox('Nominal pembiayaan',[None,*nominal_options],placeholder='Semua nominal',format_func=lambda k:NOMINALS.get(k,'Semua nominal'),key=KEYS[2])
+                st.selectbox('Nominal pembiayaan',[None,*nominal_options],placeholder='Semua nominal',format_func=lambda k:NOMINALS.get(k,'Semua nominal'),key=KEYS[2],help='Kelompok nominal belum tersedia karena kolom jml_pinjaman kosong pada publikasi ini.' if not nominal_options else None)
             with columns[3]:st.button('Reset filter',on_click=reset_historical,icon=':material/restart_alt:',width='stretch')
         if result['status']!='available':st.info('Tidak ada record dengan tanggal valid pada cakupan filter ini. Nilai persentase tidak tersedia.')
         st.html(analysis_html(result))

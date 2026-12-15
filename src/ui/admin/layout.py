@@ -1,5 +1,6 @@
 """Admin components following the paired referensi desain UI, with native actions."""
 from html import escape
+import json
 from urllib.parse import quote
 import streamlit as st
 import pymysql
@@ -9,22 +10,47 @@ from src.ui.shared.assets import asset_text,asset_uri
 from src.ui.shared.design import workspace_css
 
 WARNING_IMPACT={
- 'POSITION_DATE_UNKNOWN':'BI statis dapat digunakan. Tren posisi dan pengingat berbasis tanggal posisi belum tersedia.',
- 'MATURITY_BEFORE_REALIZATION':'Kontrak dan nominal dipertahankan; jatuh tempo analitik/durasi NULL, input model tidak layak.',
- 'DATE_INVALID':'Tanggal analitik/durasi tidak valid menjadi NULL; nominal tetap dipertahankan.',
- 'GROUP_UNMAPPED':'Kontrak disimpan sebagai belum terpetakan; rincian kelompok perlu ditinjau.',
- 'COLLECTIBILITY_UNKNOWN':'Kategori tidak dianggap Lancar. NPF tidak dapat dinyatakan lengkap.',
- 'OPTIONAL_NUMBER_INVALID':'Atribut opsional menjadi NULL; tidak digunakan untuk analisis/model terkait.',
- 'INSTALLMENT_SEQUENCE_UNVERIFIED':'Urutan angsuran sumber tidak digunakan untuk indikator maupun fitur model.',
- 'MARGIN_ARREARS_ALL_ZERO':'Nilai nol bukan bukti tidak ada tunggakan margin; indikator ini tidak digunakan.',
- 'REFERENCE_VALUE_INVALID':'Pasangan kode/nama kosong atau bukan teks tidak digunakan dalam kamus.',
- 'historical_missing_or_invalid_date':'Record disimpan pada lineage, namun dikecualikan dari rasio keterlambatan dan analisis durasi.',
- 'historical_maturity_before_realization':'Jatuh tempo lebih awal dari realisasi; record dikecualikan dari analisis durasi dan keterlambatan.',
- 'historical_completion_before_realization':'Tanggal selesai lebih awal dari realisasi; record dikecualikan dari analisis durasi dan keterlambatan.',
- 'historical_invalid_nominal':'Nominal tidak valid menjadi NULL; record dikecualikan saat filter kelompok nominal aktif.',
- 'historical_potential_exact_duplicate':'Seluruh baris tetap dipertahankan tanpa penghapusan otomatis; perlu konfirmasi eksplisit BMT sebelum publikasi.',
- 'historical_identical_values_distinct_records':'Baris identik telah dikonfirmasi sebagai pembiayaan berbeda; seluruh record dan lineage dipertahankan.',
+ 'POSITION_DATE_UNKNOWN':'Tanggal posisi belum dikonfirmasi. BI statis tetap dapat digunakan, namun halaman Jatuh Tempo Pembiayaan dan tren posisi belum tersedia. Konfirmasi tanggal posisi di Tahap 1 apabila sudah diketahui resmi dari BMT.',
+ 'MATURITY_BEFORE_REALIZATION':'Tanggal jatuh tempo lebih awal daripada tanggal realisasi sehingga tidak masuk akal secara kontrak. Nominal kontrak tetap dipertahankan, namun tanggal jatuh tempo dan durasi analitik disimpan NULL. Periksa atau perbaiki tanggal di sumber BMT bila diperlukan.',
+ 'DATE_INVALID':'Format tanggal tidak dapat dibaca atau kosong. Nominal kontrak tetap dipertahankan, namun tanggal analitik disimpan NULL sehingga tidak masuk hitungan jatuh tempo/durasi. Periksa format tanggal pada berkas sumber bila diperlukan.',
+ 'GROUP_UNMAPPED':'Kode marketing/sektor belum ada di kamus referensi. Kontrak tetap disimpan dan dikelompokkan sebagai Belum terpetakan agar total portofolio tidak berubah. Perbarui berkas kamus SQLRESULT1 bila ada kode baru.',
+ 'COLLECTIBILITY_UNKNOWN':'Kode kolektibilitas di luar L/KL/D/M. Kategori tidak dianggap Lancar sehingga rasio NPF belum dapat dinyatakan lengkap. Periksa dan perbaiki kode kolektibilitas pada berkas sumber.',
+ 'OPTIONAL_NUMBER_INVALID':'Atribut opsional (sisa margin/margin/tenor) kosong atau bukan angka valid. Nilai disimpan NULL sehingga tidak memengaruhi total pokok, namun dikecualikan pada analisis atribut tersebut. Periksa nilai sumber bila atribut ini diperlukan.',
+ 'INSTALLMENT_PRINCIPAL_INVALID':'Angsuran pokok sumber negatif atau bukan angka valid. Nilai disimpan NULL dan ditampilkan tidak tersedia pada Detail Pembiayaan tanpa mengubah total portofolio. Periksa kolom angsuran_pokok di berkas sumber bila diperlukan.',
+ 'INSTALLMENT_SEQUENCE_UNVERIFIED':'Kolom angsuranke pada sumber memuat anomali dan belum terverifikasi sebagai urutan angsuran resmi. Kolom ini tidak dipakai untuk indikator dashboard. Tidak diperlukan tindakan khusus dari admin.',
+ 'MARGIN_ARREARS_ALL_ZERO':'Seluruh nilai tunggakan_basil bernilai nol pada ekspor sumber. Nilai nol bukan bukti tidak ada tunggakan margin sehingga tidak ditampilkan sebagai indikator. Tidak diperlukan tindakan khusus dari admin.',
+ 'REFERENCE_VALUE_INVALID':'Terdapat baris pasangan kode/nama pada kamus referensi yang kosong atau bukan teks. Baris tersebut dilewati saat membangun kamus agar pemetaan tidak rusak. Rapikan baris kosong/invalid pada sheet SQLRESULT1 bila diperlukan.',
+ 'historical_missing_or_invalid_date':'Tanggal realisasi, jatuh tempo, atau penyelesaian kosong/tidak valid. Record disimpan pada lineage namun dikecualikan otomatis dari rasio keterlambatan dan durasi. Periksa kelengkapan tanggal pada berkas sumber bila diperlukan.',
+ 'historical_maturity_before_realization':'Tanggal jatuh tempo lebih awal daripada tanggal realisasi. Record disimpan pada lineage namun dikecualikan otomatis dari analisis durasi dan keterlambatan. Periksa tanggal pada berkas sumber bila diperlukan.',
+ 'historical_completion_before_realization':'Tanggal penyelesaian lebih awal daripada tanggal realisasi. Record disimpan pada lineage namun dikecualikan otomatis dari analisis durasi dan keterlambatan. Periksa tanggal pada berkas sumber bila diperlukan.',
+ 'historical_invalid_nominal':'Nominal awal (jml_pinjaman) kosong atau tidak valid. Nilai disimpan NULL sehingga record dikecualikan saat filter Kelompok Nominal aktif. Perbaiki nominal pada sumber bila ingin ikut terkelompok.',
+ 'historical_potential_exact_duplicate':'Terdapat baris dengan seluruh kolom bernilai identik tanpa ID kontrak unik. Seluruh baris tetap dipertahankan tanpa penghapusan otomatis. Konfirmasi ke BMT lalu centang kotak konfirmasi baris identik sebelum menerbitkan.',
+ 'historical_identical_values_distinct_records':'Baris identik telah dikonfirmasi BMT sebagai pembiayaan terpisah. Seluruh record dan lineage dipertahankan utuh. Lanjutkan ke pemuatan atau publikasi.',
 }
+
+
+def format_finding_text(f):
+    msg=(f.message or '').strip()
+    if msg.startswith('{'):
+        try:
+            payload=json.loads(msg)
+        except (ValueError,TypeError):
+            payload=None
+        if isinstance(payload,dict):
+            raw_obj=payload.get('raw')
+            raw_val=raw_obj.get('value') if isinstance(raw_obj,dict) else None
+            prefix=''
+            if f.source_row_number:
+                val_text='kosong' if raw_val in (None,'') else f"'{str(raw_val)[:40]}'"
+                prefix=f"Baris Excel {f.source_row_number} ({f.field_name or 'kolom'} = {val_text}): "
+            return prefix+WARNING_IMPACT.get(f.rule_code,payload.get('reason') or 'Atribut tidak valid dan disimpan NULL.')
+    if f.severity=='blocking':
+        return msg or 'Pemeriksaan menemukan masalah penghambat pada berkas atau metadata. Perbaiki sumber lalu jalankan pemeriksaan ulang.'
+    if f.rule_code.startswith('historical_') and msg and not msg.startswith('Nilai sumber dipertahankan'):
+        return msg
+    if f.rule_code in WARNING_IMPACT:
+        return WARNING_IMPACT[f.rule_code]
+    return msg or 'Catatan pemeriksaan.'
 
 
 def icon(kind):
@@ -53,7 +79,7 @@ def admin_sidebar(principal,on_logout,active_title):
         if 'executive' in principal.roles:st.page_link(ROOT/'pages/executive/home.py',label='Ringkasan Portofolio',icon=':material/dashboard:')
         with st.container(key='admin_account'):
             left,right=st.columns([5,1],gap='small',vertical_alignment='center')
-            with left:st.html(f'<div class="adm-profile"><span>{escape(principal.display_name[:2].upper())}</span><div><strong>{escape(principal.display_name)}</strong><small>KSPPS BMT Lubuk Malako</small></div></div>')
+            with left:st.html(f'<div class="adm-profile"><span>{escape(principal.display_name[:2].upper())}</span><div><strong>{escape(principal.display_name)}</strong><small>BMT Lubuk Malako</small></div></div>')
             with right:st.button('Keluar',icon=':material/logout:',on_click=on_logout,help='Keluar dari sistem admin',key='admin_logout')
 
 
@@ -76,6 +102,11 @@ def section_heading(title,kind='file',description=None,badge=None):
 
 def note(text,*,warning=True):
     st.html('<div class="adm-note '+('warning' if warning else '')+'">'+escape(text)+'</div>')
+
+
+def action_hint(text,*,tone='warning'):
+    cls='adm-action-hint '+tone if tone in ('blocking','muted') else 'adm-action-hint'
+    st.html('<p class="'+cls+'" role="status">'+escape(text)+'</p>')
 
 
 def file_summary(candidate):
@@ -106,13 +137,13 @@ def findings_table(findings,*,validated=False,dataset_kind='active'):
     if validated:
         if dataset_kind=='historical':
             passed=[
-                ('Struktur dan kolom wajib','Sheet SQLRESULT memuat tgl_realisasi, tgl_jatuh_tempo, tgl_akhir_trans, dan jml_pinjaman.'),
+                ('Struktur dan kolom wajib','Sheet historis memuat kolom wajib tgl_realisasi, tgl_jatuh_tempo, dan tgl_akhir_trans.'),
                 ('Kelayakan tanggal analitik','Tersedia catatan dengan urutan tanggal valid untuk evaluasi keterlambatan dan durasi akad.'),
                 ('Lineage & proteksi immutability','Seluruh baris sumber disimpan utuh tanpa penghapusan otomatis.'),
             ]
         else:
             passed=[
-                ('Struktur dan kolom wajib','Seluruh kolom wajib sumber aktif dan kamus tersedia.'),
+                ('Struktur dan kolom wajib','Seluruh 9 kolom wajib sumber aktif tersedia dan terpetakan.'),
                 ('Format nominal inti','Nominal awal, outstanding, dan tunggakan pokok valid pada presisi Decimal.'),
                 ('Identitas & keunikan rekening','Pengenal teks dipertahankan; tidak ada rekening berulang setelah normalisasi.'),
             ]
@@ -120,9 +151,36 @@ def findings_table(findings,*,validated=False,dataset_kind='active'):
             rows.append('<tr><td><strong>'+title+'</strong></td><td><span class="adm-status">Lulus</span></td><td>'+text+'</td></tr>')
     labels={'POSITION_DATE_UNKNOWN':'Tanggal posisi laporan','MATURITY_BEFORE_REALIZATION':'Urutan tanggal kontrak',
             'DATE_INVALID':'Format tanggal','GROUP_UNMAPPED':'Pemetaan marketing/sektor','COLLECTIBILITY_UNKNOWN':'Kategori kolektibilitas',
-            'OPTIONAL_NUMBER_INVALID':'Atribut nominal/tenor opsional','INSTALLMENT_SEQUENCE_UNVERIFIED':'Urutan angsuran sumber',
+            'OPTIONAL_NUMBER_INVALID':'Atribut nominal/tenor opsional','INSTALLMENT_PRINCIPAL_INVALID':'Angsuran pokok sumber',
+            'INSTALLMENT_SEQUENCE_UNVERIFIED':'Urutan angsuran sumber',
             'MARGIN_ARREARS_ALL_ZERO':'Tunggakan margin','ACCOUNT_DUPLICATE':'Keunikan rekening','ACCOUNT_INVALID':'Format rekening',
-            'CORE_MONEY_INVALID':'Nominal inti tidak valid','INPUT_INVALID':'Format, sheet, atau metadata sumber',
+            'CORE_MONEY_INVALID':'Nominal inti tidak valid','INPUT_INVALID':'Struktur atau format berkas Excel',
+            'ACTIVE_EMPTY':'Data pembiayaan aktif kosong','REFERENCE_CODE_CONFLICT':'Konflik kode pada kamus referensi',
+            'REFERENCE_LENGTH':'Panjang kode/nama kamus','GROUP_CODE_LENGTH':'Panjang kode kelompok',
+            'COLLECTIBILITY_LENGTH':'Panjang kode kolektibilitas',
+            'ACTIVE_SHEET_FALLBACK':'Toleransi nama sheet aktif','HISTORICAL_SHEET_FALLBACK':'Toleransi nama sheet historis',
+            'REFERENCE_DICTIONARY_FALLBACK_DB':'Kamus referensi (fallback database)',
+            'REFERENCE_DICTIONARY_UNAVAILABLE':'Kamus referensi belum tersedia',
+            'OPTIONAL_COLUMN_MISSING':'Kolom opsional tidak tersedia',
+            'REQUIRED_COLUMN_MISSING':'Kolom wajib tidak ditemukan',
+            'DUPLICATE_CURRENT_PUBLICATION':'Duplikasi data (sedang tayang)',
+            'DUPLICATE_HISTORICAL_PUBLICATION':'Duplikasi data (riwayat publikasi)',
+            'METADATA_REPORT_NAME_INVALID':'Nama laporan pengenal',
+            'METADATA_SCOPE_INVALID':'Cakupan laporan',
+            'POSITION_DATE_INVALID':'Tanggal posisi laporan',
+            'FUTURE_POSITION_DATE':'Tanggal posisi melebihi hari ini',
+            'EXPORT_DATE_INVALID':'Tanggal lengkap ekspor',
+            'FUTURE_EXPORT_DATE':'Waktu ekspor melebihi hari ini',
+            'EXPORT_PERIOD_INCOMPLETE':'Periode ekspor belum lengkap',
+            'EXPORT_PERIOD_INVALID':'Periode ekspor tidak valid',
+            'EXPORT_PERIOD_MISSING':'Waktu ekspor belum diisi',
+            'EXPORT_DATE_MISMATCH':'Bulan/Tahun vs. Tanggal Ekspor tidak cocok',
+            'POSITION_AFTER_EXPORT':'Tanggal posisi melebihi waktu ekspor',
+            'ACTIVE_FUTURE_REALIZATION_DATE':'Tanggal realisasi aktif di masa depan',
+            'ACTIVE_REALIZATION_AFTER_POSITION':'Tanggal realisasi melebihi tanggal posisi',
+            'HISTORICAL_FUTURE_REALIZATION_DATE':'Tanggal realisasi historis di masa depan',
+            'HISTORICAL_FUTURE_COMPLETION_DATE':'Tanggal selesai historis di masa depan',
+            'HISTORICAL_EARLY_PAYOFF_FUTURE_MATURITY':'Pelunasan dipercepat (jatuh tempo masa depan)',
             'HISTORICAL_EMPTY_ROWS':'Baris data historis kosong','HISTORICAL_NO_ELIGIBLE_DATES':'Kelayakan tanggal historis',
             'historical_missing_or_invalid_date':'Tanggal historis tidak lengkap/valid',
             'historical_maturity_before_realization':'Jatuh tempo sebelum realisasi',
@@ -130,15 +188,78 @@ def findings_table(findings,*,validated=False,dataset_kind='active'):
             'historical_invalid_nominal':'Nominal awal historis tidak valid',
             'historical_potential_exact_duplicate':'Baris identik (menunggu konfirmasi BMT)',
             'historical_identical_values_distinct_records':'Baris identik (dikonfirmasi BMT)'}
+    blocking_n=sum(1 for f in findings if f.severity=='blocking')
+    warning_n=sum(1 for f in findings if f.severity=='warning')
+    info_n=sum(1 for f in findings if f.severity=='information')
+    pills=[]
+    if blocking_n:
+        pills.append(f'<span class="adm-pill blocking">● {number(blocking_n)} Penghambat</span>')
+    elif validated:
+        pills.append('<span class="adm-pill good">✓ 0 Penghambat (wajib lulus)</span>')
+    if warning_n:
+        pills.append(f'<span class="adm-pill warning">● {number(warning_n)} Perlu ditinjau</span>')
+    if info_n:
+        pills.append(f'<span class="adm-pill information">● {number(info_n)} Informasi</span>')
+    summary_bar=('<div class="adm-summary-pills" aria-label="Ringkasan status temuan">'+''.join(pills)+'</div>') if pills else ''
     shown=findings[:100]
     for f in shown:
         status='Penghambat' if f.severity=='blocking' else 'Perlu ditinjau' if f.severity=='warning' else 'Informasi'
-        text=WARNING_IMPACT.get(f.rule_code, f.message if f.severity=='blocking' and f.rule_code.startswith('HISTORICAL_') else ('Nilai/struktur tidak memenuhi aturan validasi. Perbaiki sumber dan jalankan pemeriksaan ulang.' if f.severity=='blocking' else f.message))
+        text=format_finding_text(f)
         source=(f'Baris Excel {f.source_row_number} · ' if f.source_row_number else '')+(f.field_name or 'Laporan')
-        rows.append(f'<tr><td><strong title="{escape(f.rule_code)}">{escape(labels.get(f.rule_code,f.rule_code))}</strong><small>{escape(source)}</small></td><td><span class="adm-status {f.severity}">{status}</span></td><td>{escape(text)}</td></tr>')
-    st.html('<div class="adm-table-scroll"><table class="adm-table"><thead><tr><th>Pemeriksaan</th><th>Status</th><th>Temuan & dampak penggunaan</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>')
+        rows.append(f'<tr><td><strong title="{escape(f.rule_code)}">{escape(labels.get(f.rule_code,f.rule_code))}</strong><small>{escape(source)}</small></td><td><span class="adm-status {f.severity}">{status}</span></td><td class="adm-finding-msg">{escape(text)}</td></tr>')
+    st.html(summary_bar+'<div class="adm-table-scroll"><table class="adm-table adm-findings-table"><thead><tr><th>Pemeriksaan</th><th>Status</th><th>Temuan & dampak penggunaan</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>')
     if len(findings)>len(shown):
         st.caption(f'Menampilkan {number(len(shown))} dari {number(len(findings))} temuan rinci; seluruh temuan tetap dicatat saat pemuatan kandidat.')
+
+
+def column_mapping_table(mapping,*,dataset_kind='active'):
+    from src.etl.validate_active import (
+        ACTIVE_OPTIONAL_SPECS,ACTIVE_REQUIRED_SPECS,
+        HISTORICAL_OPTIONAL_SPECS,HISTORICAL_REQUIRED_SPECS,
+    )
+    if not mapping or not mapping.get('rows'):
+        req_specs,opt_specs=(
+            (HISTORICAL_REQUIRED_SPECS,HISTORICAL_OPTIONAL_SPECS)
+            if dataset_kind=='historical'
+            else (ACTIVE_REQUIRED_SPECS,ACTIVE_OPTIONAL_SPECS)
+        )
+        req_list=', '.join(col for col,_,_ in req_specs)
+        opt_list=', '.join(col for col,_,_ in opt_specs)
+        st.caption(f'Kolom wajib inti: {req_list}. Kolom opsional analitik: {opt_list}. Kolom non-analitik/privasi diabaikan otomatis.')
+        return
+    status_meta={
+        'mapped':('Terpetakan',''),
+        'optional_missing':('Opsional Tidak Tersedia (fallback)','warning'),
+        'required_missing':('Wajib Tidak Ditemukan','blocking'),
+    }
+    body=[]
+    counts={'mapped':0,'optional_missing':0,'required_missing':0}
+    for item in mapping['rows']:
+        st_key=item['status']
+        counts[st_key]=counts.get(st_key,0)+1
+        label,cls=status_meta.get(st_key,('Terpetakan',''))
+        tier='Wajib inti' if item['tier']=='required' else 'Opsional analitik'
+        src_header=item['source_header'] or '—'
+        body.append(
+            '<tr>'
+            f'<td><strong>{escape(item["canonical"])}</strong><small>{escape(item["system_field"])}</small></td>'
+            f'<td>{escape(tier)}</td>'
+            f'<td>{escape(src_header)}</td>'
+            f'<td><span class="adm-status {cls}">{escape(label)}</span></td>'
+            f'<td>{escape(item["note"])}</td>'
+            '</tr>'
+        )
+    st.html(
+        '<div class="adm-table-scroll"><table class="adm-table">'
+        '<thead><tr><th>Kolom & Field Sistem</th><th>Kategori</th><th>Header Berkas</th><th>Status</th><th>Keterangan</th></tr></thead>'
+        '<tbody>'+''.join(body)+'</tbody></table></div>'
+    )
+    ignored=mapping.get('ignored_count',0)
+    st.caption(
+        f"Terpetakan: {number(counts['mapped'])} · Opsional fallback (NULL): {number(counts['optional_missing'])} · "
+        f"Wajib tidak ditemukan: {number(counts['required_missing'])} · "
+        f"Kolom non-analitik/privasi diabaikan otomatis: {number(ignored)} kolom."
+    )
 
 
 def preview_table(candidate):

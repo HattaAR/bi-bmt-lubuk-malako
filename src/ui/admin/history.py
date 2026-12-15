@@ -98,12 +98,12 @@ def current_panel(current):
 
 def filters():
     with st.container(key='ah_filters'):
-        columns=st.columns([3.5,1.7,2.1,2.3,1.4],gap='small',vertical_alignment='bottom')
+        columns=st.columns([3.0,1.6,1.9,2.0,1.5],gap='small',vertical_alignment='bottom')
         with columns[0]:st.text_input('Cari nama laporan atau file',key='ah_search',placeholder='Cari nama laporan atau file…',label_visibility='collapsed',icon=':material/search:',max_chars=180,on_change=changed)
         with columns[1]:st.selectbox('Jenis',list(KINDS),format_func=KINDS.get,key='ah_kind',on_change=changed,placeholder='Semua Jenis')
         with columns[2]:st.selectbox('Status',list(STATUSES),format_func=STATUSES.get,key='ah_status',on_change=changed,placeholder='Semua Status')
         with columns[3]:st.selectbox('Urutkan',list(SORTS),format_func=SORTS.get,key='ah_sort',on_change=changed)
-        with columns[4]:st.button('Reset Filter',key='ah_reset',on_click=reset,icon=':material/restart_alt:',width='stretch')
+        with columns[4]:st.button('Reset filter',key='ah_reset',on_click=reset,icon=':material/restart_alt:',width='stretch')
 
 
 def table(result):
@@ -131,13 +131,13 @@ def table(result):
         st.html('<div class="ah-result-summary"><strong>'+number(summary['total'])+' versi dalam hasil filter</strong><span>'+number(summary['ready'])+' siap diterbitkan · '+number(summary['published'])+' terbitan ('+number(summary['current'])+' sedang dipakai) · '+number(summary['invalid'])+' perlu perbaikan</span></div>')
         _TABLE(data={'html':html},key='ah_table',on_open_change=open_detail)
         with st.container(key='ah_toolbar'):
-            a,b,c,d,e=st.columns([3,1.4,1.5,.9,1.5],gap='small')
+            a,b,c,d,e=st.columns([2.8,1.2,1.6,.9,1.6],gap='small',vertical_alignment='center')
             start=(result['page']-1)*result['page_size']+1 if summary['total'] else 0
             with a:st.markdown(f"Menampilkan **{start}–{start+len(rows)-1 if rows else 0} dari {number(summary['total'])}** versi")
             with b:st.selectbox('Baris per halaman',[5,10,25,50],key='ah_size',on_change=changed,label_visibility='collapsed')
-            with c:st.button('Sebelumnya',key='ah_prev',on_click=move,args=(-1,),disabled=result['page']==1)
-            with d:st.markdown(f"**{result['page']} / {result['pages']}**")
-            with e:st.button('Berikutnya',key='ah_next',on_click=move,args=(1,),disabled=result['page']==result['pages'])
+            with c:st.button('Sebelumnya',key='ah_prev',on_click=move,args=(-1,),disabled=result['page']==1,width='stretch')
+            with d:st.markdown(f"<div class='ah-page-indicator'><strong>{result['page']} / {result['pages']}</strong></div>",unsafe_allow_html=True)
+            with e:st.button('Berikutnya',key='ah_next',on_click=move,args=(1,),disabled=result['page']==result['pages'],width='stretch')
 
 
 def pairs(entries):
@@ -256,6 +256,8 @@ def detail_dialog(identifier):
                         'Saya telah memeriksa perbandingan versi aktif dan target, serta menyetujui pengalihan dashboard pimpinan ke publikasi ini.',
                         key=f'ah_rollback_confirm_{identifier}',
                     )
+                    if not confirmed:
+                        admin.action_hint('Tombol Aktifkan Kembali nonaktif: centang kotak persetujuan perbandingan di atas terlebih dahulu.')
                     if st.button(
                         'Aktifkan Kembali ke Dashboard',
                         key=f'ah_rollback_submit_{identifier}',
@@ -295,7 +297,7 @@ def render():
     for key,value in DEFAULTS.items():st.session_state.setdefault(key,value)
     st.html('<style>'+asset_text(ROOT/'assets/css/admin_modern_shell.css')+asset_text(ROOT/'assets/css/admin_history.css')+'</style>')
     with st.container(key='admin_page'),st.container(key='admin_history_page'),st.container(key='admin_history_redesign'):
-        left,right=st.columns([4,1.65],vertical_alignment='top')
+        left,right=st.columns([4,1.8],vertical_alignment='center')
         with left:page_header('Riwayat Unggahan')
         with right,st.container(key='ah_new_upload',horizontal=True,horizontal_alignment='right'):st.page_link(ROOT/'pages/admin/upload.py',label='Unggah Data Baru',icon=':material/add:')
         if st.session_state.get('ah_notice'):st.success(st.session_state.pop('ah_notice'))

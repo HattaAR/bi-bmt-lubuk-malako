@@ -48,7 +48,7 @@ def executive_sidebar(principal, on_logout,active_title='Ringkasan Portofolio'):
         with st.container(key='executive_account'):
             profile, action = st.columns([5,1], vertical_alignment='center', gap='small')
             with profile:
-                st.html(f'<div class="bmt-account"><span class="bmt-avatar">{escape(principal.display_name[:2].upper())}</span><div><strong>{escape(principal.display_name)}</strong><small>Pimpinan BMT Lubuk Malako</small></div></div>')
+                st.html(f'<div class="bmt-account"><span class="bmt-avatar">{escape(principal.display_name[:2].upper())}</span><div><strong>{escape(principal.display_name)}</strong><small>BMT Lubuk Malako</small></div></div>')
             with action:
                 st.button('Keluar', icon=':material/logout:', on_click=on_logout, help='Keluar dari sesi', width='content')
 

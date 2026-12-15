@@ -1,47 +1,51 @@
-/* Unggah & Validasi only. Referensi desain UI: isi tiga tahap, shell putih–teal. */
+/* Unggah & Validasi only. Referensi desain UI: isi tiga tahap, shell putih–zamrud. */
 .st-key-admin_upload_redesign {gap:20px;min-width:0;container-type:inline-size;container-name:admin-upload;}
 .st-key-admin_upload_redesign .adm-stepper {gap:0;padding:0;border-bottom:1px solid var(--adm-border);background:transparent;}
 .st-key-admin_upload_redesign .adm-step {gap:10px;padding:12px 12px 14px 0;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;background:transparent;color:var(--adm-muted);}
 .st-key-admin_upload_redesign .adm-step.active {background:transparent;border-bottom-color:var(--adm-green);color:var(--adm-text);}
-.st-key-admin_upload_redesign .adm-step small {color:var(--adm-muted);font-size:11px;}
-.st-key-admin_upload_redesign .adm-step-number {width:27px;height:27px;background:#edf1ef;color:var(--adm-muted);font-size:11px;}
+.st-key-admin_upload_redesign .adm-step small {color:var(--adm-muted);font-size:11px;line-height:16px;}
+.st-key-admin_upload_redesign .adm-step-number {width:28px;height:28px;background:#edf1ef;color:var(--adm-muted);font-size:11px;}
 .st-key-admin_upload_redesign .adm-step.active .adm-step-number {background:var(--adm-green);color:#fff;}
-.st-key-admin_upload_redesign .adm-step.done .adm-step-number {background:#e4f1ed;color:#166156;}
-.st-key-admin_upload_redesign :is(.st-key-admin_metadata,.st-key-admin_files,.st-key-admin_checks,.st-key-admin_file_summary,.st-key-admin_totals,.st-key-admin_report,.st-key-admin_publish_checks,.st-key-admin_publish_impact) {padding:20px!important;gap:16px;border-radius:10px;box-shadow:none;border-color:var(--adm-border);}
+.st-key-admin_upload_redesign .adm-step.done .adm-step-number {background:#e2eee9;color:#145844;}
+.st-key-admin_upload_redesign :is(.st-key-admin_metadata,.st-key-admin_files,.st-key-admin_checks,.st-key-admin_file_summary,.st-key-admin_totals,.st-key-admin_report,.st-key-admin_publish_checks,.st-key-admin_publish_impact) {padding:20px!important;gap:16px;border-radius:12px;box-shadow:none;border-color:var(--adm-border);}
 .st-key-admin_upload_redesign .adm-section-title {padding-bottom:12px;}
 .st-key-admin_upload_redesign .adm-section-title > div > img {display:none;}
 .st-key-admin_upload_redesign .adm-section-title h2 {font-size:16px;line-height:24px;letter-spacing:-.3px;}
 .st-key-admin_upload_redesign .adm-kind-grid {gap:12px;}
-.st-key-admin_upload_redesign .adm-kind {padding:12px 14px;border-radius:7px;background:#fafbfa;}
-.st-key-admin_upload_redesign .adm-kind.selected {border:1px solid #73a99f;background:#f4faf8;}
+.st-key-admin_upload_redesign .adm-kind {padding:12px 14px;border-radius:8px;background:#fafbfa;}
+.st-key-admin_upload_redesign .adm-kind.selected {border:1px solid #8eb8a9;background:#f4faf8;}
 .st-key-admin_upload_redesign .adm-kind strong {font-size:13px;}
 .st-key-admin_upload_redesign .adm-kind p {margin-top:3px;}
-.st-key-admin_upload_redesign .adm-kind small {color:#166156;}
-.st-key-admin_upload_redesign .st-key-admin_kind_selector button {justify-content:flex-start;text-align:left;padding:12px 14px;border-radius:8px;border:1px solid var(--adm-border);background:#fafbfa;color:var(--adm-text);min-height:68px;align-items:flex-start;transition:background-color 150ms ease,border-color 150ms ease;}
-.st-key-admin_upload_redesign .st-key-admin_kind_selector button:hover {background:#f4f8f6;border-color:#9fc4b9;}
-.st-key-admin_upload_redesign :is(.st-key-admin_kind_card_active_selected,.st-key-admin_kind_card_historical_selected) button {border-color:#73a99f;background:#f2faf7;box-shadow:inset 0 0 0 1px #73a99f;}
-.st-key-admin_upload_redesign :is(.st-key-admin_kind_card_active_selected,.st-key-admin_kind_card_historical_selected) [data-testid="stIconMaterial"] {color:#16776b;}
+.st-key-admin_upload_redesign .adm-kind small {color:#145844;}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button {justify-content:flex-start;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--adm-border);background:#fafbfa;color:var(--adm-text);min-height:72px;align-items:flex-start;transition:background-color 150ms ease,border-color 150ms ease;}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button:hover {background:#f2f7f5;border-color:#9fc4b9;}
+.st-key-admin_upload_redesign :is(.st-key-admin_kind_card_active_selected,.st-key-admin_kind_card_historical_selected) button {border-color:#145844;background:#f2faf7;box-shadow:inset 0 0 0 1px #145844;}
+.st-key-admin_upload_redesign :is(.st-key-admin_kind_card_active_selected,.st-key-admin_kind_card_historical_selected) [data-testid="stIconMaterial"] {color:#145844;}
 .st-key-admin_upload_redesign .st-key-admin_kind_selector button p:first-child {font-size:13px;font-weight:600;color:var(--adm-text);margin:0;}
-.st-key-admin_upload_redesign .st-key-admin_kind_selector button p:last-child {font-size:11px;font-weight:400;color:var(--adm-muted);margin:3px 0 0;}
-.st-key-admin_upload_redesign :is(.st-key-admin_identical_box,.st-key-admin_publish_identical_box) {padding:14px 16px;border:1px solid #e7d19b;border-radius:8px;background:#fffdf6;gap:10px;}
-.st-key-admin_upload_redesign .adm-stats.adm-stats-4 {grid-template-columns:repeat(4,minmax(0,1fr));}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button p:last-child {font-size:11px;line-height:16px;font-weight:400;color:var(--adm-muted);margin:3px 0 0;}
+.st-key-admin_upload_redesign :is(.st-key-admin_identical_box,.st-key-admin_publish_identical_box) {padding:14px 16px;border:1px solid #e7d19b;border-radius:10px;background:#fffdf6;gap:10px;}
+.st-key-admin_upload_redesign .adm-stats.adm-stats-4 {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
 @container admin-upload (max-width:760px) {
  .st-key-admin_upload_redesign .adm-stats.adm-stats-4 {grid-template-columns:repeat(2,minmax(0,1fr));}
 }
-.st-key-admin_upload_redesign :is(.st-key-admin_dates_export,.st-key-admin_dates_position) {padding:14px;border-radius:7px;background:#fafbfa;gap:12px;}
-.st-key-admin_upload_redesign [data-testid="stTextInputRootElement"],.st-key-admin_upload_redesign textarea,.st-key-admin_upload_redesign .react-aria-ComboBox [role="group"] {background:#fff;border-color:var(--adm-border);border-radius:6px;}
-.st-key-admin_upload_redesign :is(button,input,[role="combobox"]) {min-height:34px;}
-.st-key-admin_upload_redesign button {padding:6px 12px;font-weight:500;border-radius:6px;box-shadow:none;}
-.st-key-admin_upload_redesign button[kind="primary"] {background:#16776b;border-color:#16776b;color:#fff;}
-.st-key-admin_upload_redesign button[kind="primary"]:hover {background:#126357;border-color:#126357;}
-.st-key-admin_upload_redesign :is(button,input,textarea,[role="tab"],[role="combobox"]):focus-visible {outline:2px solid #16776b!important;outline-offset:3px;}
-.st-key-admin_upload_redesign :is([data-testid="stTextInputRootElement"],.react-aria-ComboBox [role="group"]):focus-within {border-color:#16776b;box-shadow:0 0 0 1px #16776b;}
-.st-key-admin_upload_redesign [data-testid="stFileUploaderDropzone"] {min-height:112px;border:1px dashed #a9bcb6;padding:18px;background:#fafcfb;border-radius:7px;}
+.st-key-admin_upload_redesign :is(.st-key-admin_dates_export,.st-key-admin_dates_position) {padding:14px;border-radius:10px;background:#fafbfa;gap:12px;}
+.st-key-admin_upload_redesign [data-testid="stTextInputRootElement"],.st-key-admin_upload_redesign textarea,.st-key-admin_upload_redesign .react-aria-ComboBox [role="group"] {background:#fff;border-color:var(--adm-border);border-radius:8px;}
+.st-key-admin_upload_redesign :is(button,input,[role="combobox"]) {min-height:36px;}
+.st-key-admin_upload_redesign button {padding:6px 14px;font-weight:500;border-radius:8px;box-shadow:none;white-space:nowrap;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease;}
+.st-key-admin_upload_redesign .st-key-admin_kind_selector button {white-space:normal;}
+.st-key-admin_upload_redesign button[kind="primary"] {background:#145844;border-color:#145844;color:#fff;font-weight:600;}
+.st-key-admin_upload_redesign button[kind="primary"]:hover:not(:disabled) {background:#0f4736;border-color:#0f4736;}
+.st-key-admin_upload_redesign button[kind="primary"]:disabled {background:#94afa5;border-color:#94afa5;color:#fff;opacity:.75;}
+.st-key-admin_upload_redesign button[kind="secondary"] {background:#fff;border-color:#cbd5d1;color:var(--adm-text);}
+.st-key-admin_upload_redesign button[kind="secondary"]:hover:not(:disabled) {background:#f4f7f5;border-color:#145844;color:#145844;}
+.st-key-admin_upload_redesign :is(button,input,textarea,[role="tab"],[role="combobox"]):focus-visible {outline:2px solid #145844!important;outline-offset:3px;}
+.st-key-admin_upload_redesign :is([data-testid="stTextInputRootElement"],.react-aria-ComboBox [role="group"]):focus-within {border-color:#145844;box-shadow:0 0 0 1px #145844;}
+.st-key-admin_upload_redesign [data-testid="stFileUploaderDropzone"] {min-height:112px;border:1px dashed #9cb5ac;padding:18px;background:#fafcfb;border-radius:10px;}
 .st-key-admin_upload_redesign :is([data-testid="stFileChip"],[data-testid="stFileChip"] div,[data-testid="stFileUploaderDropzoneInstructions"] small,[data-testid="stFileUploader"] [data-testid="stBaseButton-borderlessIcon"]) {color:var(--adm-text);}
-.st-key-admin_upload_redesign .adm-note {padding:12px 14px;font-size:12px;line-height:19px;border-radius:7px;}
+.st-key-admin_upload_redesign .adm-note {padding:12px 14px;font-size:12px;line-height:19px;border-radius:8px;}
 .st-key-admin_upload_redesign .adm-stats {gap:20px;}
 .st-key-admin_upload_redesign .adm-stats strong {font-size:27px;font-weight:600;line-height:35px;font-variant-numeric:tabular-nums;}
-.st-key-admin_upload_redesign .adm-stats .good strong {color:#166156;}
+.st-key-admin_upload_redesign .adm-stats .good strong {color:#145844;}
 .st-key-admin_upload_redesign .adm-stats .blocking strong {color:#b91c1c;}
 .st-key-admin_upload_redesign .adm-stats .warning strong {color:#92400e;}
 .st-key-admin_upload_redesign .adm-report-grid {gap:12px 24px;}
@@ -50,21 +54,39 @@
 @container admin-upload (min-width:900px) {
  .st-key-admin_upload_redesign .adm-report-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
 }
-.st-key-admin_upload_redesign .adm-table th {background:#f6f8f7;font-size:11px;color:var(--adm-muted);letter-spacing:.25px;padding:12px;}
-.st-key-admin_upload_redesign .adm-table td {padding:14px 12px;line-height:20px;}
-.st-key-admin_upload_redesign .adm-table {font-size:12px;}
-.st-key-admin_upload_redesign .adm-status {font-weight:500;}
+.st-key-admin_upload_redesign .st-key-admin_checks [data-baseweb="tab-list"] {background:transparent;border-bottom:1px solid var(--adm-border);gap:20px;}
+.st-key-admin_upload_redesign .st-key-admin_checks [data-baseweb="tab-border"] {display:none;}
+.st-key-admin_upload_redesign .st-key-admin_checks [data-baseweb="tab-highlight"] {background:#145844;height:2px;}
+.st-key-admin_upload_redesign .adm-table {font-size:12px;min-width:0;table-layout:auto;}
+.st-key-admin_upload_redesign .adm-table th {background:#f6f8f7;font-size:11px;color:var(--adm-muted);letter-spacing:.25px;padding:11px 12px;}
+.st-key-admin_upload_redesign .adm-table td {padding:12px;line-height:20px;overflow-wrap:break-word;}
+.st-key-admin_upload_redesign .adm-findings-table th:nth-child(1) {width:26%;}
+.st-key-admin_upload_redesign .adm-findings-table th:nth-child(2) {width:15%;}
+.st-key-admin_upload_redesign .adm-findings-table th:nth-child(3) {width:59%;}
+.st-key-admin_upload_redesign .adm-finding-msg {white-space:normal;overflow-wrap:break-word;word-break:normal;}
+.st-key-admin_upload_redesign .adm-status {font-weight:600;}
 .st-key-admin_upload_redesign .adm-comparison {gap:14px;}
-.st-key-admin_upload_redesign .adm-comparison article {padding:16px;border-radius:7px;}
+.st-key-admin_upload_redesign .adm-comparison article {padding:16px;border-radius:10px;}
 .st-key-admin_upload_redesign .adm-comparison article:last-child {border-color:#a7c9bf;background:#f5faf8;}
-.st-key-admin_upload_redesign .adm-comparison small {color:var(--adm-muted);font-size:10px;letter-spacing:.3px;}
-.st-key-admin_upload_redesign .adm-footer {text-align:left;padding:4px 0 12px;font-size:10px;}
+.st-key-admin_upload_redesign .adm-comparison small {color:var(--adm-muted);font-size:11px;letter-spacing:.25px;}
+.st-key-admin_upload_redesign .adm-footer {text-align:left;padding:4px 0 12px;font-size:11px;}
 /* Native keyed containers preserve DOM on ordinary reruns; no extra JS controller. */
 .st-key-admin_upload_redesign :is(.st-key-admin_metadata,.st-key-admin_file_summary,.st-key-admin_report) {animation:admin-upload-enter 260ms ease-out both;}
 @keyframes admin-upload-enter {from {opacity:.65;translate:0 4px;}to {opacity:1;translate:0 0;}}
-@media(max-width:992px) {
- .st-key-admin_upload_redesign .adm-step {gap:7px;padding-right:8px;}
- .st-key-admin_upload_redesign .adm-step strong {font-size:11px;}
- .st-key-admin_upload_redesign .adm-step small {font-size:10px;line-height:15px;}
+@media(max-width:1024px) {
+ .st-key-admin_upload_redesign .adm-step {gap:8px;padding:10px 8px 12px 0;}
+ .st-key-admin_upload_redesign .adm-step strong {font-size:11.5px;}
+ .st-key-admin_upload_redesign .adm-step small {font-size:11px;line-height:15px;}
+}
+@media(max-width:768px) {
+ .st-key-admin_upload_redesign .adm-stepper {grid-template-columns:1fr;border-bottom:0;gap:6px;}
+ .st-key-admin_upload_redesign .adm-step {padding:10px 12px;border:1px solid var(--adm-border);border-radius:8px;border-bottom:1px solid var(--adm-border);}
+ .st-key-admin_upload_redesign .adm-step.active {border-color:#145844;background:#f4faf8;}
+ .st-key-admin_upload_redesign :is(.st-key-admin_metadata,.st-key-admin_files,.st-key-admin_checks,.st-key-admin_file_summary,.st-key-admin_totals,.st-key-admin_report,.st-key-admin_publish_checks,.st-key-admin_publish_impact) {padding:16px!important;}
+ .st-key-admin_upload_redesign .adm-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+ .st-key-admin_upload_redesign .adm-stats div {border-right:0;padding-right:0;}
+ .st-key-admin_upload_redesign .st-key-admin_action_bar [data-testid="stHorizontalBlock"] {flex-direction:column-reverse;gap:10px;}
+ .st-key-admin_upload_redesign .st-key-admin_action_bar button {width:100%;}
+ .st-key-admin_upload_redesign .adm-findings-table th:nth-child(n) {width:auto;}
 }
 @media(prefers-reduced-motion:reduce) {.st-key-admin_upload_redesign * {animation:none!important;transition:none!important;}}

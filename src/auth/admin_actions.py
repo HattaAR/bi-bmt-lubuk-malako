@@ -3,14 +3,65 @@ from dataclasses import replace
 from src.auth.session import require_role
 from src.database.connection import get_connection
 from src.services.admin_upload import (
+    MetadataValidationError,UploadFormatError,
     prepare_upload,prepare_historical_upload,normalize_metadata,normalize_historical_metadata,
     sync_inputs,input_key,
 )
-from src.etl.active_candidate import CandidateValidationError,Finding
+from src.etl.active_candidate import CandidateValidationError,Finding,active_content_digest
 from src.etl.historical import build_historical_findings,make_admin_identical_rows_decision
+from src.etl.validate_active import MissingRequiredColumnsError
 
 
-def validate_upload(state,name,contents,values,*,dataset_kind='active',**options):
+def _duplicate_finding(match):
+    pub_id=match['publication_id']
+    report=match.get('report_name') or f"Dataset #{match['dataset_version_id']}"
+    if match['scope']=='current':
+        return Finding(
+            'DUPLICATE_CURRENT_PUBLICATION',
+            'blocking',
+            None,
+            None,
+            None,
+            f"Isi data identik dengan versi yang sedang tayang (Publikasi #{pub_id} · {report}). Mengunggah ulang data yang sama persis tidak menghasilkan perubahan pada dashboard. Tidak perlu mengunggah ulang; pilih berkas baru jika memang ada pembaruan data.",
+            'publication',
+        )
+    return Finding(
+        'DUPLICATE_HISTORICAL_PUBLICATION',
+        'blocking',
+        None,
+        None,
+        None,
+        f"Isi data identik dengan versi lama di riwayat (Publikasi #{pub_id} · {report}). Versi ini sudah tersimpan di database sehingga tidak perlu dimuat ulang sebagai duplikat. Gunakan fitur 'Aktifkan Kembali (Rollback)' di halaman Riwayat Unggahan jika ingin menayangkannya kembali.",
+        'publication',
+    )
+
+
+def _friendly_value_error(error,dataset_kind):
+    raw=str(error)
+    if 'nama kolom berulang setelah normalisasi' in raw:
+        return (
+            'Terdapat nama kolom duplikat setelah normalisasi header (misalnya dua kolom dengan nama atau alias yang sama). '
+            'Sistem menolak header ganda agar pemetaan data tidak ambigu. '
+            'Hapus atau ubah salah satu nama kolom duplikat pada baris header Excel lalu unggah ulang.'
+        )
+    if 'tidak ada baris data' in raw or 'kosong' in raw:
+        return (
+            'Sheet yang dibaca kosong atau tidak memiliki baris data di bawah baris header. '
+            'Sistem memerlukan minimal 1 baris data pembiayaan untuk diproses. '
+            'Pastikan berkas ekspor berisi baris data lalu unggah ulang.'
+        )
+    if dataset_kind=='historical':
+        return (
+            'Berkas historis tidak dapat dibaca atau strukturnya tidak sesuai. '
+            'Pastikan berkas Excel (.xls/.xlsx) memuat kolom wajib tgl_realisasi, tgl_jatuh_tempo, dan tgl_akhir_trans tanpa formula, lalu unggah ulang.'
+        )
+    return (
+        'Berkas pembiayaan aktif tidak dapat dibaca atau strukturnya tidak sesuai. '
+        'Pastikan berkas Excel (.xls/.xlsx) memuat 9 kolom wajib aktif tanpa formula dan hanya memiliki 1 sheet (atau sheet bernama SQLRESULT), lalu unggah ulang.'
+    )
+
+
+def validate_upload(state,name,contents,values,*,dataset_kind='active',check_duplicates=True,connection_factory=None,today=None,**options):
     require_role(state,'admin')
     if dataset_kind not in ('active','historical'):
         raise ValueError('Jenis dataset unggahan tidak didukung.')
@@ -20,28 +71,123 @@ def validate_upload(state,name,contents,values,*,dataset_kind='active',**options
     # Input fingerprint includes even invalid metadata so old results cannot survive.
     flow=sync_inputs(state,key)
     flow.clear();flow.update(input_key=key,dataset_kind=dataset_kind,stage=2)
+    if today is not None:
+        flow['today']=today
+    conn_factory=connection_factory or get_connection
+    affected='historical_analysis' if dataset_kind=='historical' else 'etl_active'
     if dataset_kind=='historical':
         try:
-            metadata=normalize_historical_metadata(values)
-            candidate=prepare_historical_upload(name,contents,metadata,**options)
-            findings=build_historical_findings(candidate)
+            metadata=normalize_historical_metadata(values,today=today)
+            candidate=prepare_historical_upload(name,contents,metadata,today=today,**options)
+            findings=list(build_historical_findings(candidate,today=today))
             has_blocking=any(f.severity=='blocking' for f in findings)
-        except (ValueError,OSError):
+        except MetadataValidationError as error:
+            flow.update(
+                valid=False,
+                findings=[
+                    Finding(item['rule_code'],'blocking',None,None,item['field'],item['message'],affected)
+                    for item in error.errors
+                ],
+            )
+        except UploadFormatError as error:
+            flow.update(
+                valid=False,
+                findings=[Finding(error.rule_code,'blocking',None,None,error.field_name,str(error),affected)],
+            )
+        except MissingRequiredColumnsError as error:
+            missing_list=', '.join(error.missing_columns)
+            flow.update(
+                valid=False,
+                column_mapping=error.column_mapping,
+                findings=[Finding(
+                    'REQUIRED_COLUMN_MISSING','blocking',None,None,missing_list,
+                    f"Kolom wajib historis tidak ditemukan pada sheet '{error.sheet_name}': {missing_list}. Ketiga kolom tanggal wajib diperlukan untuk menilai keterlambatan dan durasi akad. Lengkapi atau perbaiki nama kolom tersebut pada berkas Excel lalu unggah ulang.",
+                    affected,
+                )],
+            )
+        except ValueError as error:
+            flow.update(valid=False,findings=[Finding('INPUT_INVALID','blocking',None,None,None,_friendly_value_error(error,'historical'),affected)])
+        except OSError:
             flow.update(valid=False,findings=[Finding('INPUT_INVALID','blocking',None,None,None,
-                'Berkas historis atau metadata tidak valid. Pastikan sheet SQLRESULT memuat kolom tgl_realisasi, tgl_jatuh_tempo, tgl_akhir_trans, dan jml_pinjaman tanpa formula.','historical_analysis')])
+                'Berkas historis gagal dibaca oleh sistem penyimpanan sementara. Coba simpan ulang berkas Excel dan unggah kembali.',affected)])
         else:
-            flow.update(valid=not has_blocking,candidate=candidate,findings=findings)
+            if check_duplicates and not has_blocking:
+                from src.database.upload_duplicates import find_duplicate_publication
+                duplicate=find_duplicate_publication(
+                    'historical',
+                    file_sha256=candidate.source.sha256,
+                    content_sha256=candidate.content_sha256,
+                    connection_factory=conn_factory,
+                )
+                if duplicate:
+                    findings.insert(0,_duplicate_finding(duplicate))
+                    has_blocking=True
+            flow.update(
+                valid=not has_blocking,
+                candidate=candidate,
+                column_mapping=candidate.column_mapping,
+                findings=findings,
+            )
     else:
         try:
-            metadata=normalize_metadata(values)
-            candidate=prepare_upload(name,contents,metadata,**options)
+            metadata=normalize_metadata(values,today=today)
+            candidate=prepare_upload(name,contents,metadata,connection_factory=conn_factory,today=today,**options)
+        except MetadataValidationError as error:
+            flow.update(
+                valid=False,
+                findings=[
+                    Finding(item['rule_code'],'blocking',None,None,item['field'],item['message'],affected)
+                    for item in error.errors
+                ],
+            )
+        except UploadFormatError as error:
+            flow.update(
+                valid=False,
+                findings=[Finding(error.rule_code,'blocking',None,None,error.field_name,str(error),affected)],
+            )
+        except MissingRequiredColumnsError as error:
+            missing_list=', '.join(error.missing_columns)
+            flow.update(
+                valid=False,
+                column_mapping=error.column_mapping,
+                findings=[Finding(
+                    'REQUIRED_COLUMN_MISSING','blocking',None,None,missing_list,
+                    f"Kolom wajib pembiayaan aktif tidak ditemukan pada sheet '{error.sheet_name}': {missing_list}. Seluruh 9 kolom wajib diperlukan untuk perhitungan KPI, NPF, dan segmentasi. Lengkapi atau perbaiki nama kolom tersebut pada berkas Excel lalu unggah ulang.",
+                    affected,
+                )],
+            )
         except CandidateValidationError as error:
-            flow.update(valid=False,findings=list(error.findings) or [Finding('INPUT_INVALID','blocking',None,None,None,'Struktur/nilai sumber tidak valid.','etl_active')])
-        except (ValueError,OSError):
+            flow.update(
+                valid=False,
+                column_mapping=getattr(error,'column_mapping',None),
+                findings=list(error.findings) or [Finding('INPUT_INVALID','blocking',None,None,None,str(error),affected)],
+            )
+        except ValueError as error:
+            flow.update(valid=False,findings=[Finding('INPUT_INVALID','blocking',None,None,None,_friendly_value_error(error,'active'),affected)])
+        except OSError:
             flow.update(valid=False,findings=[Finding('INPUT_INVALID','blocking',None,None,None,
-                'Berkas, sheet, metadata, atau kamus tidak dapat divalidasi. Periksa format, kolom wajib dan isian laporan.','etl_active')])
+                'Berkas pembiayaan aktif gagal dibaca oleh sistem penyimpanan sementara. Coba simpan ulang berkas Excel dan unggah kembali.',affected)])
         else:
-            flow.update(valid=True,candidate=candidate,findings=candidate.findings)
+            findings=list(candidate.findings)
+            has_blocking=any(f.severity=='blocking' for f in findings)
+            if check_duplicates and not has_blocking:
+                from src.database.upload_duplicates import find_duplicate_publication
+                duplicate=find_duplicate_publication(
+                    'active',
+                    file_sha256=candidate.active_source.sha256,
+                    content_sha256=candidate.content_sha256,
+                    core_content_sha256=active_content_digest(candidate.rows,include_installment=False),
+                    connection_factory=conn_factory,
+                )
+                if duplicate:
+                    findings.insert(0,_duplicate_finding(duplicate))
+                    has_blocking=True
+            flow.update(
+                valid=not has_blocking,
+                candidate=candidate,
+                column_mapping=candidate.column_mapping,
+                findings=findings,
+            )
     require_role(state,'admin')
     return flow
 
@@ -72,10 +218,11 @@ def load_upload(state,*,warnings_acknowledged=False,identical_rows_confirmed=Fal
             )
             candidate=replace(candidate,admin_identical_decision=decision)
             flow['candidate']=candidate
-            flow['findings']=build_historical_findings(candidate)
+            flow['findings']=build_historical_findings(candidate,today=flow.get('today'))
         from src.database.historical import load_historical
         result=load_historical(candidate,admin_id=principal.user_id,
-                               connection_factory=connection_factory or get_connection)
+                               connection_factory=connection_factory or get_connection,
+                               today=flow.get('today'))
     else:
         from src.database.active_candidates import load_candidate
         result=load_candidate(flow['candidate'],admin_user_id=principal.user_id,

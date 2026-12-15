@@ -12,6 +12,9 @@ import uuid
 from tests.mysql_support import create_test_database,get_test_connection
 from tests import test_auth_mysql as authfixtures
 from tests.test_admin_upload import workbook_bytes,reference_bytes,metadata
+from tests.test_active_candidate import active_row
+from openpyxl import Workbook
+from io import BytesIO
 from src.auth.session import establish_session,AccessDenied,AuthenticationRequired
 from src.auth.service import read_principal
 
@@ -109,11 +112,17 @@ class AdminUploadMySQLTests(unittest.TestCase):
             with self.assertRaises(ValueError):publish_upload(self.state,confirmed=True)
         self.assertEqual(self.current(),old)
 
+    def _distinct_workbook(self, outstanding):
+        row={k:v.value for k,v in active_row(saldo_nominatif=outstanding,tgl_jatuh_tempo='25-Jun-85').items()}
+        book=Workbook();sheet=book.active;sheet.title='SQLRESULT'
+        sheet.append(list(row));sheet.append(list(row.values()))
+        buf=BytesIO();book.save(buf);return buf.getvalue()
+
     def test_stale_preview_and_changed_source_are_rejected(self):
         from src.auth.admin_actions import load_upload,preview_upload,publish_upload
-        self.validate();load_upload(self.state,warnings_acknowledged=True);preview_upload(self.state)
+        self.validate(self._distinct_workbook('81.05'));load_upload(self.state,warnings_acknowledged=True);preview_upload(self.state)
         original=self.state['admin_workflow'].copy()
-        self.validate();load_upload(self.state,warnings_acknowledged=True);preview_upload(self.state);latest=publish_upload(self.state,confirmed=True)
+        self.validate(self._distinct_workbook('82.05'));load_upload(self.state,warnings_acknowledged=True);preview_upload(self.state);latest=publish_upload(self.state,confirmed=True)
         self.state['admin_workflow']=original
         with self.assertRaises(ValueError):publish_upload(self.state,confirmed=True)
         self.assertEqual(self.current(),latest['publication_id'])

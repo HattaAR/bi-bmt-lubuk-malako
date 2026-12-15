@@ -179,13 +179,13 @@ async def check(ws_url, url, users, workbook, *, admin_only=False, reminder_code
             await contains(".ps-kpis", "Kontrak aktif", "Sisa pokok pembiayaan", "Tunggakan pokok")
             assert await c.evaluate('document.querySelectorAll(".ps-kpi").length===3 && !document.querySelector(".ps-kpi p")')
             await absent("Seluruh angka mengikuti", "Jumlah kontrak dan sisa pokok dibaca bersama", "Porsi terhadap total ", "Kontrak menunggak dan KL/D/M dapat beririsan")
-            await contains(".ps-composition", "Komposisi kolektibilitas", "Batas umum NPF 5,00%")
+            await contains(".ps-composition", "Komposisi kolektibilitas", "Acuan pemantauan NPF 5%")
             await capture(f"ringkasan-{width}", ".ps-kpis")
             await capture(f"fokus-pemeriksaan-{width}", ".st-key-summary_focus")
 
             if INDICATORS:
                 await contains(".ps-kpis", "0,79% dari sisa pokok")
-                await contains(".ps-ring-context", "Batas umum NPF 5,00%", "Melewati batas:")
+                await contains(".ps-ring-context", "Acuan pemantauan NPF 5%", "Melewati batas:")
                 await contains(".ps-ring-badge", "Waspada (> 5%)")
                 await contains(".st-key-summary_focus", "1 kontrak Lancar yang menunggak", "13 kontrak KL/D/M",
                                "14 kontrak unik Perlu Ditinjau")

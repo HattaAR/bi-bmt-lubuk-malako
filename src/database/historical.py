@@ -5,8 +5,8 @@ from src.database.connection import get_connection
 from src.database.active_candidates import active_write_transaction,_insert,_source_id
 from src.database.publication_checks import PublicationError,require_admin
 from src.etl.historical import (
-    VERSION,historical_digest,HistoricalCandidate,identical_rows_decision,
-    is_valid_admin_identical_rows_decision,
+    VERSION,check_historical_row_dates,historical_content_digest,historical_digest,
+    HistoricalCandidate,identical_rows_decision,is_valid_admin_identical_rows_decision,
 )
 
 _UNSPECIFIED=object()
@@ -96,8 +96,11 @@ def _find_existing_historical(cursor,candidate,report_name):
     return matched
 
 
-def load_historical(candidate,*,admin_id=None,connection_factory=get_connection):
+def load_historical(candidate,*,admin_id=None,connection_factory=get_connection,today=None):
     candidate.verify_source()
+    date_blockers=[f for f in check_historical_row_dates(candidate.rows,today=today) if f.severity=='blocking']
+    if date_blockers:
+        raise ValueError(date_blockers[0].message)
     with active_write_transaction(connection_factory=connection_factory) as cursor:
         require_admin(cursor,admin_id,lock=True)
         require_historical_storage(cursor)
@@ -119,14 +122,22 @@ def load_historical(candidate,*,admin_id=None,connection_factory=get_connection)
         audit=candidate.audit
         identical={line for group in audit['duplicate_groups'] for line in group}
         identical_rule=('identical_values_distinct_records' if audit['identical_rows_decision'] else 'potential_exact_duplicate')
+        missing_opt_specs=getattr(candidate,'missing_optional_columns',())
+        missing_opt_cols={col for col,_ in missing_opt_specs}
         findings=[]
+        for col,_note in missing_opt_specs:
+            findings.append(dict(source_row_number=None,rule_code='OPTIONAL_COLUMN_MISSING',severity='warning'))
         for row in candidate.rows:
-            rules=row['date_issues']+(['invalid_nominal'] if row['original_principal'] is None else [])
+            rules=row['date_issues']+(['invalid_nominal'] if (row['original_principal'] is None and 'jml_pinjaman' not in missing_opt_cols) else [])
             if row['source_row_number'] in identical:rules=rules+[identical_rule]
             findings.extend(dict(source_row_number=row['source_row_number'],rule_code='historical_'+rule,severity='warning') for rule in rules)
-        findings.sort(key=lambda r:(r['source_row_number'],r['rule_code']))
-        manifest=dict(summary,audit=audit,facts_sha256=historical_digest(candidate.rows),findings=findings,
+        findings.sort(key=lambda r:(r['source_row_number'] is not None,r['source_row_number'] or 0,r['rule_code']))
+        content_sha256=getattr(candidate,'content_sha256','') or historical_content_digest(candidate.rows)
+        manifest=dict(summary,audit=audit,facts_sha256=historical_digest(candidate.rows),
+                      content_sha256=content_sha256,findings=findings,
                       source=dict(candidate.source.identity(),byte_size=candidate.source.byte_size))
+        if getattr(candidate,'sheet_fallback',False):
+            manifest['sheet_fallback']=True
         if candidate.report_metadata:
             manifest['candidate_key']=candidate.key
             manifest['report_metadata']=candidate.report_metadata
@@ -145,6 +156,8 @@ def load_historical(candidate,*,admin_id=None,connection_factory=get_connection)
                     message='Catatan audit: BMT mengonfirmasi pembiayaan berbeda dengan nilai identik. Semua record dan lineage dipertahankan; ID kontrak sumber tidak tersedia.'
             elif finding['rule_code']=='historical_potential_exact_duplicate':
                 message='Dugaan baris identik; seluruh record dipertahankan. Identitas kontrak belum terverifikasi; menunggu keputusan BMT.'
+            elif finding['rule_code']=='OPTIONAL_COLUMN_MISSING':
+                message='Kolom opsional jml_pinjaman tidak ditemukan pada berkas; disimpan NULL dan filter Kelompok Nominal tidak aktif.'
             else:message='Nilai sumber dipertahankan; lihat lineage fakta.'
             _insert(cursor,'validation_findings',dict(dataset_version_id=dataset,source_file_id=source_id,**finding,
                 message=message,affected_function='historical_analysis'))

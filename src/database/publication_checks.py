@@ -114,21 +114,65 @@ def validate_for_publication(cursor, version, reference, *, lock=False):
     if len(source_rows) != 2 or set(sources) != {"active_primary", "reference_dictionary"}:
         raise PublicationError("SOURCES_INVALID", "Sumber utama/referensi kandidat tidak lengkap atau ambigu.")
     active, ref = sources["active_primary"], sources["reference_dictionary"]
+    scope = json.loads(version["scope_description"]) if version.get("scope_description") else {}
+    ref_mode = scope.get("reference_mode", "file")
     try:
-        prepared = prepare_candidate(Path(active["stored_path"]), Path(ref["stored_path"]),
-            active_sheet=active["sheet_name"], reference_sheet=ref["sheet_name"],
-            mapping_version=version["mapping_version"])
-        scope=json.loads(version['scope_description']) if version.get('scope_description') else {}
-        if scope.get('report_metadata'):
+        if ref_mode == "db_fallback":
+            from src.database.upload_duplicates import load_db_reference_from_cursor
+            fallback_ref = load_db_reference_from_cursor(cursor, reference_id)
+            if fallback_ref is None:
+                raise PublicationError("REFERENCE_NOT_READY", "Versi kamus fallback di database tidak ditemukan.")
+            prepared = prepare_candidate(
+                Path(active["stored_path"]),
+                None,
+                active_sheet=active["sheet_name"],
+                reference_sheet=ref["sheet_name"],
+                mapping_version=version["mapping_version"],
+                fallback_reference=fallback_ref,
+                allow_missing_reference=True,
+                disable_inline_reference=True,
+            )
+        elif ref_mode == "raw_code_fallback":
+            prepared = prepare_candidate(
+                Path(active["stored_path"]),
+                None,
+                active_sheet=active["sheet_name"],
+                reference_sheet="SQLRESULT1",
+                mapping_version=version["mapping_version"],
+                fallback_reference=None,
+                allow_missing_reference=True,
+                disable_inline_reference=True,
+            )
+        elif ref_mode == "inline_sheet":
+            prepared = prepare_candidate(
+                Path(active["stored_path"]),
+                Path(ref["stored_path"]),
+                active_sheet=active["sheet_name"],
+                reference_sheet=ref["sheet_name"],
+                mapping_version=version["mapping_version"],
+                allow_missing_reference=True,
+            )
+        else:
+            prepared = prepare_candidate(
+                Path(active["stored_path"]),
+                Path(ref["stored_path"]),
+                active_sheet=active["sheet_name"],
+                reference_sheet=ref["sheet_name"],
+                mapping_version=version["mapping_version"],
+            )
+        if scope.get("report_metadata"):
             from src.services.admin_upload import attach_metadata
-            prepared=attach_metadata(prepared,scope['report_metadata'])
+            prepared = attach_metadata(prepared, scope["report_metadata"])
         for source, stored in ((prepared.active_source, active), (prepared.reference_source, ref)):
             if (source.sha256, source.byte_size) != (stored["file_sha256"], stored["byte_size"]):
                 raise PublicationError("SOURCE_CHANGED", "Hash/ukuran berkas sumber berubah; muat kandidat baru.")
         active_match = _find_version(cursor, prepared, "active")
-        reference_match = _find_version(cursor, prepared, "reference")
-        if (not active_match or active_match["dataset_version_id"] != dataset_id
-                or not reference_match or reference_match["dataset_version_id"] != reference_id):
+        if ref_mode == "db_fallback":
+            ref_ok = prepared.db_reference_id == reference_id
+        else:
+            reference_match = _find_version(cursor, prepared, "reference")
+            ref_ok = bool(reference_match and reference_match["dataset_version_id"] == reference_id)
+        if not active_match or active_match["dataset_version_id"] != dataset_id or not ref_ok:
             raise PublicationError("IDENTITY_CHANGED", "Identitas sumber, sheet, aturan, atau versi kamus tidak cocok.")
         summary = reconcile_candidate(cursor, prepared, dataset_id, reference_id)
         _verify_findings(cursor, prepared, dataset_id, reference_id,

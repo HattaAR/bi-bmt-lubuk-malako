@@ -3,6 +3,7 @@
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
+import itertools
 import json
 import os
 from pathlib import Path
@@ -33,10 +34,12 @@ from tests import test_auth_mysql as authfixtures
 from tests.mysql_support import create_test_database, get_test_connection, test_database_name
 
 ROOT = Path(__file__).resolve().parents[1]
+_HIST_SEQ = itertools.count(1)
 
 
 def historical_workbook_bytes(*, duplicates=False, all_invalid_dates=False, formula=False, batch=None):
     token = batch or uuid.uuid4().hex[:10]
+    offset = Decimal(0) if batch is not None else Decimal(next(_HIST_SEQ))
     book = Workbook()
     sheet = book.active
     sheet.title = "SQLRESULT"
@@ -51,7 +54,7 @@ def historical_workbook_bytes(*, duplicates=False, all_invalid_dates=False, form
             sheet.append(list(same))
         else:
             sheet.append([date(2022, 1, 1), date(2022, 4, 1), date(2022, 4, 15), Decimal("15000000"), f"B-{token}-DIFF"])
-        sheet.append([date(2022, 2, 1), date(2022, 8, 1), date(2022, 7, 25), Decimal("25000000"), f"B-{token}-ON"])
+        sheet.append([date(2022, 2, 1), date(2022, 8, 1), date(2022, 7, 25), Decimal("25000000") + offset, f"B-{token}-ON"])
         sheet.append([date(2022, 3, 1), date(2022, 6, 1), None, Decimal("5000000"), f"B-{token}-INV"])
     if formula:
         sheet["D2"] = "=100+200"

@@ -243,7 +243,7 @@ def render():
         + "</style>"
     )
     with st.container(key="admin_page"), st.container(key="admin_users_page"), st.container(key="admin_users_redesign"):
-        left, right = st.columns([4, 1.65], vertical_alignment="top")
+        left, right = st.columns([4, 1.8], vertical_alignment="center")
         with left:
             page_header("Manajemen Pengguna")
         with right, st.container(key="au_new_user", horizontal=True, horizontal_alignment="right"):
@@ -269,7 +269,7 @@ def render():
         )
 
         with st.container(key="au_filters"):
-            c1, c2, c3, c4 = st.columns([3.6, 1.8, 1.6, 1.4], gap="small", vertical_alignment="bottom")
+            c1, c2, c3, c4 = st.columns([3.1, 1.8, 1.6, 1.5], gap="small", vertical_alignment="bottom")
             with c1:
                 st.text_input(
                     "Cari username atau nama tampilan",
@@ -284,7 +284,7 @@ def render():
             with c3:
                 st.selectbox("Status", list(STATUS_FILTERS), format_func=STATUS_FILTERS.get, key="au_status")
             with c4:
-                st.button("Reset Filter", key="au_reset", on_click=reset_filters, icon=":material/restart_alt:", width="stretch")
+                st.button("Reset filter", key="au_reset", on_click=reset_filters, icon=":material/restart_alt:", width="stretch")
 
         rows = result["rows"]
         with st.container(key="au_inventory"):
@@ -312,7 +312,7 @@ def render():
                     self_badge = '<span class="au-self-tag">Anda</span>' if is_self else ""
                     with st.container(key=f"au_row_{uid}"):
                         col_id, col_role, col_status, col_time, col_actions = st.columns(
-                            [2.4, 1.1, 1.0, 1.5, 1.8], gap="small", vertical_alignment="center"
+                            [2.2, 1.05, 0.95, 1.35, 2.25], gap="small", vertical_alignment="center"
                         )
                         with col_id:
                             st.html(
@@ -328,7 +328,7 @@ def render():
                         with col_time:
                             st.html(f'<span class="au-time">{escape(timestamp(row["created_at"]))}</span>')
                         with col_actions:
-                            a1, a2 = st.columns(2, gap="small")
+                            a1, a2 = st.columns([0.85, 1.15], gap="small")
                             with a1:
                                 if st.button("Ubah", key=f"au_edit_{uid}", width="stretch"):
                                     open_modal("edit", uid)

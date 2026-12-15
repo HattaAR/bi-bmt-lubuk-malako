@@ -6,7 +6,10 @@ from decimal import Decimal
 import hashlib
 from pathlib import Path
 from src.etl.active_candidate import Finding,Source,fingerprint
-from src.etl.validate_active import read_xls,date_value,money_value
+from src.etl.validate_active import (
+    HISTORICAL_OPTIONAL_SPECS,HISTORICAL_REQUIRED_COLUMNS,
+    build_column_mapping,read_xls,date_value,money_value,
+)
 
 VERSION='historical-v3-bmt-confirmed'
 READABLE_VERSIONS={'historical-v1','historical-v2-audit',VERSION}
@@ -91,6 +94,30 @@ def comparison_summary(rows):
                 late_percent=Decimal(late)*100/n if n else None)
 
 
+def _hist_sort_key(item):
+    return tuple("" if v is None else ("1:" + ",".join(v) if isinstance(v, list) else "1:" + str(v)) for v in item)
+
+
+def historical_content_digest(rows):
+    """Canonical SHA-256 of analytic historical rows, independent of filename/sheet/order/non-analytic cols."""
+    values=[]
+    for row in rows:
+        real=row['realization_date']
+        mat=row['original_maturity_date']
+        comp=row['completion_date']
+        principal=row['original_principal']
+        issues=sorted(row['date_issues']) if row.get('date_issues') else []
+        values.append([
+            real.isoformat() if hasattr(real,'isoformat') else real,
+            mat.isoformat() if hasattr(mat,'isoformat') else mat,
+            comp.isoformat() if hasattr(comp,'isoformat') else comp,
+            format(Decimal(principal),'.2f') if principal is not None else None,
+            issues,
+        ])
+    values.sort(key=_hist_sort_key)
+    return fingerprint(values)
+
+
 def historical_digest(rows):
     """Canonical parsed facts AND full raw lineage, independent of MySQL types."""
     values=[]
@@ -124,6 +151,10 @@ class HistoricalCandidate:
     rows:list=field(repr=False)
     report_metadata:dict|None=None
     admin_identical_decision:dict|None=None
+    column_mapping:dict|None=None
+    sheet_fallback:bool=False
+    missing_optional_columns:tuple=()
+    content_sha256:str=''
 
     @property
     def key(self):
@@ -169,59 +200,183 @@ class HistoricalCandidate:
         if hashlib.sha256(self.source.path.read_bytes()).hexdigest()!=self.source.sha256:raise ValueError('Sumber berubah setelah validasi.')
 
 
-def build_historical_findings(candidate):
+def _fmt_d(value):
+    return value.strftime('%d/%m/%Y') if value is not None else 'kosong'
+
+
+def _sample_hist_rows(items,limit=5):
+    sample=', '.join(f"Baris {row_no} ({_fmt_d(val)})" for row_no,val in items[:limit])
+    if len(items)>limit:
+        sample+=f", dan {len(items)-limit} baris lainnya"
+    return sample
+
+
+def check_historical_row_dates(rows,*,today=None):
+    """Validate row-level dates for historical finished financings against server date."""
+    current_day=today if today is not None else date.today()
+    findings=[]
+    future_real=[
+        (r['source_row_number'],r['realization_date'])
+        for r in rows
+        if r['realization_date'] is not None and r['realization_date']>current_day
+    ]
+    if future_real:
+        findings.append(Finding(
+            'HISTORICAL_FUTURE_REALIZATION_DATE',
+            'blocking',
+            None,
+            future_real[0][0],
+            'tgl_realisasi',
+            f"Ditemukan {len(future_real)} baris historis dengan tgl_realisasi melebihi hari ini ({_fmt_d(current_day)}), contoh: {_sample_hist_rows(future_real)}. Data pembiayaan selesai tidak mungkin terealisasi di masa depan. Periksa salah ketik tahun atau format tanggal pada kolom tgl_realisasi di berkas sumber, lalu unggah ulang.",
+            'historical_analysis',
+        ))
+    future_comp=[
+        (r['source_row_number'],r['completion_date'])
+        for r in rows
+        if r['completion_date'] is not None and r['completion_date']>current_day
+    ]
+    if future_comp:
+        findings.append(Finding(
+            'HISTORICAL_FUTURE_COMPLETION_DATE',
+            'blocking',
+            None,
+            future_comp[0][0],
+            'tgl_akhir_trans',
+            f"Ditemukan {len(future_comp)} baris historis dengan tgl_akhir_trans (tanggal selesai) melebihi hari ini ({_fmt_d(current_day)}), contoh: {_sample_hist_rows(future_comp)}. Pembiayaan yang sudah selesai tidak mungkin memiliki tanggal pelunasan di masa depan. Periksa salah ketik tahun atau format tanggal pada kolom tgl_akhir_trans di berkas sumber, lalu unggah ulang.",
+            'historical_analysis',
+        ))
+    early_payoff=[
+        (r['source_row_number'],r['original_maturity_date'],r['completion_date'])
+        for r in rows
+        if (r['eligible']
+            and r['original_maturity_date'] is not None
+            and r['completion_date'] is not None
+            and r['original_maturity_date']>current_day
+            and r['completion_date']<=current_day)
+    ]
+    if early_payoff:
+        sample=', '.join(
+            f"Baris {row_no} (jatuh tempo {_fmt_d(mat)}, selesai {_fmt_d(comp)})"
+            for row_no,mat,comp in early_payoff[:5]
+        )
+        if len(early_payoff)>5:
+            sample+=f", dan {len(early_payoff)-5} baris lainnya"
+        findings.append(Finding(
+            'HISTORICAL_EARLY_PAYOFF_FUTURE_MATURITY',
+            'information',
+            None,
+            early_payoff[0][0],
+            'tgl_jatuh_tempo',
+            f"Terdapat {len(early_payoff)} catatan pelunasan dipercepat dengan tgl_jatuh_tempo di masa depan namun tgl_akhir_trans sudah selesai pada/sebelum {_fmt_d(current_day)}, contoh: {sample}. Kondisi ini sah karena akad lunas lebih cepat dari jadwal, tidak diblokir, dan dihitung tepat waktu.",
+            'historical_analysis',
+        ))
+    return findings
+
+
+def build_historical_findings(candidate,*,today=None):
     """Produce structured findings consistent with active upload UI rendering."""
     summary=candidate.summary
     audit=candidate.audit
     findings=[]
+    if getattr(candidate,'sheet_fallback',False):
+        sheet_label=candidate.source.sheet if candidate.source else 'sheet pertama'
+        findings.append(Finding('HISTORICAL_SHEET_FALLBACK','information',None,None,None,
+            f"Sheet 'SQLRESULT' tidak ditemukan; menggunakan sheet pertama '{sheet_label}' karena seluruh 3 kolom wajib historis tersedia. Tidak ada tindakan yang wajib dilakukan jika sheet tersebut memang berisi data pembiayaan selesai.",
+            'historical_analysis'))
+    missing_opt_cols={col for col,_ in getattr(candidate,'missing_optional_columns',())}
+    for col,note in getattr(candidate,'missing_optional_columns',()):
+        findings.append(Finding('OPTIONAL_COLUMN_MISSING','warning',None,None,col,note,'historical_analysis'))
     if summary['rows']==0:
         findings.append(Finding('HISTORICAL_EMPTY_ROWS','blocking',None,None,None,
-            'Sheet SQLRESULT tidak memuat baris data pembiayaan selesai.','historical_analysis'))
+            'Sheet historis tidak memuat baris data pembiayaan selesai. Sistem memerlukan minimal 1 catatan historis untuk diproses. Pastikan berkas ekspor berisi data lalu unggah ulang.','historical_analysis'))
         return findings
     if summary['eligible']==0:
         findings.append(Finding('HISTORICAL_NO_ELIGIBLE_DATES','blocking',None,None,None,
-            'Tidak ada catatan dengan urutan tanggal valid (tgl_realisasi, tgl_jatuh_tempo, tgl_akhir_trans) yang layak dianalisis.','historical_analysis'))
+            'Seluruh baris tidak memiliki urutan tanggal valid (tgl_realisasi <= tgl_jatuh_tempo dan tgl_realisasi <= tgl_akhir_trans). Evaluasi keterlambatan tidak dapat dihitung tanpa catatan layak. Periksa format dan urutan tanggal pada berkas sumber lalu unggah ulang.','historical_analysis'))
+    findings.extend(check_historical_row_dates(candidate.rows,today=today))
     identical={line for group in audit['duplicate_groups'] for line in group}
     identical_rule=('historical_identical_values_distinct_records' if audit['identical_rows_decision'] else 'historical_potential_exact_duplicate')
     identical_message=(
-        'Catatan audit: baris identik telah dikonfirmasi BMT sebagai pembiayaan berbeda; seluruh record dipertahankan.'
+        'Catatan audit: baris identik telah dikonfirmasi BMT sebagai pembiayaan berbeda; seluruh record dipertahankan tanpa penghapusan otomatis.'
         if audit['identical_rows_decision']
-        else 'Ditemukan baris dengan seluruh nilai kolom identik. Memerlukan konfirmasi eksplisit BMT/admin sebelum diterbitkan.'
+        else 'Ditemukan baris dengan seluruh nilai kolom identik. Karena data historis tidak memiliki nomor rekening unik, baris tidak dihapus otomatis. Konfirmasikan dengan BMT lalu centang kotak konfirmasi baris identik sebelum menerbitkan.'
     )
-    issue_messages={
-        'missing_or_invalid_date':'Tanggal realisasi, jatuh tempo, atau penyelesaian kosong/tidak valid; record dikecualikan dari analisis durasi.',
-        'maturity_before_realization':'Tanggal jatuh tempo lebih awal dari tanggal realisasi; record dikecualikan dari analisis durasi.',
-        'completion_before_realization':'Tanggal penyelesaian lebih awal dari tanggal realisasi; record dikecualikan dari analisis durasi.',
-    }
     for row in candidate.rows:
         line=row['source_row_number']
         for issue in row['date_issues']:
-            findings.append(Finding('historical_'+issue,'warning',line,'tanggal',None,
-                issue_messages.get(issue,'Tanggal tidak valid; record dikecualikan.'),'historical_analysis'))
-        if row['original_principal'] is None:
-            findings.append(Finding('historical_invalid_nominal','warning',line,'jml_pinjaman',None,
-                'Nominal pinjaman awal kosong atau tidak valid; record tidak masuk filter kelompok nominal.','historical_analysis'))
+            if issue=='maturity_before_realization':
+                msg=(
+                    f"Baris Excel {line} memiliki tgl_jatuh_tempo ({_fmt_d(row['original_maturity_date'])}) lebih awal daripada tgl_realisasi ({_fmt_d(row['realization_date'])}). "
+                    "Catatan disimpan pada lineage namun dikecualikan otomatis dari perhitungan durasi dan rasio keterlambatan. "
+                    "Tinjau atau perbaiki tanggal di sumber BMT bila diperlukan."
+                )
+            elif issue=='completion_before_realization':
+                msg=(
+                    f"Baris Excel {line} memiliki tgl_akhir_trans ({_fmt_d(row['completion_date'])}) lebih awal daripada tgl_realisasi ({_fmt_d(row['realization_date'])}). "
+                    "Catatan disimpan pada lineage namun dikecualikan otomatis dari perhitungan durasi dan rasio keterlambatan. "
+                    "Tinjau atau perbaiki tanggal di sumber BMT bila diperlukan."
+                )
+            else:
+                msg=(
+                    f"Baris Excel {line} memiliki tgl_realisasi ({_fmt_d(row['realization_date'])}), tgl_jatuh_tempo ({_fmt_d(row['original_maturity_date'])}), atau tgl_akhir_trans ({_fmt_d(row['completion_date'])}) yang kosong/tidak valid. "
+                    "Catatan disimpan pada lineage namun dikecualikan otomatis dari analisis keterlambatan. "
+                    "Tinjau kelengkapan tanggal di sumber BMT bila diperlukan."
+                )
+            findings.append(Finding('historical_'+issue,'warning',None,line,'tanggal',msg,'historical_analysis'))
+        if row['original_principal'] is None and 'jml_pinjaman' not in missing_opt_cols:
+            findings.append(Finding('historical_invalid_nominal','warning',None,line,'jml_pinjaman',
+                f"Baris Excel {line} memiliki jml_pinjaman kosong, negatif, atau tidak valid. Nilai disimpan NULL sehingga catatan tidak masuk filter Kelompok Nominal. Perbaiki nominal di sumber bila ingin ikut terkelompok.",'historical_analysis'))
         if line in identical:
-            findings.append(Finding(identical_rule,'warning',line,None,None,identical_message,'historical_analysis'))
+            findings.append(Finding(identical_rule,'warning',None,line,None,identical_message,'historical_analysis'))
     return findings
 
 
-def prepare_historical(path=DEFAULT_FILE,*,sheet='SQLRESULT'):
+def prepare_historical(path=DEFAULT_FILE,*,sheet='SQLRESULT',allow_sheet_fallback=False):
     path=Path(path);content=path.read_bytes()
-    source=Source(path.resolve(),sheet,hashlib.sha256(content).hexdigest(),len(content))
-    book,records=read_xls(path,sheet,{*DATE_FIELDS,'jml_pinjaman'},verbose=False,file_contents=content)
+    result=read_xls(
+        path,sheet,HISTORICAL_REQUIRED_COLUMNS,verbose=False,file_contents=content,
+        fallback_mode='first_sheet' if allow_sheet_fallback else None,
+        dataset_kind='historical',return_meta=True,
+    )
+    if len(result)==3:
+        book,records,meta=result
+    else:
+        book,records=result
+        keys=list(records[0][1].keys()) if records else []
+        header_map={k:k for k in keys}
+        raw_pairs=[(k,k) for k in keys]
+        meta=dict(
+            sheet_name=sheet,sheet_fallback=False,available_sheets=[sheet],
+            header_map=header_map,raw_headers=raw_pairs,
+            column_mapping=build_column_mapping(header_map,raw_pairs,dataset_kind='historical'),
+        )
+    source=Source(path.resolve(),meta['sheet_name'],hashlib.sha256(content).hexdigest(),len(content))
+    present_headers=set(meta['header_map'])
+    missing_optional=tuple((col,note) for col,_,note in HISTORICAL_OPTIONAL_SPECS if col not in present_headers)
+    has_principal='jml_pinjaman' in present_headers
     rows=[]
     for line,record in records:
         dates=[]
         for name in DATE_FIELDS:
             try:dates.append(date_value(record[name],book.datemode))
             except (ValueError,OverflowError,TypeError):dates.append(None)
-        try:
-            principal=money_value(record['jml_pinjaman'])
-            if principal>Decimal('9999999999999999.99'):raise ValueError('Nominal di luar DECIMAL(18,2).')
-        except (ValueError,ArithmeticError):principal=None
+        if has_principal:
+            try:
+                principal=money_value(record['jml_pinjaman'])
+                if principal>Decimal('9999999999999999.99'):raise ValueError('Nominal di luar DECIMAL(18,2).')
+            except (ValueError,ArithmeticError):principal=None
+        else:
+            principal=None
         row=classify_dates(*dates)
         row.update(source_row_number=line,original_principal=principal,
                    raw_values={k:{'value':cell.value,'cell_type':cell.ctype} for k,cell in record.items()})
         rows.append(row)
-    candidate=HistoricalCandidate(source,rows);candidate.verify_source();return candidate
+    candidate=HistoricalCandidate(
+        source,rows,
+        column_mapping=meta['column_mapping'],
+        sheet_fallback=bool(meta['sheet_fallback']),
+        missing_optional_columns=missing_optional,
+        content_sha256=historical_content_digest(rows),
+    )
+    candidate.verify_source()
+    return candidate

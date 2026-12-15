@@ -84,7 +84,7 @@ def charts_html(result):
         guide = 'Total sisa pokok nol. Persentase nominal tidak tersedia.'
     npf = kpis['npf_percent']
     total_outstanding = kpis['outstanding_principal']
-    limit_label = f'Batas umum NPF {percent(NPF_REFERENCE)}'
+    limit_label = 'Acuan pemantauan NPF 5%'
     if npf is not None:
         status, status_label = ('within', 'Aman (≤ 5%)') if npf <= NPF_REFERENCE else ('above', 'Waspada (> 5%)')
         ring_badge = (

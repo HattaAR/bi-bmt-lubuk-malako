@@ -1,12 +1,13 @@
-/* Shared opt-in shell; referensi desain UI putih–teal. Never login/executive. */
+/* Shared opt-in shell; referensi desain UI putih–zamrud seragam dengan ruang kerja pimpinan. Never login/executive. */
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) {
- --adm-green:#16776b;--adm-text:#182323;--adm-muted:#586665;--adm-border:#e6eae9;
- --adm-canvas:#fff;--ws-muted:#586665;--ws-text:#182323;--ws-border:#e6eae9;
- --ws-soft:#f6f8f7;--ws-primary:#16776b;
+ --adm-green:#145844;--adm-green-hover:#0f4736;--adm-text:#182323;--adm-muted:#52645c;--adm-border:#e2e8e5;
+ --adm-canvas:#fff;--ws-muted:#52645c;--ws-text:#182323;--ws-border:#e2e8e5;
+ --ws-soft:#f4f7f5;--ws-primary:#145844;
 }
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stMain"] {background:#fff;}
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stMainBlockContainer"] {max-width:1500px;padding:26px 28px 24px;}
-body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stSidebar"] {background:#f4f6f5;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_page {overflow-x:clip;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stSidebar"] {background:#f4f7f5;border-right:1px solid #e2e8e5;}
 /* The transparent native header must not cover right-aligned page actions. */
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stHeader"] {pointer-events:none;}
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stHeader"] button {pointer-events:auto;}
@@ -14,12 +15,16 @@ body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-ke
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .adm-brand {gap:9px;}
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .adm-brand img {width:34px;height:34px;}
 body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .adm-brand strong {font-size:12px;line-height:17px;letter-spacing:-.2px;}
-body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .adm-brand span {font-size:10px;color:#16776b;}
-body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_shell [data-testid="stPageLink"] a {min-height:36px;padding:8px 10px;border-radius:6px;}
-body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_current_nav a {background:#e0e9e6;color:#164e46!important;}
-body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_current_nav a p {color:#164e46!important;}
-body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_current_nav [data-testid="stIconMaterial"] {color:#16776b;}
-body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .adm-profile > span {border:0;background:#16776b;color:#fff;}
-@media(max-width:992px) {
- body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stMainBlockContainer"] {padding:58px 20px 24px;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .adm-brand span {font-size:11px;line-height:15px;color:#145844;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_shell [data-testid="stPageLink"] a {min-height:36px;padding:8px 10px;border-radius:8px;transition:background-color 150ms ease,color 150ms ease;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_shell [data-testid="stPageLink"] a:hover {background:#eaf1ee;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_current_nav a {background:#e2eee9;color:#145844!important;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_current_nav a p {color:#145844!important;font-weight:600!important;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .st-key-admin_current_nav [data-testid="stIconMaterial"] {color:#145844;}
+body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) .adm-profile > span {border:0;background:#145844;color:#fff;}
+@media(max-width:1024px) {
+ body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stMainBlockContainer"] {padding:24px 20px 24px;}
+}
+@media(max-width:768px) {
+ body:has(:is(.st-key-admin_upload_redesign,.st-key-admin_history_redesign,.st-key-admin_users_redesign)) [data-testid="stMainBlockContainer"] {padding:56px 14px 24px;}
 }

@@ -98,6 +98,16 @@ def _source_id(cursor, source,uploaded_by=None):
 
 def _new_version(cursor, candidate, kind):
     metadata=candidate.report_metadata if kind=='active' else None
+    ref_mode=getattr(candidate,'reference_mode','file')
+    extra={}
+    if metadata:
+        extra['report_metadata']=metadata
+    if kind=='active' and getattr(candidate,'content_sha256',''):
+        extra['content_sha256']=candidate.content_sha256
+    if ref_mode!='file':
+        extra['reference_mode']=ref_mode
+    if kind=='active' and getattr(candidate,'db_reference_id',None) is not None:
+        extra['db_reference_id']=candidate.db_reference_id
     return _insert(cursor, "dataset_versions", {
         "dataset_kind": kind, "report_name": _report_name(candidate, kind),
         "position_date": candidate.position_date if metadata else None,
@@ -109,7 +119,7 @@ def _new_version(cursor, candidate, kind):
             "purpose": "Kandidat lokal; publikasi terpisah",
             "reference_key": candidate.reference_key,
             "source_system": SOURCE_SYSTEM,
-            **({'report_metadata':metadata} if metadata else {}),
+            **extra,
         }, sort_keys=True),
         "schema_version": candidate.schema_version, "mapping_version": candidate.mapping_version,
         "validation_rule_version": candidate.validation_version, "status": "validating",
@@ -297,27 +307,56 @@ def store_candidate(cursor, candidate,*,uploaded_by=None):
     """
     if any(f.severity == "blocking" for f in candidate.findings):
         raise CandidateValidationError("Temuan blocking tidak boleh dimuat.")
+    ref_mode = getattr(candidate, "reference_mode", "file")
+    db_ref_id = getattr(candidate, "db_reference_id", None)
     existing = _find_version(cursor, candidate, "active")
-    reference = _find_version(cursor, candidate, "reference")
-    if existing:
+    if ref_mode == "db_fallback" and db_ref_id is not None:
+        cursor.execute(
+            """SELECT dataset_version_id, status FROM dataset_versions
+               WHERE dataset_version_id=%s AND dataset_kind='reference' AND status IN ('ready','published')""",
+            (db_ref_id,),
+        )
+        reference = cursor.fetchone()
         if reference is None:
-            raise CandidateLoadError("Versi kamus kandidat existing tidak ditemukan.")
-        dataset_id, reference_id = existing["dataset_version_id"], reference["dataset_version_id"]
-        summary = reconcile_candidate(cursor, candidate, dataset_id, reference_id)
-        return LoadResult(dataset_id, reference_id, existing["status"], True, summary)
-
-    ids = {"active": _source_id(cursor, candidate.active_source,uploaded_by),
-           "reference": _source_id(cursor, candidate.reference_source,uploaded_by)}
-    if reference is None:
-        reference_id = _new_version(cursor, candidate, "reference")
-        _link_source(cursor, reference_id, ids["reference"], candidate.reference_source, "reference_dictionary")
-        groups = _reference_dimensions(cursor, candidate, reference_id, create=True)
-        _save_findings(cursor, candidate, reference_id, ids, reference_only=True)
-        cursor.execute("UPDATE dataset_versions SET status='ready' WHERE dataset_version_id=%s AND status='validating'",
-                       (reference_id,))
-    else:
+            raise CandidateLoadError("Versi kamus fallback di database tidak ditemukan.")
+        cursor.execute(
+            """SELECT source_file_id FROM dataset_sources
+               WHERE dataset_version_id=%s AND source_role='reference_dictionary'
+               ORDER BY source_file_id LIMIT 1""",
+            (db_ref_id,),
+        )
+        ref_src_row = cursor.fetchone()
+        if ref_src_row is None:
+            raise CandidateLoadError("Sumber kamus fallback tidak ditemukan.")
+        if existing:
+            dataset_id, reference_id = existing["dataset_version_id"], reference["dataset_version_id"]
+            summary = reconcile_candidate(cursor, candidate, dataset_id, reference_id)
+            return LoadResult(dataset_id, reference_id, existing["status"], True, summary)
+        ids = {"active": _source_id(cursor, candidate.active_source, uploaded_by),
+               "reference": ref_src_row["source_file_id"]}
         reference_id = reference["dataset_version_id"]
         groups = _reference_dimensions(cursor, candidate, reference_id)
+    else:
+        reference = _find_version(cursor, candidate, "reference")
+        if existing:
+            if reference is None:
+                raise CandidateLoadError("Versi kamus kandidat existing tidak ditemukan.")
+            dataset_id, reference_id = existing["dataset_version_id"], reference["dataset_version_id"]
+            summary = reconcile_candidate(cursor, candidate, dataset_id, reference_id)
+            return LoadResult(dataset_id, reference_id, existing["status"], True, summary)
+
+        ids = {"active": _source_id(cursor, candidate.active_source, uploaded_by),
+               "reference": _source_id(cursor, candidate.reference_source, uploaded_by)}
+        if reference is None:
+            reference_id = _new_version(cursor, candidate, "reference")
+            _link_source(cursor, reference_id, ids["reference"], candidate.reference_source, "reference_dictionary")
+            groups = _reference_dimensions(cursor, candidate, reference_id, create=True)
+            _save_findings(cursor, candidate, reference_id, ids, reference_only=True)
+            cursor.execute("UPDATE dataset_versions SET status='ready' WHERE dataset_version_id=%s AND status='validating'",
+                           (reference_id,))
+        else:
+            reference_id = reference["dataset_version_id"]
+            groups = _reference_dimensions(cursor, candidate, reference_id)
 
     dataset_id = _new_version(cursor, candidate, "active")
     _link_source(cursor, dataset_id, ids["active"], candidate.active_source, "active_primary")
