@@ -32,6 +32,7 @@ class Principal:
     username: str
     display_name: str
     roles: frozenset[str]
+    credential_version: str | None = None
 
 
 def _read_user(value, *, by_id, include_hash=False, connection_factory=None):
@@ -40,7 +41,8 @@ def _read_user(value, *, by_id, include_hash=False, connection_factory=None):
         with connection.cursor() as cursor:
             field = "u.user_id" if by_id else "u.username"
             secret_column = ",u.password_hash" if include_hash else ""
-            cursor.execute("SELECT u.user_id,u.username,u.display_name,u.is_active,r.role_code" + secret_column +
+            cursor.execute("SELECT u.user_id,u.username,u.display_name,u.is_active,r.role_code,"
+                           "SHA2(u.password_hash,256) AS credential_version" + secret_column +
                            " FROM app_users u LEFT JOIN app_user_roles r USING(user_id) WHERE " + field + "=%s",(value,))
             return list(cursor.fetchall())
     finally:
@@ -54,7 +56,9 @@ def _principal(rows):
     if not roles:
         return None
     row = rows[0]
-    return Principal(row["user_id"],row["username"],row["display_name"],roles)
+    raw_version = row.get("credential_version")
+    version = raw_version[:32] if isinstance(raw_version, str) and raw_version else None
+    return Principal(row["user_id"],row["username"],row["display_name"],roles,version)
 
 
 def read_principal(user_id, *, connection_factory=None):

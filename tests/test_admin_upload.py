@@ -92,3 +92,45 @@ class UploadBoundaryTests(unittest.TestCase):
         self.assertEqual(state['admin_workflow']['stage'],1)
         self.assertNotIn('candidate',state['admin_workflow'])
         self.assertFalse(state['admin_warning_ack']);self.assertFalse(state['admin_publish_ack'])
+
+    def test_excel_reader_defusedxml_missing_dimension_cell_limits_and_spoofed_zip(self):
+        import re
+        from unittest.mock import patch
+        from zipfile import ZipFile,ZIP_DEFLATED
+        from openpyxl.xml import DEFUSEDXML
+        from src.etl import excel_reader
+        from tests.synthetic_xls import workbook_bytes as xls_bytes
+
+        # 1. defusedxml must be active in openpyxl.
+        self.assertTrue(DEFUSEDXML)
+
+        # 2. XLSX without <dimension> tag must load cleanly without TypeError.
+        raw=workbook_bytes()
+        stripped=BytesIO()
+        with ZipFile(BytesIO(raw)) as zin,ZipFile(stripped,'w',ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                data=zin.read(item.filename)
+                if item.filename=='xl/worksheets/sheet1.xml':
+                    data=re.sub(rb'<dimension[^>]*/>',b'',data)
+                zout.writestr(item,data)
+        book=excel_reader.open_book(Path('nodim.xlsx'),stripped.getvalue())
+        sheet=book.sheet_by_name('SQLRESULT')
+        self.assertEqual(sheet.nrows,2)
+
+        # 3. Actual cell counter rejects XLSX without <dimension> when exceeding MAX_CELLS.
+        with patch.object(excel_reader,'MAX_CELLS',1):
+            book_limited=excel_reader.open_book(Path('nodim.xlsx'),stripped.getvalue())
+            with self.assertRaises(ValueError):
+                book_limited.sheet_by_name('SQLRESULT')
+
+        # 4. XLS path also enforces MAX_CELLS.
+        xls_raw=xls_bytes('SQLRESULT',[['a','b'],['1','2']])
+        with patch.object(excel_reader,'MAX_CELLS',2):
+            xls_book=excel_reader.open_book(Path('small.xls'),xls_raw)
+            with self.assertRaises(ValueError):
+                xls_book.sheet_by_name('SQLRESULT')
+
+        # 5. Streaming decompressed byte limit catches oversized payloads even if header metadata is small.
+        with patch.object(excel_reader,'MAX_UNCOMPRESSED_BYTES',100):
+            with self.assertRaises(ValueError):
+                excel_reader.check_container('oversized.xlsx',raw)

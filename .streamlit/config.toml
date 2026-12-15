@@ -3,7 +3,10 @@ address = "127.0.0.1"
 headless = true
 enableXsrfProtection = true
 enableCORS = true
-runOnSave = true
+runOnSave = false
+
+[client]
+showErrorDetails = "minimal"
 
 [browser]
 gatherUsageStats = false

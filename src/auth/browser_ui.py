@@ -14,7 +14,10 @@ def cookie(*,binding=False):
     host=st.context.headers.get('Host','')
     if not host:return None
     scheme=urlsplit(st.context.url or '').scheme or 'http'
-    name=binding_cookie_name(host,scheme) if binding else cookie_name(host,scheme)
+    try:
+        name=binding_cookie_name(host,scheme) if binding else cookie_name(host,scheme)
+    except ValueError:
+        return None
     return st.context.cookies.get(name)
 
 

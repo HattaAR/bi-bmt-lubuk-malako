@@ -6,6 +6,8 @@ from zipfile import ZipFile,BadZipFile
 import xlrd
 
 MAX_UPLOAD_BYTES=50*1024*1024
+MAX_UNCOMPRESSED_BYTES=200*1024*1024
+MAX_COMPRESSION_RATIO=1000
 MAX_CELLS=2_000_000
 
 
@@ -20,29 +22,69 @@ def check_container(name,contents):
         try:
             with ZipFile(BytesIO(contents)) as archive:
                 items=archive.infolist();names={x.filename for x in items}
-                if (len(items)>10000 or sum(x.file_size for x in items)>200*1024*1024
-                    or any(x.flag_bits&1 or x.file_size>max(1,x.compress_size)*1000 for x in items)
+                if (len(items)>10000 or sum(x.file_size for x in items)>MAX_UNCOMPRESSED_BYTES
+                    or any(x.flag_bits&1 or x.file_size>max(1,x.compress_size)*MAX_COMPRESSION_RATIO for x in items)
                     or '[Content_Types].xml' not in names or 'xl/workbook.xml' not in names
                     or any('vba' in n.lower() or 'externallinks/' in n.lower() or 'embeddings/' in n.lower() for n in names)):
                     raise ValueError('Workbook terlalu besar atau memuat konten aktif/tautan eksternal yang tidak didukung.')
+                total_actual=0
+                for item in items:
+                    member_actual=0
+                    member_limit=min(MAX_UNCOMPRESSED_BYTES-total_actual,max(1,item.compress_size)*MAX_COMPRESSION_RATIO)
+                    with archive.open(item,'r') as stream:
+                        while True:
+                            chunk=stream.read(65536)
+                            if not chunk:
+                                break
+                            member_actual+=len(chunk)
+                            total_actual+=len(chunk)
+                            if member_actual>member_limit or total_actual>MAX_UNCOMPRESSED_BYTES:
+                                raise ValueError('Workbook terlalu besar atau memuat konten aktif/tautan eksternal yang tidak didukung.')
         except (BadZipFile,KeyError):
             raise ValueError('Isi berkas bukan workbook XLSX yang valid.') from None
     else:raise ValueError('Hanya .xls dan .xlsx yang didukung.')
 
 
+class _BoundedXlsBook:
+    def __init__(self,book):
+        self._book=book
+        self.datemode=book.datemode
+
+    def sheet_names(self):
+        return self._book.sheet_names()
+
+    def release_resources(self):
+        return self._book.release_resources()
+
+    def sheet_by_name(self,name):
+        sheet=self._book.sheet_by_name(name)
+        if sheet.nrows*sheet.ncols>MAX_CELLS:
+            raise ValueError('Workbook melampaui batas sel pemeriksaan.')
+        return sheet
+
+    def __getattr__(self,attr):
+        return getattr(self._book,attr)
+
+
 def open_book(path,contents=None):
     contents=contents if contents is not None else path.read_bytes()
     check_container(path.name,contents)
-    if path.suffix.lower()=='.xls':return xlrd.open_workbook(str(path),file_contents=contents)
+    if path.suffix.lower()=='.xls':
+        return _BoundedXlsBook(xlrd.open_workbook(str(path),file_contents=contents))
     from openpyxl import load_workbook
     from openpyxl.utils.datetime import to_excel,CALENDAR_MAC_1904
     book=load_workbook(BytesIO(contents),read_only=True,data_only=False,keep_links=False)
     epoch=book.epoch
     class Sheet:
         def __init__(self,sheet):
-            if sheet.max_row*sheet.max_column>MAX_CELLS:raise ValueError('Workbook melampaui batas sel pemeriksaan.')
+            if sheet.max_row is not None and sheet.max_column is not None and sheet.max_row*sheet.max_column>MAX_CELLS:
+                raise ValueError('Workbook melampaui batas sel pemeriksaan.')
             self.rows=[]
+            seen_cells=0
             for raw in sheet.iter_rows():
+                seen_cells+=len(raw)
+                if seen_cells>MAX_CELLS:
+                    raise ValueError('Workbook melampaui batas sel pemeriksaan.')
                 cells=[]
                 for cell in raw:
                     value=cell.value

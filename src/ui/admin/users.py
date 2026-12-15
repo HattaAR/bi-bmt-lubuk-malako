@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 from html import escape
+import secrets
 import pymysql
 import streamlit as st
 
@@ -46,14 +47,12 @@ def close_modal():
     if isinstance(modal, tuple):
         kind, uid = modal
         if kind == "create":
-            for key in ("au_create_username", "au_create_display", "au_create_role", "au_create_pw", "au_create_pw_confirm"):
-                st.session_state.pop(key, None)
+            st.session_state.pop("au_create_form_epoch", None)
         elif kind == "edit" and uid is not None:
             for key in (f"au_edit_display_{uid}", f"au_edit_role_{uid}", f"au_edit_active_{uid}"):
                 st.session_state.pop(key, None)
         elif kind == "password" and uid is not None:
-            for key in (f"au_pw_new_{uid}", f"au_pw_confirm_{uid}"):
-                st.session_state.pop(key, None)
+            st.session_state.pop(f"au_pw_form_epoch_{uid}", None)
     st.session_state["au_modal"] = None
 
 
@@ -77,54 +76,54 @@ def _run_dialog_action(action, *args, **kwargs):
 @st.dialog("Tambah Pengguna Baru", width="small", on_dismiss=close_modal)
 def create_dialog():
     page_guard("admin")
+    epoch = st.session_state.setdefault("au_create_form_epoch", secrets.token_hex(8))
     with st.container(key="au_dialog"):
         st.caption("Akun baru akan langsung berstatus aktif dengan kata sandi tersimpan dalam format Argon2id.")
-        username = st.text_input(
-            "Username *",
-            key="au_create_username",
-            max_chars=100,
-            placeholder="Contoh: pimpinan_2 atau admin_bi",
-            help="Gunakan huruf kecil, angka, dan garis bawah tanpa spasi.",
-        )
-        display_name = st.text_input(
-            "Nama Tampilan *",
-            key="au_create_display",
-            max_chars=150,
-            placeholder="Contoh: Budi Santoso",
-        )
-        role_code = st.selectbox(
-            "Peran *",
-            list(ROLE_CHOICES),
-            format_func=ROLE_CHOICES.get,
-            key="au_create_role",
-        )
-        password = st.text_input(
-            "Kata Sandi *",
-            type="password",
-            key="au_create_pw",
-            help="Minimal 8 karakter.",
-        )
-        confirm_password = st.text_input(
-            "Konfirmasi Kata Sandi *",
-            type="password",
-            key="au_create_pw_confirm",
-        )
-        left, right = st.columns(2, gap="small")
-        with left:
-            if st.button("Batal", key="au_create_cancel", width="stretch"):
-                close_modal()
-                st.rerun()
-        with right:
-            submitted = st.button("Simpan Pengguna", key="au_create_submit", type="primary", width="stretch")
-        if submitted:
-            created, error = _run_dialog_action(
-                create_admin_user,
-                username=username,
-                display_name=display_name,
-                password=password,
-                confirm_password=confirm_password,
-                role_code=role_code,
+        with st.form("au_create_form_" + epoch, clear_on_submit=True, border=False):
+            # Password inputs never bind persistent session_state keys and clear on submit.
+            username = st.text_input(
+                "Username *",
+                max_chars=100,
+                placeholder="Contoh: pimpinan_2 atau admin_bi",
+                help="Gunakan huruf kecil, angka, dan garis bawah tanpa spasi.",
             )
+            display_name = st.text_input(
+                "Nama Tampilan *",
+                max_chars=150,
+                placeholder="Contoh: Budi Santoso",
+            )
+            role_code = st.selectbox(
+                "Peran *",
+                list(ROLE_CHOICES),
+                format_func=ROLE_CHOICES.get,
+            )
+            password = st.text_input(
+                "Kata Sandi *",
+                type="password",
+                max_chars=1024,
+                help="Minimal 8 karakter.",
+            )
+            confirm_password = st.text_input(
+                "Konfirmasi Kata Sandi *",
+                type="password",
+                max_chars=1024,
+            )
+            submitted = st.form_submit_button("Simpan Pengguna", type="primary", width="stretch")
+        if st.button("Batal", key="au_create_cancel", width="stretch"):
+            close_modal()
+            st.rerun()
+        if submitted:
+            try:
+                created, error = _run_dialog_action(
+                    create_admin_user,
+                    username=username,
+                    display_name=display_name,
+                    password=password,
+                    confirm_password=confirm_password,
+                    role_code=role_code,
+                )
+            finally:
+                password = confirm_password = None
             if error:
                 st.error(error)
             else:
@@ -197,33 +196,36 @@ def edit_dialog(target, actor_user_id):
 def password_dialog(target):
     page_guard("admin")
     uid = target["user_id"]
+    epoch = st.session_state.setdefault(f"au_pw_form_epoch_{uid}", secrets.token_hex(8))
     with st.container(key="au_dialog"):
         st.markdown(f"Atur ulang kata sandi untuk **{escape(target['display_name'])}** (`@{escape(target['username'])}`).")
-        new_password = st.text_input(
-            "Kata Sandi Baru *",
-            type="password",
-            key=f"au_pw_new_{uid}",
-            help="Minimal 8 karakter.",
-        )
-        confirm_password = st.text_input(
-            "Konfirmasi Kata Sandi Baru *",
-            type="password",
-            key=f"au_pw_confirm_{uid}",
-        )
-        left, right = st.columns(2, gap="small")
-        with left:
-            if st.button("Batal", key=f"au_pw_cancel_{uid}", width="stretch"):
-                close_modal()
-                st.rerun()
-        with right:
-            submitted = st.button("Simpan Kata Sandi Baru", key=f"au_pw_submit_{uid}", type="primary", width="stretch")
-        if submitted:
-            updated, error = _run_dialog_action(
-                reset_admin_user_password,
-                uid,
-                new_password=new_password,
-                confirm_password=confirm_password,
+        with st.form(f"au_pw_form_{uid}_" + epoch, clear_on_submit=True, border=False):
+            # Password inputs never bind persistent session_state keys and clear on submit.
+            new_password = st.text_input(
+                "Kata Sandi Baru *",
+                type="password",
+                max_chars=1024,
+                help="Minimal 8 karakter.",
             )
+            confirm_password = st.text_input(
+                "Konfirmasi Kata Sandi Baru *",
+                type="password",
+                max_chars=1024,
+            )
+            submitted = st.form_submit_button("Simpan Kata Sandi Baru", type="primary", width="stretch")
+        if st.button("Batal", key=f"au_pw_cancel_{uid}", width="stretch"):
+            close_modal()
+            st.rerun()
+        if submitted:
+            try:
+                updated, error = _run_dialog_action(
+                    reset_admin_user_password,
+                    uid,
+                    new_password=new_password,
+                    confirm_password=confirm_password,
+                )
+            finally:
+                new_password = confirm_password = None
             if error:
                 st.error(error)
             else:

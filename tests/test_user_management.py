@@ -16,7 +16,7 @@ from src.auth.admin_actions import (
     update_admin_user,
 )
 from src.auth.service import LoginFailed, authenticate, read_principal
-from src.auth.session import AccessDenied, SESSION_KEY, establish_session
+from src.auth.session import AccessDenied, AuthenticationRequired, SESSION_KEY, establish_session, require_session
 from src.auth.throttle import AttemptLimiter
 from src.database.connection import get_connection
 from src.database.user_management import UserManagementError, update_user
@@ -239,6 +239,25 @@ class UserManagementMySQLTests(unittest.TestCase):
         self.assertIsNone(read_principal(second["user_id"], connection_factory=self.factory))
 
         # Reset password + reactivate -> old password fails, new password succeeds.
+        # Also verify SEC-01: active session & browser ticket of target user are invalidated on reset/deactivation.
+        from bmt_server.sessions import REGISTRY
+        victim_state = {}
+        # Reactivate temporarily to establish a live victim session + browser cookie ticket.
+        update_admin_user(
+            self.admin_state,
+            second["user_id"],
+            display_name="Admin Kedua Aktif",
+            role_code="executive",
+            is_active=True,
+            connection_factory=self.factory,
+        )
+        victim_principal = self._login("admin_kedua", "awal1234")
+        establish_session(victim_state, victim_principal)
+        raw_cookie = REGISTRY.anonymous()
+        victim_token = REGISTRY.exchange(raw_cookie, REGISTRY.issue(raw_cookie, victim_state[SESSION_KEY]))
+        self.assertIsNotNone(REGISTRY.restore(victim_token))
+
+        # Reset password -> existing session_state AND REGISTRY ticket immediately fail!
         reset = reset_admin_user_password(
             self.admin_state,
             second["user_id"],
@@ -248,7 +267,24 @@ class UserManagementMySQLTests(unittest.TestCase):
         )
         self.assertTrue(reset["password_reset"])
         self.assertNotIn("password_hash", reset)
+        self.assertIsNone(REGISTRY.restore(victim_token))
+        with self.assertRaises(AuthenticationRequired):
+            require_session(victim_state, principal_loader=lambda uid: read_principal(uid, connection_factory=self.factory))
 
+        # New session after password reset, then deactivate + reactivate -> old browser ticket stays revoked!
+        relogged = self._login("admin_kedua", "barupass9")
+        establish_session(victim_state, relogged)
+        raw_cookie2 = REGISTRY.anonymous()
+        victim_token2 = REGISTRY.exchange(raw_cookie2, REGISTRY.issue(raw_cookie2, victim_state[SESSION_KEY]))
+        update_admin_user(
+            self.admin_state,
+            second["user_id"],
+            display_name="Admin Kedua Nonaktif",
+            role_code="executive",
+            is_active=False,
+            connection_factory=self.factory,
+        )
+        self.assertIsNone(REGISTRY.restore(victim_token2))
         update_admin_user(
             self.admin_state,
             second["user_id"],
@@ -257,6 +293,7 @@ class UserManagementMySQLTests(unittest.TestCase):
             is_active=True,
             connection_factory=self.factory,
         )
+        self.assertIsNone(REGISTRY.restore(victim_token2))
         with self.assertRaises(LoginFailed):
             self._login("admin_kedua", "awal1234")
         relogged = self._login("admin_kedua", "barupass9")
@@ -283,17 +320,25 @@ class UserManagementMySQLTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertFalse(any("hapus" in (b.label or "").lower() for b in app.button))
 
-        # Open create modal and add a new executive user.
+        # Open create modal and add a new executive user via form (SEC-03: no persistent password keys).
         app.button(key="au_open_create").click().run()
         self.assertFalse(app.exception)
-        app.text_input(key="au_create_username").set_value("pimpinan_ui").run()
-        app.text_input(key="au_create_display").set_value("Pimpinan UI").run()
-        app.selectbox(key="au_create_role").select("executive").run()
-        app.text_input(key="au_create_pw").set_value("sandiui8").run()
-        app.text_input(key="au_create_pw_confirm").set_value("sandiui8").run()
-        app.button(key="au_create_submit").click().run()
+        next(w for w in app.text_input if w.label == "Username *").set_value("pimpinan_ui")
+        next(w for w in app.text_input if w.label == "Nama Tampilan *").set_value("Pimpinan UI")
+        next(w for w in app.selectbox if w.label == "Peran *").select("executive")
+        pw_input = next(w for w in app.text_input if w.label == "Kata Sandi *")
+        pw_confirm = next(w for w in app.text_input if w.label == "Konfirmasi Kata Sandi *")
+        self.assertEqual(pw_input.max_chars, 1024)
+        self.assertEqual(pw_confirm.max_chars, 1024)
+        pw_input.set_value("sandiui8")
+        pw_confirm.set_value("sandiui8")
+        next(b for b in app.form_submit_button if b.label == "Simpan Pengguna").click().run()
         self.assertFalse(app.exception)
         self.assertTrue(any("@pimpinan_ui" in s.value for s in app.success))
+        values = list(app.session_state._state.filtered_state.values())
+        runtime_state = app.session_state._state._state
+        internal = list(runtime_state._old_state.values()) + [w.string_value for w in runtime_state.get_widget_states()]
+        self.assertFalse(any(isinstance(v, str) and v == "sandiui8" for v in values + internal))
         new_principal = self._login("pimpinan_ui", "sandiui8")
         new_uid = new_principal.user_id
 
@@ -313,13 +358,21 @@ class UserManagementMySQLTests(unittest.TestCase):
         with self.assertRaises(LoginFailed):
             self._login("pimpinan_ui", "sandiui8")
 
-        # Open password reset modal for new user -> set new password.
+        # Open password reset modal for new user -> set new password via form.
         app.button(key=f"au_pw_{new_uid}").click().run()
-        app.text_input(key=f"au_pw_new_{new_uid}").set_value("resetui99").run()
-        app.text_input(key=f"au_pw_confirm_{new_uid}").set_value("resetui99").run()
-        app.button(key=f"au_pw_submit_{new_uid}").click().run()
+        new_pw = next(w for w in app.text_input if w.label == "Kata Sandi Baru *")
+        new_pw_confirm = next(w for w in app.text_input if w.label == "Konfirmasi Kata Sandi Baru *")
+        self.assertEqual(new_pw.max_chars, 1024)
+        self.assertEqual(new_pw_confirm.max_chars, 1024)
+        new_pw.set_value("resetui99")
+        new_pw_confirm.set_value("resetui99")
+        next(b for b in app.form_submit_button if b.label == "Simpan Kata Sandi Baru").click().run()
         self.assertFalse(app.exception)
         self.assertTrue(any("berhasil diperbarui" in s.value for s in app.success))
+        values = list(app.session_state._state.filtered_state.values())
+        runtime_state = app.session_state._state._state
+        internal = list(runtime_state._old_state.values()) + [w.string_value for w in runtime_state.get_widget_states()]
+        self.assertFalse(any(isinstance(v, str) and v == "resetui99" for v in values + internal))
 
         # Re-activate and verify login with new reset password.
         update_admin_user(

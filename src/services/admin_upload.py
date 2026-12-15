@@ -5,6 +5,7 @@ import hashlib
 import os
 from pathlib import Path,PureWindowsPath
 import re
+import tempfile
 
 from src.etl.active_candidate import (
     prepare_candidate,CandidateValidationError,fingerprint,Finding,
@@ -395,8 +396,27 @@ def _resolve_reference_file(reference_path,*,storage_root=None):
     return stage_file(ref_path.name,ref_path.read_bytes(),storage_root=storage_root)
 
 
-def prepare_upload(name,contents,metadata,*,reference_path=None,storage_root=None,connection_factory=None,today=None):
+def prepare_upload(name,contents,metadata,*,reference_path=None,storage_root=None,connection_factory=None,today=None,stage=True):
     name=check_upload(name,contents,dataset_kind='active')
+    if not stage:
+        with tempfile.TemporaryDirectory(prefix='bmt-validate-') as tmpdir:
+            tmp_root=Path(tmpdir)
+            active=tmp_root/name
+            active.write_bytes(contents)
+            staged_ref=_resolve_reference_file(reference_path,storage_root=tmp_root)
+            fallback_ref=None
+            if staged_ref is None and connection_factory is not None:
+                from src.database.upload_duplicates import load_db_reference_fallback
+                fallback_ref=load_db_reference_fallback(connection_factory=connection_factory)
+            candidate=prepare_candidate(
+                active,
+                staged_ref,
+                allow_sheet_fallback=True,
+                fallback_reference=fallback_ref,
+                allow_missing_reference=True,
+                today=today,
+            )
+            return attach_metadata(candidate,metadata,today=today)
     active=stage_file(name,contents,storage_root=storage_root)
     # Snapshot trusted configured dictionary if available; otherwise fall back to
     # inline SQLRESULT1, saved DB dictionary, or raw-code fallback.
@@ -416,9 +436,52 @@ def prepare_upload(name,contents,metadata,*,reference_path=None,storage_root=Non
     return attach_metadata(candidate,metadata,today=today)
 
 
-def prepare_historical_upload(name,contents,metadata,*,storage_root=None,today=None):
+def prepare_historical_upload(name,contents,metadata,*,storage_root=None,today=None,stage=True):
     checked_meta=normalize_historical_metadata(metadata,today=today)
     name=check_upload(name,contents,dataset_kind='historical')
+    if not stage:
+        with tempfile.TemporaryDirectory(prefix='bmt-validate-') as tmpdir:
+            staged=Path(tmpdir)/name
+            staged.write_bytes(contents)
+            candidate=prepare_historical(staged,allow_sheet_fallback=True)
+            return replace(candidate,report_metadata=checked_meta)
     staged=stage_file(name,contents,storage_root=storage_root)
     candidate=prepare_historical(staged,allow_sheet_fallback=True)
     return replace(candidate,report_metadata=checked_meta)
+
+
+def materialize_candidate_sources(flow):
+    """Persist validated raw upload bytes to immutable storage only when loading a candidate."""
+    if flow.get('materialized',True):
+        return flow['candidate']
+    pending=flow.get('_pending_stage')
+    if not pending:
+        raise ValueError('Berkas unggahan tidak tersedia; lakukan pemeriksaan ulang.')
+    contents=pending['contents']
+    name=pending['name']
+    storage_root=pending.get('storage_root')
+    candidate=flow['candidate']
+    if flow.get('dataset_kind')=='historical':
+        if hashlib.sha256(contents).hexdigest()!=candidate.source.sha256:
+            raise ValueError('Sumber berubah setelah validasi.')
+        staged=stage_file(name,contents,storage_root=storage_root)
+        candidate=replace(candidate,source=replace(candidate.source,path=staged))
+    else:
+        if hashlib.sha256(contents).hexdigest()!=candidate.active_source.sha256:
+            raise CandidateValidationError('Sumber berubah setelah validasi; jalankan ulang persiapan.')
+        staged_active=stage_file(name,contents,storage_root=storage_root)
+        new_active=replace(candidate.active_source,path=staged_active)
+        new_ref=candidate.reference_source
+        if candidate.reference_mode=='file':
+            if candidate.reference_source.sha256==candidate.active_source.sha256:
+                new_ref=replace(candidate.reference_source,path=staged_active)
+            else:
+                staged_ref=_resolve_reference_file(pending.get('reference_path'),storage_root=storage_root)
+                if staged_ref is None or hashlib.sha256(staged_ref.read_bytes()).hexdigest()!=candidate.reference_source.sha256:
+                    raise CandidateValidationError('Kamus referensi berubah setelah validasi; jalankan ulang persiapan.')
+                new_ref=replace(candidate.reference_source,path=staged_ref)
+        candidate=replace(candidate,active_source=new_active,reference_source=new_ref)
+    flow['candidate']=candidate
+    flow['materialized']=True
+    flow.pop('_pending_stage',None)
+    return candidate

@@ -290,6 +290,7 @@ def update_user(
             "display_name": clean_display,
             "role_code": clean_role,
             "roles": (clean_role,),
+            "role_changed": current_roles != {clean_role},
             "is_active": is_active,
             "created_at": target["created_at"],
         }

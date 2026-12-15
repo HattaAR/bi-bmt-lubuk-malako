@@ -100,14 +100,3 @@ def _retain_metric():
     selected=st.session_state.get(key) or st.session_state.get('quality_composition_last','Outstanding')
     st.session_state[key]=selected
     st.session_state['quality_composition_last']=selected
-
-
-def render_quality(result):
-    if st.session_state.get('quality_composition_basis') is None:
-        _retain_metric()
-    with st.container(key='quality_metric',horizontal=True,vertical_alignment='center'):
-        st.caption('UKURAN KOMPOSISI')
-        metric=st.segmented_control('Ukuran komposisi kolektibilitas',['Jumlah Kontrak','Outstanding'],
-                    default=None,key='quality_composition_basis',label_visibility='collapsed',selection_mode='single',on_change=_retain_metric)
-    st.html(quality_html(result,metric or 'Outstanding')+'<script>'+asset_text(ROOT/'assets/js/portfolio_quality.js')+'</script>',unsafe_allow_javascript=True)
-    st.page_link(ROOT/'pages/executive/monitoring.py',label='Buka Pemantauan Pembiayaan',icon=':material/arrow_forward:')

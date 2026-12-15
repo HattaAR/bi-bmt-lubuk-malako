@@ -154,3 +154,29 @@ class AdminUploadMySQLTests(unittest.TestCase):
             self.assertNotIn('loaded',app.session_state['admin_workflow'])
             self.assertNotIn('preview',app.session_state['admin_workflow'])
             self.assertEqual(prepare.call_count,1)
+
+    def test_failed_validation_never_writes_to_upload_storage_until_load(self):
+        from src.auth.admin_actions import load_upload
+        upload_dir=self.root/'deferred-uploads'
+        from src.auth.admin_actions import validate_upload
+        values=metadata();values['report_name']+=' '+uuid.uuid4().hex[:8]
+        # Blocking upload (duplicate account) leaves upload_dir absent/empty.
+        blocked=validate_upload(self.state,'dup.xlsx',workbook_bytes(duplicate=True),values,reference_path=self.ref,storage_root=upload_dir)
+        self.assertFalse(blocked['valid'])
+        self.assertFalse(upload_dir.exists() and any(upload_dir.rglob('*')))
+
+        # Valid upload also stays in memory until explicit load_upload().
+        valid_values=metadata();valid_values['report_name']+=' '+uuid.uuid4().hex[:8]
+        valid=validate_upload(self.state,'clean.xlsx',self._distinct_workbook('88.50'),valid_values,reference_path=self.ref,storage_root=upload_dir)
+        self.assertTrue(valid['valid'])
+        self.assertFalse(upload_dir.exists() and any(upload_dir.rglob('*')))
+
+        # Unacknowledged warnings still reject before touching disk.
+        with self.assertRaises(ValueError):
+            load_upload(self.state,warnings_acknowledged=False)
+        self.assertFalse(upload_dir.exists() and any(upload_dir.rglob('*')))
+
+        # Explicit load_upload materializes the validated source into upload_dir.
+        stored=load_upload(self.state,warnings_acknowledged=True)
+        self.assertGreater(stored.dataset_version_id,0)
+        self.assertTrue(any(upload_dir.rglob('clean.xlsx')))

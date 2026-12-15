@@ -1,10 +1,13 @@
 """Admin-only operations; fresh guards and identity derived from session, never UI."""
 from dataclasses import replace
+import hashlib
+from bmt_server.sessions import REGISTRY
 from src.auth.session import require_role
 from src.database.connection import get_connection
 from src.services.admin_upload import (
     MetadataValidationError,UploadFormatError,
     prepare_upload,prepare_historical_upload,normalize_metadata,normalize_historical_metadata,
+    materialize_candidate_sources,safe_filename,
     sync_inputs,input_key,
 )
 from src.etl.active_candidate import CandidateValidationError,Finding,active_content_digest
@@ -78,7 +81,7 @@ def validate_upload(state,name,contents,values,*,dataset_kind='active',check_dup
     if dataset_kind=='historical':
         try:
             metadata=normalize_historical_metadata(values,today=today)
-            candidate=prepare_historical_upload(name,contents,metadata,today=today,**options)
+            candidate=prepare_historical_upload(name,contents,metadata,today=today,stage=False,**options)
             findings=list(build_historical_findings(candidate,today=today))
             has_blocking=any(f.severity=='blocking' for f in findings)
         except MetadataValidationError as error:
@@ -127,11 +130,18 @@ def validate_upload(state,name,contents,values,*,dataset_kind='active',check_dup
                 candidate=candidate,
                 column_mapping=candidate.column_mapping,
                 findings=findings,
+                materialized=False,
             )
+            if not has_blocking:
+                flow['_pending_stage']=dict(
+                    name=safe_filename(name),
+                    contents=contents,
+                    storage_root=options.get('storage_root'),
+                )
     else:
         try:
             metadata=normalize_metadata(values,today=today)
-            candidate=prepare_upload(name,contents,metadata,connection_factory=conn_factory,today=today,**options)
+            candidate=prepare_upload(name,contents,metadata,connection_factory=conn_factory,today=today,stage=False,**options)
         except MetadataValidationError as error:
             flow.update(
                 valid=False,
@@ -187,7 +197,15 @@ def validate_upload(state,name,contents,values,*,dataset_kind='active',check_dup
                 candidate=candidate,
                 column_mapping=candidate.column_mapping,
                 findings=findings,
+                materialized=False,
             )
+            if not has_blocking:
+                flow['_pending_stage']=dict(
+                    name=safe_filename(name),
+                    contents=contents,
+                    reference_path=options.get('reference_path'),
+                    storage_root=options.get('storage_root'),
+                )
     require_role(state,'admin')
     return flow
 
@@ -195,6 +213,14 @@ def validate_upload(state,name,contents,values,*,dataset_kind='active',check_dup
 def _validated(state):
     flow=state.get('admin_workflow',{})
     if not flow.get('valid') or 'candidate' not in flow:raise ValueError('Lakukan pemeriksaan valid sebelum melanjutkan.')
+    if not flow.get('materialized',True):
+        pending=flow.get('_pending_stage')
+        if not pending:
+            raise ValueError('Berkas unggahan tidak tersedia; lakukan pemeriksaan ulang.')
+        expected=flow['candidate'].source.sha256 if flow.get('dataset_kind')=='historical' else flow['candidate'].active_source.sha256
+        if hashlib.sha256(pending['contents']).hexdigest()!=expected:
+            raise ValueError('Sumber berubah setelah validasi.')
+        return flow
     if flow.get('dataset_kind')=='historical':
         flow['candidate'].verify_source()
     else:
@@ -206,6 +232,7 @@ def load_upload(state,*,warnings_acknowledged=False,identical_rows_confirmed=Fal
     principal=require_role(state,'admin');flow=_validated(state)
     if any(f.severity=='warning' for f in flow['findings']) and not warnings_acknowledged:
         raise ValueError('Tinjau dan akui batas penggunaan warning sebelum memuat kandidat.')
+    materialize_candidate_sources(flow)
     if flow.get('dataset_kind')=='historical':
         candidate=flow['candidate']
         audit=candidate.audit
@@ -351,6 +378,8 @@ def update_admin_user(state,target_user_id,*,display_name,role_code,is_active,co
         is_active=is_active,
         connection_factory=connection_factory or get_connection,
     )
+    if not result["is_active"] or result.get("role_changed"):
+        REGISTRY.revoke_user(result["user_id"])
     require_role(state,'admin')
     return result
 
@@ -365,5 +394,6 @@ def reset_admin_user_password(state,target_user_id,*,new_password,confirm_passwo
         confirm_password=confirm_password,
         connection_factory=connection_factory or get_connection,
     )
+    REGISTRY.revoke_user(result["user_id"])
     require_role(state,'admin')
     return result

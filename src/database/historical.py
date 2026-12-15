@@ -97,10 +97,10 @@ def _find_existing_historical(cursor,candidate,report_name):
 
 
 def load_historical(candidate,*,admin_id=None,connection_factory=get_connection,today=None):
-    candidate.verify_source()
     date_blockers=[f for f in check_historical_row_dates(candidate.rows,today=today) if f.severity=='blocking']
     if date_blockers:
         raise ValueError(date_blockers[0].message)
+    candidate.verify_source()
     with active_write_transaction(connection_factory=connection_factory) as cursor:
         require_admin(cursor,admin_id,lock=True)
         require_historical_storage(cursor)

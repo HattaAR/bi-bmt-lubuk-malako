@@ -40,7 +40,7 @@ def create_app(*,port=8501,development=False):
         # Otherwise each first page import changes sys.modules and makes the
         # native Windows source watcher rescan every installed module mid-run.
         import importlib
-        for module in ('home','portfolio_quality','monitoring','concentration','marketing',
+        for module in ('home','monitoring','concentration','marketing',
                        'historical','simulation','history_trends','methodology'):
             importlib.import_module('src.ui.executive.'+module)
         for module in ('active_kpis','portfolio_quality','monitoring','concentration',

@@ -45,6 +45,19 @@ class BrowserSessionTests(unittest.TestCase):
         self.assertIsNone(self.store.restore(one));self.assertIsNone(self.store.exchange(raw,grant))
         self.assertEqual(self.store.restore(two).user_id,23)
 
+    def test_revoke_user_invalidates_all_sessions_and_grants_of_target_user_only(self):
+        second_same_user=replace(self.context,nonce='second-tab')
+        other_user=replace(self.context,user_id=23,nonce='other-user')
+        _,_,tok1=self.ticket(self.context)
+        _,_,tok2=self.ticket(second_same_user)
+        _,_,tok_other=self.ticket(other_user)
+        raw=self.store.anonymous();grant=self.store.issue(raw,self.context)
+        self.store.revoke_user(self.context.user_id)
+        self.assertIsNone(self.store.restore(tok1))
+        self.assertIsNone(self.store.restore(tok2))
+        self.assertIsNone(self.store.exchange(raw,grant))
+        self.assertEqual(self.store.restore(tok_other).user_id,23)
+
     def test_touch_is_shared_but_not_a_new_login(self):
         _,_,token=self.ticket();self.now+=800
         self.store.sync(replace(self.context,last_activity=self.now))
@@ -174,3 +187,22 @@ class CookieHTTPTests(unittest.IsolatedAsyncioTestCase):
         scope=dict(type='websocket',headers=[(b'x-bmt-browser-sessions',b'0')])
         await browser_http.BrowserCookieMiddleware(app)(scope,None,None)
         self.assertEqual(observed,[(b'x-bmt-browser-sessions',b'1')])
+
+    async def test_malformed_host_header_fails_closed_without_server_error(self):
+        async def app(scope,receive,send):await Response('ok')(scope,receive,send)
+        async def receive():return {'type':'http.request','body':b'','more_body':False}
+        for bad_host in ('bad:port','localhost:99999','127.0.0.1@evil.example','127.0.0.1/path',''):
+            with self.subTest(host=bad_host):
+                self.assertFalse(browser_http.permitted(bad_host,'http'))
+                self.assertFalse(browser_http.permitted(bad_host,'https'))
+                request=Request(self.scope(host=bad_host,headers=[(b'origin',f'http://{bad_host}'.encode())]))
+                response=await browser_http.establish_browser_session(request)
+                self.assertEqual(response.status_code,403)
+                messages=[]
+                async def send(message):messages.append(message)
+                await browser_http.BrowserCookieMiddleware(app)(
+                    self.scope(host=bad_host,headers=[(b'accept',b'text/html')],method='GET'),
+                    receive,send,
+                )
+                self.assertEqual(messages[0]['status'],200)
+                self.assertFalse([v for k,v in messages[0]['headers'] if k==b'set-cookie'])

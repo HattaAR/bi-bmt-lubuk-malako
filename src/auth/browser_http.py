@@ -7,8 +7,27 @@ from starlette.responses import JSONResponse,Response
 from bmt_server.sessions import REGISTRY
 
 
+def _parse_host(host,scheme='http'):
+    if not isinstance(host,str) or not host or '@' in host or any(ord(c)<=32 or ord(c)==127 for c in host):
+        return None,None
+    try:
+        parsed=urlsplit('//'+host)
+        hostname=parsed.hostname
+        port=parsed.port
+    except ValueError:
+        return None,None
+    if not hostname or parsed.path or parsed.query or parsed.fragment or parsed.username is not None or parsed.password is not None:
+        return None,None
+    resolved_port=port if port is not None else (443 if scheme=='https' else 80)
+    if not 1<=resolved_port<=65535:
+        return None,None
+    return hostname,resolved_port
+
+
 def cookie_name(host,scheme='http'):
-    port=urlsplit('//'+host).port or (443 if scheme=='https' else 80)
+    hostname,port=_parse_host(host,scheme)
+    if hostname is None:
+        raise ValueError('Invalid host header')
     return 'bmt_session_'+str(port)
 
 
@@ -18,7 +37,8 @@ def binding_cookie_name(host,scheme='http'):
 
 
 def permitted(host,scheme):
-    return scheme=='https' or urlsplit('//'+host).hostname in ('127.0.0.1','localhost','::1')
+    hostname,_=_parse_host(host,scheme)
+    return hostname is not None and (scheme=='https' or hostname in ('127.0.0.1','localhost','::1'))
 
 
 def cookie_header(name,token,secure):

@@ -14,6 +14,7 @@ class AuthSession:
     issued_at: float
     last_activity: float
     roles_snapshot: frozenset[str]  # Change detection only; never authorization.
+    credential_version: str | None = None  # One-way digest for password-reset revocation.
 
 
 @dataclass
@@ -78,6 +79,12 @@ class BrowserSessions:
         with self.lock:
             self.tickets={k:t for k,t in self.tickets.items() if not t.context or t.context.nonce!=context.nonce}
             self.grants={k:g for k,g in self.grants.items() if g[1].nonce!=context.nonce}
+
+    def revoke_user(self,user_id):
+        if isinstance(user_id,bool) or not isinstance(user_id,int) or user_id<=0:return
+        with self.lock:
+            self.tickets={k:t for k,t in self.tickets.items() if not t.context or t.context.user_id!=user_id}
+            self.grants={k:g for k,g in self.grants.items() if g[1].user_id!=user_id}
 
 
 REGISTRY=BrowserSessions()

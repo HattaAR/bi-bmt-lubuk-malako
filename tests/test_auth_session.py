@@ -66,6 +66,15 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.state,{})
         self.assertEqual(other[SESSION_KEY].user_id,8)
 
+    def test_password_change_invalidates_existing_session_immediately(self):
+        initial = Principal(7,"synthetic","Petugas",frozenset({"admin"}),"digest-v1")
+        changed = Principal(7,"synthetic","Petugas",frozenset({"admin"}),"digest-v2")
+        establish_session(self.state,initial,now=10)
+        self.state["sensitive"] = "secret"
+        with self.assertRaises(AuthenticationRequired):
+            require_session(self.state,principal_loader=Mock(return_value=changed),now=20)
+        self.assertEqual(self.state,{})
+
 
 if __name__ == "__main__":
     unittest.main()

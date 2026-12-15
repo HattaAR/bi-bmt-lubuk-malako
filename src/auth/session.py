@@ -31,7 +31,8 @@ def establish_session(state, principal, *, now=None):
         raise AuthenticationRequired("Autentikasi diperlukan.")
     now = time.monotonic() if now is None else now
     logout(state)
-    state[SESSION_KEY] = AuthSession(principal.user_id,secrets.token_urlsafe(32),now,now,principal.roles)
+    state[SESSION_KEY] = AuthSession(principal.user_id,secrets.token_urlsafe(32),now,now,principal.roles,
+                                     principal.credential_version)
 
 
 def require_session(state, *, now=None, touch=True, principal_loader=read_principal):
@@ -49,6 +50,10 @@ def require_session(state, *, now=None, touch=True, principal_loader=read_princi
     if principal is None:
         logout(state)
         raise AuthenticationRequired("Silakan masuk kembali.")
+    if (context.credential_version is not None and principal.credential_version is not None
+            and principal.credential_version != context.credential_version):
+        logout(state)
+        raise AuthenticationRequired("Kredensial akun telah berubah. Silakan masuk kembali.")
     if principal.roles != context.roles_snapshot:
         logout(state)  # Also clear any role-specific navigation/data/widget context.
     state[SESSION_KEY] = replace(context,roles_snapshot=principal.roles,
