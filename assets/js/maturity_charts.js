@@ -39,6 +39,17 @@ export function activateGroup(root, groupKey) {
       view.classList.add('is-switching');
       const clear = () => view.classList.remove('is-switching');
       view.addEventListener('animationend', clear, { once: true });
+      if (typeof view.querySelectorAll === 'function') {
+        for (const track of view.querySelectorAll('.mt-track')) {
+          if (typeof track.animate === 'function') {
+            track.style.transformOrigin = 'left center';
+            track.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+              duration: 280,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            });
+          }
+        }
+      }
     } else if (!isShown) {
       view.classList.remove('is-switching');
     }

@@ -23,7 +23,7 @@ def load_login_styles():
 
 
 def brand_header():
-    logo = _data_uri(ASSETS / "logo.png", "image/png")
+    logo = _data_uri(ASSETS / "logo-sm.png", "image/png")
     st.html(f'<div class="bmt-login-brand"><img src="{logo}" alt="Logo BMT El-Itqan" '
             'width="44" height="44"><div><strong>BI BMT Lubuk Malako</strong>'
             '</div></div>')

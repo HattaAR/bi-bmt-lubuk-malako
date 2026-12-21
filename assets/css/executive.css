@@ -565,6 +565,10 @@ button:not([kind="primary"]):hover:enabled {background:var(--exec-dock);border-c
   border-radius:12px;
   background:var(--exec-surface);
   box-shadow:none;
+  transition:border-color 160ms ease-out,background-color 160ms ease-out;
+}
+.st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) > div:hover {
+  border-color:#c2d4cc;
 }
 .st-key-executive_home :is(.ca-summary,.mk-summary,.hi-kpis) > div > span {
   color:var(--exec-muted);
@@ -615,7 +619,7 @@ button:not([kind="primary"]):hover:enabled {background:var(--exec-dock);border-c
   body:has(.st-key-executive_sidebar) [data-testid="stMainBlockContainer"]:has(.st-key-executive_home) {padding-inline:16px;}
 }
 @media (prefers-reduced-motion:reduce) {
-  .st-key-executive_home :is(button,a,[role="tab"],.ca-row > *,.pm-table tbody tr > *,.rt-table-scroll tbody tr > *,.ps-comparison tbody tr > *,.react-aria-ComboBox [role="group"],[data-testid="stTextInputRootElement"]),
+  .st-key-executive_home :is(button,a,[role="tab"],.ca-summary > div,.mk-summary > div,.hi-kpis > div,.ca-row > *,.pm-table tbody tr > *,.rt-table-scroll tbody tr > *,.ps-comparison tbody tr > *,.react-aria-ComboBox [role="group"],[data-testid="stTextInputRootElement"]),
   body:has(.st-key-executive_sidebar) [role="dialog"] button {
     transition:none!important;
   }

@@ -11,7 +11,7 @@ from src.ui.executive.layout import MONITOR_FILTERS, CATEGORIES, filter_args, di
 from src.ui.shared.formatters import number, rupiah, compact_rupiah, percent
 from src.ui.shared.assets import asset_text
 from src.ui.shared.header import calendar_date
-from src.ui.executive.motion import scope_attributes,motion_scope
+from src.ui.executive.motion import compact_rupiah_markup,scope_attributes,motion_scope,stage_attributes
 from src.auth.ui import page_guard
 
 SCOPES={'Perlu Ditinjau':'review','Semua Pembiayaan':'all'}
@@ -327,11 +327,17 @@ def segment_badge(key):
     return f'<span class="pm-seg-badge">{PROFILE_LABELS[key]}</span>'
 
 
-def segment_profile_html(profile, selected):
+def segment_profile_html(profile, selected, *, result=None):
     title = '<h2 class="pm-profile-title" id="pm-profile-title">Profil tunggakan</h2>'
     if profile is None:
         return title+'<p class="pm-profile-note">Profil tunggakan belum tersedia untuk laporan ini.</p>'
     total = profile['overdue_principal']
+    grid_scope = ''
+    if result is not None:
+        base_filters = {k: v for k, v in (result.get('filters') or {}).items() if k != 'segment'}
+        grid_scope = ' ' + stage_attributes(
+            dict(result, filters=base_filters), 'Pemantauan Pembiayaan', 'monitor-profile'
+        )
     cards = []
     for key in SEGMENT_KEYS:
         group = profile['groups'][key]
@@ -343,16 +349,22 @@ def segment_profile_html(profile, selected):
         else:
             stats += ' · Porsi tidak tersedia'
         active = selected == key
+        shown_amount = compact_rupiah(amount, include_thousands=True).removesuffix(',00')
+        amount_html = (
+            compact_rupiah_markup(amount, shown_amount, include_thousands=True)
+            if (result is not None and amount > 0) else shown_amount
+        )
+        card_motion = f' data-bmt-stage-card data-bmt-visual-key="{key}"' if result is not None else ''
         cards.append(
-            f'<button class="pm-profile-card" type="button" data-segment="{key}" aria-pressed="{str(active).lower()}">'
+            f'<button class="pm-profile-card" type="button" data-segment="{key}" aria-pressed="{str(active).lower()}"{card_motion}>'
             f'<span class="pm-profile-label">{PROFILE_LABELS[key]}</span>'
             f'<span class="pm-profile-desc">{PROFILE_SUBTITLES[key]}</span>'
-            f'<strong title="{rupiah_clean(amount)}">{compact_rupiah(amount, include_thousands=True).removesuffix(",00")}</strong>'
+            f'<strong title="{rupiah_clean(amount)}">{amount_html}</strong>'
             f'<span class="pm-profile-note">{stats}</span></button>'
         )
     return (
         title
-        + '<div class="pm-profile-grid" role="group" aria-labelledby="pm-profile-title">'
+        + f'<div class="pm-profile-grid"{grid_scope} role="group" aria-labelledby="pm-profile-title">'
         + ''.join(cards) + '</div>'
     )
 
@@ -375,7 +387,7 @@ def render_segment_profile(result):
         st.session_state['monitor_segment'] = 'all'
         st.rerun()
     with st.container(key='monitor_profile', gap=None):
-        html = segment_profile_html(profile, st.session_state['monitor_segment'])
+        html = segment_profile_html(profile, st.session_state['monitor_segment'], result=result)
         if profile is None:
             st.html(html)
         else:

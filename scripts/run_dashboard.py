@@ -40,11 +40,15 @@ def create_app(*,port=8501,development=False):
         # Otherwise each first page import changes sys.modules and makes the
         # native Windows source watcher rescan every installed module mid-run.
         import importlib
-        for module in ('home','monitoring','concentration','marketing',
-                       'historical','simulation','history_trends','methodology'):
+        for module in ('home','monitoring','maturity','concentration','concentration_analysis',
+                       'marketing','marketing_workload','historical','simulation',
+                       'history_trends','methodology','portfolio_summary'):
             importlib.import_module('src.ui.executive.'+module)
-        for module in ('active_kpis','portfolio_quality','monitoring','concentration',
-                       'historical_analysis','simulation','history_trends'):
+        for module in ('upload','history','users'):
+            importlib.import_module('src.ui.admin.'+module)
+        for module in ('active_kpis','portfolio_quality','monitoring','maturity',
+                       'concentration','concentration_analysis','marketing_analysis',
+                       'historical_analysis','simulation','history_trends','user_management'):
             importlib.import_module('src.database.'+module)
         config.set_option('server.folderWatchList',[str(ROOT/'assets/css'),str(ROOT/'assets/js')])
         ignored=config.get_option('server.folderWatchBlacklist') or []
@@ -68,6 +72,22 @@ def launch_options(*,port=8501,development=False):
     return create_options
 
 
+def _warmup_ml_background():
+    """Import numpy/scikit-learn off the startup path so first Monitoring visit is instant."""
+    import threading
+
+    def _load():
+        try:
+            import numpy  # noqa: F401
+            from sklearn.cluster import KMeans  # noqa: F401
+            from sklearn.metrics import silhouette_score  # noqa: F401
+            from sklearn.preprocessing import MinMaxScaler  # noqa: F401
+        except Exception:
+            pass
+
+    threading.Thread(target=_load, name='bmt-ml-warmup', daemon=True).start()
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=8501)
@@ -78,6 +98,7 @@ def main():
     print('Development mode: source watching enabled.' if args.dev else
           'Runtime mode: source watching disabled; restart after editing code.')
     app=create_app(port=args.port,development=args.dev)
+    _warmup_ml_background()
     app.run(config=launch_options(port=args.port,development=args.dev))
 
 

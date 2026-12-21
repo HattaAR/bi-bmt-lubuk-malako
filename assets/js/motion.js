@@ -7,7 +7,7 @@ function installMotion() {
   const app = document.querySelector('[data-testid="stApp"]');
   if (!main || !app) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 500, easing = 'cubic-bezier(0.2,0.7,0.2,1)';
+  const duration = 480, easing = 'cubic-bezier(0.16,1,0.3,1)';
   const instance=crypto.randomUUID();
   const records = new Map(), rootScopes = new Map(), active = new Set(), pending = new Map();
   const homeStates = new Map(), homeNumbers = new Map();
@@ -19,7 +19,8 @@ function installMotion() {
     ['card', '.bmt-kpi,.qp-npf,.cn-hero,.mk-summary,.hi-summary,.sm-result,[data-bmt-stage-card]'],
     ['number', '[data-bmt-count]'],
     ['horizontal', '.bmt-track>div,.mk-bar,.sm-relative i>b:not([data-bmt-static]),[data-bmt-stage-bar]'],
-    ['vertical', '.hi-bar'],
+    ['horizontal-rtl', '[data-bmt-stage-bar-rtl]'],
+    ['vertical', '.hi-bar,[data-bmt-stage-col]'],
     ['composition', '.qp-stacked:has(button)'],
     ['composition', '[data-bmt-history-stack]'],
     ['treemap', '.cn-treemap:has(.cn-tile)'],
@@ -75,11 +76,21 @@ function installMotion() {
     let animation=null,raf=0,done=false;
     const final=el.dataset.bmtFinal;
     const visual=kind==='number'?el.querySelector('[aria-hidden="true"]'):null;
+    const mutedDec=kind==='number'&&el.dataset.bmtDecMuted==='1';
+    const setNumberVisual=(node,text)=>{
+      if(!mutedDec){node.textContent=text;return;}
+      const idx=text.lastIndexOf(',');
+      if(idx===-1){node.textContent=text;return;}
+      const dec=document.createElement('span');
+      dec.className='bmt-kpi-dec';
+      dec.textContent=text.slice(idx);
+      node.replaceChildren(document.createTextNode(text.slice(0,idx)),dec);
+    };
     job.finish=(wasCancelled=false) => {
       if(done)return;done=true;
       cancelAnimationFrame(raf);animation?.cancel();
       if(visual&&el.isConnected&&el.dataset.bmtFinal===final&&
-         (!['home','quality'].includes(job.sourceRoot.dataset.bmtMotion)||job.sourceRoot.dataset.bmtSnapshot===token)) visual.textContent=final;
+         (!['home','quality'].includes(job.sourceRoot.dataset.bmtMotion)||job.sourceRoot.dataset.bmtSnapshot===token)) setNumberVisual(visual,final);
       active.delete(job);
       if(wasCancelled)cancelled++;else completed++;
       emit(wasCancelled?'cancel':'end',kind);
@@ -92,11 +103,11 @@ function installMotion() {
     const historical=job.sourceRoot.dataset.bmtMotion==='historical';
     const simulation=job.sourceRoot.dataset.bmtMotion==='simulation';
     const history=job.sourceRoot.dataset.bmtMotion==='history'||job.sourceRoot.dataset.bmtMotion==='methodology';
-    const quality=job.sourceRoot.dataset.bmtMotion==='quality',modern=home||quality||concentration||monitor||marketing||historical||simulation||history;
     const stage=job.sourceRoot.hasAttribute('data-bmt-stage');
+    const quality=job.sourceRoot.dataset.bmtMotion==='quality',modern=stage||home||quality||concentration||monitor||marketing||historical||simulation||history;
     const panel=kind==='card'||kind==='panel'||kind==='detail'||kind==='result';
-    const runDuration=stage?(kind==='number'?760:panel?240:500):history?240:simulation?(panel?240:440):historical?(panel?240:kind==='number'?620:600):marketing?(kind==='horizontal'?540:kind==='dot'?340:240):concentration?(panel?320:kind==='number'?760:560):monitor?(kind==='detail'?220:180):modern?(panel?300:760):duration;
-    const runDelay=stage?(kind==='card'?40*Math.min(job.index,2):0):history||simulation||historical||marketing||monitor?0:modern?(panel?60*Math.min(job.index,2):60+60*Math.min(job.index,2)):0;
+    const runDuration=stage?(kind==='number'?540:panel?240:kind==='donut'?540:480):history?220:simulation?(panel?220:400):historical?(panel?240:kind==='number'?520:500):marketing?(kind==='horizontal'||kind==='horizontal-rtl'?480:kind==='dot'?300:240):concentration?(panel?260:kind==='number'?540:480):monitor?(kind==='detail'?200:180):modern?(panel?260:540):duration;
+    const runDelay=stage?(kind==='card'?45*Math.min(job.index,3):0):history||simulation||marketing||monitor?0:historical?(kind==='card'?45*Math.min(job.index,3):0):modern?(panel?50*Math.min(job.index,2):50+50*Math.min(job.index,2)):0;
     if (kind==='number') {
       const value=Number(el.dataset.bmtCount);
       if(!visual||!Number.isFinite(value)){job.finish();return;}
@@ -107,22 +118,26 @@ function installMotion() {
       const rawSuffix=modern?(el.dataset.bmtSuffix??'%'):'%';
       const suffix=modern&&el.hasAttribute('data-bmt-suffix')&&rawSuffix&&!rawSuffix.startsWith(' ')?' '+rawSuffix:rawSuffix;
       const format=new Intl.NumberFormat('id-ID',{minimumFractionDigits:places,maximumFractionDigits:places});
-      const began=performance.now()+runDelay;visual.textContent=prefix+format.format(0)+suffix;
+      const began=performance.now()+runDelay;setNumberVisual(visual,prefix+format.format(0)+suffix);
       emit('start',kind);
       const tick=now=>{
         if(!el.isConnected||job.visit!==visit||job.sourceRoot.dataset.bmtSnapshot!==token||el.dataset.bmtFinal!==final){job.finish(true);return;}
         if(now<began){raf=requestAnimationFrame(tick);return;}
         const p=Math.min(1,(now-began)/runDuration), eased=1-Math.pow(1-p,3);
         if(p===1){job.finish();return;}
-        visual.textContent=prefix+format.format(value*eased)+suffix;raf=requestAnimationFrame(tick);
+        setNumberVisual(visual,prefix+format.format(value*eased)+suffix);raf=requestAnimationFrame(tick);
       };raf=requestAnimationFrame(tick);
     } else {
       emit('start',kind);
       let frames;
-      if(kind==='horizontal'||kind==='vertical') {
-        el.style.transformOrigin=kind==='horizontal'?'left center':'center bottom';
-        const start=home?0.08:0;
-        frames={transform:kind==='horizontal'?[`scaleX(${start})`,'scaleX(1)']:[`scaleY(${start})`,'scaleY(1)']};
+      if(kind==='horizontal'||kind==='horizontal-rtl'||kind==='vertical') {
+        if(kind==='vertical') el.style.transformOrigin='center bottom';
+        else if(kind==='horizontal-rtl') {
+          const parentRight=el.parentElement?getComputedStyle(el.parentElement).right:'auto';
+          el.style.transformOrigin=parentRight==='0px'?'right center':'left center';
+        } else el.style.transformOrigin='left center';
+        const start=home?0.08:kind==='vertical'?0.04:0;
+        frames={transform:kind==='vertical'?[`scaleY(${start})`,'scaleY(1)']:[`scaleX(${start})`,'scaleX(1)']};
       } else if(kind==='composition') {
         el.classList.add('bmt-motion-composition');
         frames={'--bmt-composition-progress':['0%','100%']};
@@ -177,8 +192,11 @@ function installMotion() {
       if(stage){
         // Remember absence as absence: a group removed by a filter must reveal
         // when it returns, even if its last nonempty value was the same.
-        const ids=new Set([...sourceRoot.querySelectorAll('[data-bmt-stage-bar]')].map(e=>e.dataset.bmtVisualKey));
-        for(const key of [...homeNumbers.keys()])if(key.startsWith(rootKey+'horizontal:')&&!ids.has(key.slice((rootKey+'horizontal:').length)))homeNumbers.delete(key);
+        const ids=new Set([...sourceRoot.querySelectorAll('[data-bmt-stage-bar],[data-bmt-stage-bar-rtl],[data-bmt-stage-col]')].map(e=>e.dataset.bmtVisualKey));
+        for(const key of [...homeNumbers.keys()]) {
+          for(const prefix of [rootKey+'horizontal:',rootKey+'horizontal-rtl:',rootKey+'vertical:'])
+            if(key.startsWith(prefix)&&!ids.has(key.slice(prefix.length)))homeNumbers.delete(key);
+        }
       }
       rootScopes.set(rootKey,nextScope);
     }
@@ -187,14 +205,15 @@ function installMotion() {
     seenNodes.add(el);
     const siblings=[...(sourceRoot.matches(selector)?[sourceRoot]:[]),...sourceRoot.querySelectorAll(selector)];
     const index=siblings.indexOf(el);
+    const stageChart=stage&&(kind==='horizontal'||kind==='horizontal-rtl'||kind==='vertical');
     const key=monitor&&kind==='panel'?'monitor-entry:'+visit:rootKey+kind+':'+(stage&&el.dataset.bmtVisualKey?el.dataset.bmtVisualKey:historical&&kind==='composition'?el.dataset.group:index);
-    const source=stage&&kind==='horizontal'?el.dataset.bmtGeometry:historical&&kind==='composition'?el.dataset.bmtGeometry:kind==='treemap'&&sourceRoot.dataset.bmtMotion==='concentration'?nextScope:kind==='number'?el.dataset.bmtCount+'|'+el.dataset.bmtFinal:
+    const source=stageChart?el.dataset.bmtGeometry:historical&&kind==='composition'?el.dataset.bmtGeometry:kind==='treemap'&&sourceRoot.dataset.bmtMotion==='concentration'?nextScope:kind==='number'?el.dataset.bmtCount+'|'+el.dataset.bmtFinal:
       el.getAttribute('style')+'|'+el.textContent+'|'+(kind==='composition'||kind==='treemap'?el.innerHTML:'');
     const signature=monitor&&kind==='panel'?'entry':nextScope+'|'+hash(source);
     if(modern){
       // Only entry fades panels. Data/metric reruns animate current data, not the shell.
       if((kind==='card'||kind==='panel')&&trigger!=='entry'&&!simulation)return;
-      if(stage&&kind==='horizontal'){
+      if(stageChart){
         const previous=homeNumbers.get(key);homeNumbers.set(key,source);
         if(homeNumbers.size>1024)homeNumbers.delete(homeNumbers.keys().next().value);
         if(parseFloat(el.dataset.bmtGeometry)<=0||el.style.width==='0%'||(trigger!=='entry'&&previous===source))return;

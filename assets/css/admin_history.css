@@ -1,11 +1,12 @@
 /* Referensi desain UI riwayat: scoped white–emerald, native dialog and controls. */
 .st-key-admin_history_redesign {container-type:inline-size;container-name:admin-history;gap:20px;min-width:0;}
-.st-key-admin_history_redesign .ah-panel {padding:0 0 16px;border:0;border-bottom:1px solid var(--adm-border);border-radius:0;box-shadow:none;background:#fff;min-width:0;animation:ah-enter 240ms ease-out both;}
+.st-key-admin_history_redesign .ah-panel {padding:0 0 16px;border:0;border-bottom:1px solid var(--adm-border);border-radius:0;box-shadow:none;background:#fff;min-width:0;animation:ah-enter 240ms cubic-bezier(0.16,1,0.3,1) both;}
 .st-key-admin_history_redesign .ah-section {display:flex;margin-bottom:12px;}
 .st-key-admin_history_redesign .ah-section h2 {font-size:14px;line-height:22px;font-weight:600;margin:0;padding:0;}
 .st-key-admin_history_redesign .ah-section p {font-size:12px;color:var(--adm-muted);line-height:18px;margin:2px 0 0;}
 .st-key-admin_history_redesign .ah-current {display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-.st-key-admin_history_redesign .ah-source {padding:12px 16px;border:1px solid var(--adm-border);border-radius:10px;min-width:0;background:#fafbfa;}
+.st-key-admin_history_redesign .ah-source {padding:12px 16px;border:1px solid var(--adm-border);border-radius:10px;min-width:0;background:#fafbfa;transition:border-color 160ms ease-out,background-color 160ms ease-out;}
+.st-key-admin_history_redesign .ah-source:hover {border-color:#c2d4cc;}
 .st-key-admin_history_redesign .ah-source.active {border-color:#a7c9bf;background:#f5faf8;}
 .st-key-admin_history_redesign .ah-source-top {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:500;}
 .st-key-admin_history_redesign .ah-source strong {display:block;margin-top:7px;font-size:13px;font-weight:600;line-height:20px;overflow-wrap:anywhere;}
@@ -57,7 +58,7 @@
 .st-key-admin_history_redesign .ah-page-indicator {text-align:center;font-size:12px;color:var(--adm-text);font-variant-numeric:tabular-nums;}
 .st-key-admin_history_redesign .ah-governance {padding:12px 0;border:0;background:none;font-size:11px;line-height:19px;color:var(--adm-muted);}
 .st-key-admin_history_redesign .ah-footer {font-size:11px;line-height:17px;text-align:left;color:var(--adm-muted);padding-bottom:12px;}
-body:has(.st-key-admin_history_redesign) [data-testid="stDialog"] > div:has(.st-key-ah_detail) {border:1px solid var(--adm-border);border-radius:12px;box-shadow:0 12px 48px #18232324;animation:ah-enter 220ms ease-out both;}
+body:has(.st-key-admin_history_redesign) [data-testid="stDialog"] > div:has(.st-key-ah_detail) {border:1px solid var(--adm-border);border-radius:12px;box-shadow:0 12px 48px #18232324;animation:ah-enter 220ms cubic-bezier(0.16,1,0.3,1) both;}
 body:has(.st-key-admin_history_redesign) [role="dialog"]:has(.st-key-ah_detail) {font-family:var(--ws-font);color:var(--adm-text);}
 body:has(.st-key-admin_history_redesign) [role="dialog"]:has(.st-key-ah_detail) :is(h2,h3,p,button,summary,dt,dd) {font-family:var(--ws-font)!important;}
 body:has(.st-key-admin_history_redesign) .st-key-ah_detail {gap:16px;min-width:0;}

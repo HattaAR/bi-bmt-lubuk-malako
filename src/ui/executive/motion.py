@@ -10,15 +10,37 @@ from src.ui.shared.assets import asset_text
 from src.ui.shared.paths import ASSETS
 
 
-def number_markup(value,final,*,scale=Decimal(1),prefix='',suffix='',places=2,tag='span'):
+def number_markup(value,final,*,scale=Decimal(1),prefix='',suffix='',places=2,tag='span',muted_decimals=False):
     """Browser presentation only; final Decimal-formatted text is authoritative."""
     if value is None:return escape(final)
     if tag not in ('span','data'):raise ValueError('Unsupported presentation element')
+    if muted_decimals and ',' in final:
+        whole, frac = final.rsplit(',', 1)
+        visual_html = f'{escape(whole)}<span class="bmt-kpi-dec">,{escape(frac)}</span>'
+        dec_attr = ' data-bmt-dec-muted="1"'
+    else:
+        visual_html = escape(final)
+        dec_attr = ''
     return (f'<{tag} data-bmt-count="{escape(str(Decimal(value)/scale))}" '
             f'data-bmt-final="{escape(final,quote=True)}" data-bmt-places="{places}" '
-            f'data-bmt-prefix="{escape(prefix,quote=True)}" data-bmt-suffix="{escape(suffix,quote=True)}">'
+            f'data-bmt-prefix="{escape(prefix,quote=True)}" data-bmt-suffix="{escape(suffix,quote=True)}"{dec_attr}>'
             f'<span class="bmt-motion-sr">{escape(final)}</span>'
-            f'<{tag} aria-hidden="true">{escape(final)}</{tag}></{tag}>')
+            f'<{tag} aria-hidden="true">{visual_html}</{tag}></{tag}>')
+
+
+def compact_rupiah_markup(value,final,*,include_thousands=False,tag='span'):
+    """Count-up markup matching compact_rupiah scale and decimal precision."""
+    if value is None:return escape(final)
+    amount=Decimal(value)
+    thresholds=((Decimal('1e12'),' triliun'),(Decimal('1e9'),' miliar'),(Decimal('1e6'),' juta'))
+    if include_thousands:
+        thresholds=(*thresholds,(Decimal('1e3'),' ribu'))
+    for divisor,label in thresholds:
+        if abs(amount)>=divisor:
+            places=0 if label==' ribu' else (0 if ',' not in final else 2)
+            return number_markup(amount,final,scale=divisor,prefix='Rp',suffix=label,places=places,tag=tag)
+    places=0 if ',' not in final else 2
+    return number_markup(amount,final,prefix='Rp',places=places,tag=tag)
 
 
 def percent_markup(value,final):

@@ -43,14 +43,22 @@ def _review_detail(group):
             f'({percent(group["review_share_percent"])}).')
 
 
-def _metric_cell(kind, value, maximum, label, detail):
+def _metric_cell(kind, value, maximum, label, detail, *, key=""):
     fill = ""
     if value is None:
         width_attribute = ""
     else:
         width = Decimal(value) * 100 / maximum if maximum else 0
         width_attribute = f' style="width:{width:.5f}%"'
-        fill = '<span class="mk-workload-fill" aria-hidden="true"></span>'
+        if value > 0:
+            bar_attr = "data-bmt-stage-bar-rtl" if kind == "cases" else "data-bmt-stage-bar"
+            bar_motion = (
+                f' {bar_attr} data-bmt-visual-key="{escape(key, quote=True)}:{kind}" '
+                f'data-bmt-geometry="{value}|{width:.4f}"'
+            )
+        else:
+            bar_motion = ""
+        fill = f'<span class="mk-workload-fill"{bar_motion} aria-hidden="true"></span>'
     emphasis = ' mk-workload-max' if maximum > 0 and value == maximum else ''
     tip = escape(detail, quote=True)
     return (f'<td class="mk-workload-{kind}" tabindex="0" title="{tip}" aria-label="{tip}">'
@@ -85,10 +93,10 @@ def workload_html(result):
         rows = []
         for group in groups:
             count, arrears = group["review_contracts"], group["overdue_principal"]
-            cases_cell = _metric_cell("cases", count, max_cases, number(count), _review_detail(group))
+            cases_cell = _metric_cell("cases", count, max_cases, number(count), _review_detail(group), key=group["key"])
             arrears_detail = "Tunggakan pokok belum tersedia." if arrears is None else f"Tunggakan pokok {rupiah(arrears)}."
             arrears_cell = _metric_cell("arrears", arrears, max_arrears,
-                                        _amount(arrears), arrears_detail)
+                                        _amount(arrears), arrears_detail, key=group["key"])
             rows.append(f'<tr data-marketing="{escape(group["key"], quote=True)}">'
                         f'{cases_cell}<th scope="row">{escape(group["label"])}</th>{arrears_cell}</tr>')
         cases_scale = _scale_cell("cases", max_cases, "0", number(max_cases))

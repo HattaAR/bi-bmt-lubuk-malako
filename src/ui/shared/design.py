@@ -1,8 +1,13 @@
 """Scoped presentation tokens; reuse the existing public-asset cache only."""
 from html import escape
 
-from src.ui.shared.assets import asset_text
+from src.ui.shared.assets import asset_text,asset_uri
 from src.ui.shared.paths import ASSETS
+
+
+def font_face_css():
+    font=asset_uri(ASSETS/'fonts/Inter-latin.woff2','font/woff2')
+    return '@font-face{font-family:BmtExecutiveInter;src:url('+font+') format("woff2");font-weight:100 900;font-display:swap;}'
 
 
 def workspace_css():

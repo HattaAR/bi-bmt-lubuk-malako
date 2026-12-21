@@ -8,7 +8,7 @@ from src.ui.executive.layout import MONITOR_FILTERS,CATEGORIES,kpi_rupiah_html,m
 from src.ui.shared.formatters import number,rupiah,compact_rupiah,percent
 from src.ui.shared.paths import ROOT
 from src.ui.shared.assets import asset_text
-from src.ui.executive.motion import stage_attributes
+from src.ui.executive.motion import number_markup,stage_attributes
 
 DEFAULT_OVERDUE_TITLE = 'Kolektibilitas kontrak yang sudah lewat jatuh tempo'
 PANEL_TITLES = {
@@ -41,8 +41,13 @@ def kpis_html(result):
         g=by_key.get(key)
         motion=' data-bmt-stage-card data-bmt-visual-key="'+key+'"' if g is not None else ''
         exact='—' if g is None else rupiah(g['outstanding_principal'])
-        shown='—' if g is None else kpi_rupiah_html(g['outstanding_principal'])
-        cards.append('<article'+motion+'><span>'+RANGES[key][0]+'</span><strong>'+('—' if g is None else number(g['contracts'])+' kontrak')+
+        if g is None:
+            contracts_shown='—'
+            shown='—'
+        else:
+            contracts_shown=number_markup(g['contracts'],number(g['contracts'])+' kontrak',places=0,suffix=' kontrak')
+            shown=number_markup(g['outstanding_principal'],exact,prefix='Rp',places=2,muted_decimals=True)
+        cards.append('<article'+motion+'><span>'+RANGES[key][0]+'</span><strong>'+contracts_shown+
             f'</strong><b title="Sisa pokok {escape(exact, quote=True)}">Sisa pokok {shown}</b></article>')
     attributes=stage_attributes(result,'Jatuh Tempo Pembiayaan','maturity-kpis') if by_key else ''
     return '<section class="mt-kpis" '+attributes+' aria-label="Ringkasan jatuh tempo">'+''.join(cards)+'</section>'
@@ -82,11 +87,15 @@ def _maturity_columns(groups, active_group=None):
         active = resolved is not None and key == resolved
         cls = 'mt-column is-active' if active else 'mt-column'
         pressed = 'true' if active else 'false'
+        bar_motion = (
+            f' data-bmt-stage-col data-bmt-visual-key="{key}" data-bmt-geometry="{amount}|{height}"'
+            if amount > 0 else ''
+        )
         columns.append(
             f'<li class="{cls}" data-group="{key}" data-count="{count}" data-amount="{amount}" '
             f'role="button" tabindex="0" aria-pressed="{pressed}" aria-controls="mt-detail-panel" '
             f'title="{tip}" aria-label="{tip}">'
-            f'<div class="mt-column-plot"><div class="mt-column-bar" style="--mt-height:{height}%">'
+            f'<div class="mt-column-plot"><div class="mt-column-bar" style="--mt-height:{height}%"{bar_motion}>'
             f'<div class="mt-column-value"><strong>{compact_rupiah(amount, include_thousands=True)}</strong>'
             f'<small>{contracts}</small></div>'
             f'</div></div><span class="mt-column-label">{escape(labels[key])}</span></li>'

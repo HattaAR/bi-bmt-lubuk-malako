@@ -9,7 +9,7 @@ from src.auth.ui import page_guard
 from src.ui.executive.chart_svg import ring_image
 from src.ui.executive.layout import CATEGORIES, MARKETING_FILTERS, MONITOR_FILTERS, portfolio_metrics_html, reset_filters
 from src.ui.executive.marketing_workload import ordered_workload_groups, workload_html
-from src.ui.executive.motion import stage_attributes
+from src.ui.executive.motion import percent_markup, stage_attributes
 from src.ui.shared.formatters import compact_rupiah, number, percent, rupiah
 from src.ui.shared.paths import ROOT
 
@@ -36,7 +36,7 @@ def quality_summary_html(result):
             'kontrak KL/D/M pada filter aktif.</p></div>')
 
 
-def quality_card_html(group):
+def quality_card_html(group, *, result=None):
     categories = group["collectibility"]
     balance = group["outstanding_principal"]
     lancar = categories["L"]["outstanding_share_percent"]
@@ -83,10 +83,20 @@ def quality_card_html(group):
     totals = "".join(f'<div><dt>{title}</dt><dd title="{exact}">{shown}</dd></div>'
                      for title, shown, exact in amount_rows)
     hint = f'<small class="mk-note">{note}</small>' if note else ""
+    card_scope = (
+        f' {stage_attributes(result, "Portofolio Marketing", "marketing-card-" + group["key"])} '
+        f'data-bmt-stage-card data-bmt-visual-key="{escape(group["key"], quote=True)}"'
+        if result is not None else ""
+    )
+    donut_attr = " data-bmt-quality-donut" if (result is not None and center is not None and balance) else ""
+    center_html = (
+        percent_markup(center, percent(center)) if (result is not None and center is not None)
+        else (percent(center) if center is not None else "T/A")
+    )
     return (
-        f'<article class="mk-quality-card" data-marketing="{escape(group["key"], quote=True)}"><h3>{name}</h3>'
-        f'<div class="mk-card-overview"><div class="mk-ring">{shape}<div class="mk-ring-label">'
-        f'<strong>{percent(center) if center is not None else "T/A"}</strong><span>NPF (KL/D/M)</span></div></div>'
+        f'<article class="mk-quality-card" data-marketing="{escape(group["key"], quote=True)}"{card_scope}><h3>{name}</h3>'
+        f'<div class="mk-card-overview"><div class="mk-ring"{donut_attr}>{shape}<div class="mk-ring-label">'
+        f'<strong>{center_html}</strong><span>NPF (KL/D/M)</span></div></div>'
         f'<div class="mk-ring-shares">{distribution}</div></div>{hint}'
         f'<dl class="mk-card-totals"><div><dt>Kontrak aktif</dt><dd>{number(contracts)}</dd></div>'
         f'<div><dt>Kontrak KL/D/M</dt><dd>{number(npf_contracts)} kontrak ({percent(contract_share)})</dd></div>'
@@ -123,7 +133,8 @@ def _select_group(groups, label, key):
 
 def render_marketing(result):
     totals, groups = result["totals"], result["groups"]
-    st.html(f'<div class="mk-summary">{portfolio_metrics_html(totals, active=True)}</div>')
+    kpi_scope = stage_attributes(result, "Portofolio Marketing", "marketing-kpis")
+    st.html(f'<div class="mk-summary" {kpi_scope}>{portfolio_metrics_html(totals, active=True, animate=True)}</div>')
     quality, review = st.tabs(("Kualitas Portofolio", "Beban Pemantauan"), key="marketing_tabs")
     with quality:
         if not groups:
@@ -134,7 +145,7 @@ def render_marketing(result):
                 for group in ordered_groups(result):
                     identifier, key = group["id"], group["key"]
                     with st.container(key=f"marketing_card_{key}", border=True):
-                        st.html(quality_card_html(group))
+                        st.html(quality_card_html(group, result=result))
                         st.button("Lihat pembiayaan", key=f"marketing_open_quality_{key}", width="stretch",
                                   on_click=open_marketing, args=(result,),
                                   kwargs={"review": False, "selected": identifier},

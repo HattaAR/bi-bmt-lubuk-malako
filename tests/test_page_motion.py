@@ -20,6 +20,18 @@ class PageMotionTests(unittest.TestCase):
         self.assertNotIn('<value>',html)
         self.assertIn('&lt;value&gt;',html)
 
+    def test_muted_decimals_and_compact_rupiah_markup_keep_accessible_finals(self):
+        from src.ui.executive.motion import compact_rupiah_markup, number_markup
+        html = number_markup(Decimal('1250000.00'), 'Rp1.250.000,00', prefix='Rp', places=2, muted_decimals=True)
+        self.assertIn('data-bmt-dec-muted="1"', html)
+        self.assertIn('<span class="bmt-motion-sr">Rp1.250.000,00</span>', html)
+        self.assertIn('Rp1.250.000<span class="bmt-kpi-dec">,00</span>', html)
+        compact = compact_rupiah_markup(Decimal('1500000'), 'Rp1,50 juta', include_thousands=True)
+        self.assertIn('data-bmt-count="1.5', compact)
+        self.assertIn('data-bmt-prefix="Rp"', compact)
+        self.assertIn('data-bmt-suffix=" juta"', compact)
+        self.assertEqual(compact_rupiah_markup(None, '—'), '—')
+
     def test_scope_changes_with_publication_reference_and_filter(self):
         from src.ui.executive.motion import motion_scope
         base={'publication':{'publication_id':1,'dataset_version_id':2,'reference_dataset_version_id':3},

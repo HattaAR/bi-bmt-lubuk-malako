@@ -34,9 +34,12 @@ def controls(context):
 
 
 def summary_html(result):
-    empty=(' data-bmt-stage-empty '+stage_attributes(result,'Konsentrasi Portofolio','concentration-empty')) if result['status']=='empty_selection' else ''
-    return (f'<div class="ca-summary"{empty} data-concentration-scope="{motion_scope(result)}">'
-            f'{portfolio_metrics_html(result["totals"])}</div>')
+    if result['status']=='empty_selection':
+        attrs=' data-bmt-stage-empty '+stage_attributes(result,'Konsentrasi Portofolio','concentration-empty')
+        return f'<div class="ca-summary"{attrs} data-concentration-scope="{motion_scope(result)}">{portfolio_metrics_html(result["totals"])}</div>'
+    attrs=' '+stage_attributes(result,'Konsentrasi Portofolio','concentration-kpis')
+    return (f'<div class="ca-summary"{attrs} data-concentration-scope="{motion_scope(result)}">'
+            f'{portfolio_metrics_html(result["totals"], animate=True)}</div>')
 
 
 def _amount(value):
@@ -79,8 +82,13 @@ def _metric_cell(group, metric, maximum, total):
     if amount is not None:
         width = amount / maximum * 100 if maximum else 0
         track = 'ca-track ca-positive' if amount > 0 else 'ca-track'
+        fill_motion = (
+            f' data-bmt-stage-bar data-bmt-visual-key="{escape(group["key"], quote=True)}:{kind}" '
+            f'data-bmt-geometry="{amount}|{width:.4f}"'
+            if amount > 0 else ''
+        )
         bar = (f'<span class="{track}" aria-hidden="true">'
-               f'<span class="ca-fill" style="width:{width:f}%"></span></span>')
+               f'<span class="ca-fill" style="width:{width:f}%"{fill_motion}></span></span>')
     return (f'<td role="cell" class="ca-metric ca-{kind}">'
             f'<span class="ca-mobile-label" aria-hidden="true">{label}</span>'
             f'<div class="ca-amount"><{value_tag} class="ca-value" title="{rupiah(amount)}">'

@@ -2,10 +2,6 @@
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from statistics import median
-import numpy as np
-from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
-from sklearn.preprocessing import MinMaxScaler
 from src.services.review_criteria import review_flags
 from src.ui.shared.formatters import compact_rupiah, number
 
@@ -84,6 +80,14 @@ def _run_cached_kmeans(dataset_version_id, canonical_rows, excluded_contracts):
             'Segmentasi K-Means memerlukan minimal 3 kontrak daftar pantau yang valid.',
         )
 
+    import numpy as np
+    from sklearn.metrics import silhouette_score
+    from sklearn.preprocessing import MinMaxScaler
+    kmeans_cls = globals().get('KMeans')
+    if kmeans_cls is None:
+        from sklearn.cluster import KMeans as kmeans_cls
+        globals()['KMeans'] = kmeans_cls
+
     ids = [fid for fid, _, _ in canonical_rows]
     out_dec = [Decimal(out) for _, out, _ in canonical_rows]
     ovd_dec = [Decimal(ovd) for _, _, ovd in canonical_rows]
@@ -105,7 +109,7 @@ def _run_cached_kmeans(dataset_version_id, canonical_rows, excluded_contracts):
             'Kombinasi fitur unik kurang dari 3 kelompok untuk K-Means k=3.',
         )
 
-    km = KMeans(n_clusters=3, n_init=30, random_state=42).fit(x_mm)
+    km = kmeans_cls(n_clusters=3, n_init=30, random_state=42).fit(x_mm)
     raw_labels = [int(lbl) for lbl in km.labels_]
     unique_clusters = sorted(set(raw_labels))
     if len(unique_clusters) < 3:
@@ -228,3 +232,11 @@ def segment_review_contracts(rows, *, dataset_version_id=None):
     valid.sort(key=lambda item: (isinstance(item[0], str), item[0]))
     canonical_rows = tuple((fid, str(out), str(ovd)) for fid, out, ovd in valid)
     return _clone_result(_run_cached_kmeans(dataset_version_id, canonical_rows, excluded))
+
+
+def __getattr__(name):
+    if name == 'KMeans':
+        from sklearn.cluster import KMeans
+        globals()['KMeans'] = KMeans
+        return KMeans
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')

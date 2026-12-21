@@ -4,7 +4,7 @@ from html import escape
 import streamlit as st
 from src.ui.shared.assets import asset_text,asset_uri
 from src.ui.shared.paths import ROOT
-from src.ui.shared.design import workspace_css
+from src.ui.shared.design import font_face_css, workspace_css
 from src.ui.shared.formatters import number, rupiah
 CATEGORIES = {"L": ("Lancar", "#134e2a"), "KL": ("Kurang Lancar", "#F59E0B"), "D": ("Diragukan", "#F97316"), "M": ("Macet", "#F43F5E"), "UNKNOWN": ("Tidak dikenali", "#64748B")}
 SUMMARY_FILTERS = ('summary_marketing', 'summary_sector')
@@ -18,15 +18,11 @@ def modern_shell_css():
     return asset_text(ROOT/'assets/css/executive_modern_shell.css')
 
 def load_styles():
-    face = ''
-    for family, file in (('BmtExecutiveInter','Inter-latin.woff2'),):
-        font=asset_uri(ROOT/'assets/fonts'/file,'font/woff2')
-        face += '@font-face{font-family:' + family + ';src:url('+font+') format("woff2");font-weight:100 900;font-display:swap;}'
-    st.html('<style>'+face+workspace_css()+asset_text(ROOT/'assets/css/executive.css')+'</style>')
+    st.html('<style>'+font_face_css()+workspace_css()+asset_text(ROOT/'assets/css/executive.css')+'</style>')
 
 def executive_sidebar(principal, on_logout,active_title='Ringkasan Portofolio'):
     with st.sidebar, st.container(key='executive_sidebar', gap=None):
-        logo=asset_uri(ROOT/'assets/logo.png','image/png')
+        logo=asset_uri(ROOT/'assets/logo-sm.png','image/png')
         st.html(f'<div class="bmt-brand"><img src="{logo}" width="40" height="40" style="width:40px;height:40px;object-fit:contain" alt="Logo BMT"><div><strong>BI BMT Lubuk Malako</strong><span>Pimpinan / Eksekutif</span></div></div>')
         search = st.text_input('Cari menu', placeholder='Cari menu & laporan…', icon=':material/search:', label_visibility='collapsed', key='executive_menu_search')
         sections=(('primary','NAVIGASI UTAMA',(('home','Ringkasan Portofolio','dashboard'),('monitoring','Pemantauan Pembiayaan','warning'),('maturity','Jatuh Tempo Pembiayaan','event'),('concentration','Konsentrasi Portofolio','pie_chart'),('marketing','Portofolio Marketing','groups'),('historical','Evaluasi Pembiayaan Selesai','monitoring'))),
@@ -93,12 +89,35 @@ def kpi_rupiah_html(value):
     return f'{escape(whole)}<span class="bmt-kpi-dec">,{escape(frac)}</span>'
 
 
-def portfolio_metrics_html(totals, *, active=False):
+def portfolio_metrics_html(totals, *, active=False, animate=False):
     unit = 'kontrak aktif' if active else 'kontrak'
     out = totals["outstanding_principal"]
     overdue = totals["overdue_principal"]
+    if animate:
+        from src.ui.executive.motion import number_markup
+        contracts_val = totals["contracts"]
+        contracts_html = (
+            number_markup(contracts_val, f'{number(contracts_val)} {unit}', places=0, suffix=' ' + unit)
+            if contracts_val is not None else '—'
+        )
+        out_html = (
+            number_markup(out, rupiah(out), prefix='Rp', places=2, muted_decimals=True)
+            if out is not None else kpi_rupiah_html(out)
+        )
+        overdue_html = (
+            number_markup(overdue, rupiah(overdue), prefix='Rp', places=2, muted_decimals=True)
+            if overdue is not None else kpi_rupiah_html(overdue)
+        )
+        c_card = ' data-bmt-stage-card data-bmt-visual-key="contracts"'
+        o_card = ' data-bmt-stage-card data-bmt-visual-key="outstanding"'
+        a_card = ' data-bmt-stage-card data-bmt-visual-key="overdue"'
+    else:
+        contracts_html = f'{number(totals["contracts"])} {unit}'
+        out_html = kpi_rupiah_html(out)
+        overdue_html = kpi_rupiah_html(overdue)
+        c_card = o_card = a_card = ''
     return (
-        f'<div><span>Jumlah kontrak</span><strong>{number(totals["contracts"])} {unit}</strong></div>'
-        f'<div><span>Sisa pokok</span><b title="{escape(rupiah(out), quote=True)}">{kpi_rupiah_html(out)}</b></div>'
-        f'<div><span>Tunggakan pokok</span><b title="{escape(rupiah(overdue), quote=True)}">{kpi_rupiah_html(overdue)}</b></div>'
+        f'<div{c_card}><span>Jumlah kontrak</span><strong>{contracts_html}</strong></div>'
+        f'<div{o_card}><span>Sisa pokok</span><b title="{escape(rupiah(out), quote=True)}">{out_html}</b></div>'
+        f'<div{a_card}><span>Tunggakan pokok</span><b title="{escape(rupiah(overdue), quote=True)}">{overdue_html}</b></div>'
     )

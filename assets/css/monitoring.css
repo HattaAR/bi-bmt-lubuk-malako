@@ -124,7 +124,9 @@ body:has(.st-key-monitor_redesign) [role=dialog] h2 {font-size:20px;letter-spaci
 .st-key-monitor_detail_body [role=spinbutton][data-placeholder=true]{color:var(--exec-muted,#485d54)}
 .st-key-monitor_detail_body :is(input,[role=spinbutton]):focus-visible{outline:2px solid var(--exec-focus,#0f766e);outline-offset:2px}
 body:has(.st-key-monitor_redesign) [role=dialog] :is(button,a,[tabindex="0"]):focus-visible {outline:2px solid var(--home-teal);outline-offset:2px;}
+@keyframes pm-dialog-enter {from{opacity:.55;transform:scale(.985) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 @keyframes pm-dialog-exit {from{opacity:1}to{opacity:0}}
+body:has(.st-key-monitor_redesign) [data-testid=stDialog]:not([data-exiting])>div {animation:pm-dialog-enter 200ms cubic-bezier(0.16,1,0.3,1) both;}
 body:has(.st-key-monitor_redesign) [data-testid=stDialog][data-exiting] {animation:pm-dialog-exit 130ms ease-out both;}
 @container monitor-workspace (max-width:900px) {
  .pm-scope-summary {gap:6px 14px;}

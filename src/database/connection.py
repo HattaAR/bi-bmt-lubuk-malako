@@ -8,6 +8,23 @@ from dotenv import load_dotenv
 
 # Folder utama proyek, tempat file .env berada.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_LOADED_ENV_IDENTITY = None
+
+
+def _ensure_env_loaded():
+    global _LOADED_ENV_IDENTITY
+    env_file = PROJECT_ROOT / ".env"
+
+    if not env_file.is_file():
+        raise FileNotFoundError(
+            f"File .env tidak ditemukan di: {env_file}"
+        )
+
+    stat = env_file.stat()
+    identity = (str(env_file.resolve()), stat.st_mtime_ns, stat.st_size)
+    if _LOADED_ENV_IDENTITY != identity:
+        load_dotenv(dotenv_path=env_file, override=False)
+        _LOADED_ENV_IDENTITY = identity
 
 
 class DashboardConnection(pymysql.connections.Connection):
@@ -51,14 +68,7 @@ def get_connection(*, database=None):
 
 
 def _new_connection(*, database=None):
-    env_file = PROJECT_ROOT / ".env"
-
-    if not env_file.is_file():
-        raise FileNotFoundError(
-            f"File .env tidak ditemukan di: {env_file}"
-        )
-
-    load_dotenv(dotenv_path=env_file, override=False)
+    _ensure_env_loaded()
 
     required = ["DB_HOST", "DB_PORT", "DB_NAME", "DB_USER"]
 

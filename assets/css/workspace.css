@@ -51,3 +51,11 @@ body:has(.st-key-admin_shell,.st-key-executive_sidebar) [data-testid="stDialog"]
 }
 .bmt-table-frame {container:report-table / inline-size;min-width:0;max-width:100%;}
 .bmt-table-hint {display:none;margin:0 0 6px;color:var(--ws-muted);font:12px/18px var(--ws-font);}
+/* Soften Streamlit's harsh 0.33 stale dimming so page switches do not flash pale white. */
+body:has(.st-key-executive_sidebar,.st-key-admin_shell) [data-stale="true"] {
+  opacity:.88!important;
+  transition:opacity 120ms ease-out!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  body:has(.st-key-executive_sidebar,.st-key-admin_shell) [data-stale="true"] { transition:none!important; }
+}

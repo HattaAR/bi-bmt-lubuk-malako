@@ -22,7 +22,11 @@ def analysis_html(result):
            ('Tepat waktu',on,percent(result['on_time_percent'])+' dari record layak'),
            ('Terlambat',late,percent(result['late_percent'])+' dari record layak'),
            ('Dikecualikan',q['excluded_dates'],'record bertanggal tidak layak'))
-    cards=''.join(f'<div><span>{label}</span><strong>{number_markup(value,number(value),places=0)}</strong><small>{escape(text)}</small></div>' for label,value,text in specs)
+    cards=''.join(
+        f'<div data-bmt-stage-card data-bmt-visual-key="{idx}"><span>{label}</span>'
+        f'<strong>{number_markup(value,number(value),places=0)}</strong><small>{escape(text)}</small></div>'
+        for idx,(label,value,text) in enumerate(specs)
+    )
     active_duration = (result.get('filters') or {}).get('duration')
     display_groups = result.get('context_duration_groups') if active_duration else result['duration_groups']
     if not display_groups:

@@ -1,5 +1,6 @@
 """Database-backed authentication and current role lookups. No result caching."""
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 import secrets
 
@@ -8,6 +9,7 @@ import pymysql
 from src.auth.passwords import hash_password, verify_password
 from src.auth.throttle import DEFAULT_LIMITER
 from src.database.connection import get_connection
+from src.database.read_session import read_session
 
 
 SUPPORTED_ROLES = frozenset({"admin","executive"})
@@ -78,20 +80,22 @@ def authenticate(username, password, *, connection_factory=None, limiter=DEFAULT
         raise LoginFailed()
     username = username.strip()
     try:
-        rows = _read_user(username,by_id=False,include_hash=True,connection_factory=connection_factory)
-        encoded = rows[0].get("password_hash") if rows else None
-        if not isinstance(encoded,str) or not encoded.startswith("$argon2id$"):
-            encoded = _DUMMY_HASH
-        valid_password = verify_password(encoded,password)
-        initial = _principal(rows)
-        if not valid_password or initial is None:
-            raise LoginFailed()
-        # Re-read status and roles after password verification in a fresh snapshot.
-        principal = read_principal(initial.user_id,connection_factory=connection_factory)
-        if principal is None:
-            raise LoginFailed()
-        limiter.successful(username)
-        return principal
+        lease_scope = read_session() if connection_factory is None else nullcontext()
+        with lease_scope:
+            rows = _read_user(username,by_id=False,include_hash=True,connection_factory=connection_factory)
+            encoded = rows[0].get("password_hash") if rows else None
+            if not isinstance(encoded,str) or not encoded.startswith("$argon2id$"):
+                encoded = _DUMMY_HASH
+            valid_password = verify_password(encoded,password)
+            initial = _principal(rows)
+            if not valid_password or initial is None:
+                raise LoginFailed()
+            # Re-read status and roles after password verification in a fresh snapshot.
+            principal = read_principal(initial.user_id,connection_factory=connection_factory)
+            if principal is None:
+                raise LoginFailed()
+            limiter.successful(username)
+            return principal
     except LoginFailed:
         raise
     except (pymysql.MySQLError,OSError,ValueError):

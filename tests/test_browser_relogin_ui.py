@@ -37,3 +37,13 @@ class BrowserReloginUITests(unittest.TestCase):
         self.assertNotIn(SESSION_KEY,state)
         self.assertNotIn('_bmt_browser_grant',state)
         self.assertIn('Sesi browser',state['_login_message'])
+
+    def test_setup_success_clears_grant_without_extra_rerun(self):
+        context=AuthSession(9,'synthetic',1,1,frozenset({'executive'}))
+        state={SESSION_KEY:context,'_bmt_browser_grant':'synthetic-grant'}
+        with patch.object(browser_ui,'BRIDGE',return_value={'ready':True}), \
+             patch.object(browser_ui.st,'rerun',side_effect=AssertionError('Extra rerun not needed')), \
+             patch.object(browser_ui.st,'stop',side_effect=AssertionError('Should continue render')):
+            browser_ui.finish(state)
+        self.assertEqual(state[SESSION_KEY],context)
+        self.assertNotIn('_bmt_browser_grant',state)

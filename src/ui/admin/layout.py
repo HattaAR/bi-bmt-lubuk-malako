@@ -7,7 +7,7 @@ import pymysql
 from src.ui.shared.paths import ROOT
 from src.ui.shared.formatters import number, rupiah
 from src.ui.shared.assets import asset_text,asset_uri
-from src.ui.shared.design import workspace_css
+from src.ui.shared.design import font_face_css, workspace_css
 
 WARNING_IMPACT={
  'POSITION_DATE_UNKNOWN':'Tanggal posisi belum dikonfirmasi. BI statis tetap dapat digunakan, namun halaman Jatuh Tempo Pembiayaan dan tren posisi belum tersedia. Konfirmasi tanggal posisi di Tahap 1 apabila sudah diketahui resmi dari BMT.',
@@ -62,13 +62,13 @@ def icon(kind):
     return '<img alt="" aria-hidden="true" width="22" height="22" src="data:image/svg+xml,'+quote(svg,safe='')+'">'
 
 
-def load_styles():st.html('<style>'+workspace_css()+asset_text(ROOT/'assets/css/admin.css')+'</style>')
+def load_styles():st.html('<style>'+font_face_css()+workspace_css()+asset_text(ROOT/'assets/css/admin.css')+'</style>')
 
 
 def admin_sidebar(principal,on_logout,active_title):
     load_styles()
     with st.sidebar,st.container(key='admin_shell',gap=None):
-        logo=asset_uri(ROOT/'assets/logo.png','image/png')
+        logo=asset_uri(ROOT/'assets/logo-sm.png','image/png')
         st.html(f'<div class="adm-brand"><img src="{logo}" width="40" height="40" alt="Logo BMT"><div><strong>BI BMT Lubuk Malako</strong><span>● Admin Sistem BI</span></div></div>')
         st.html('<p class="adm-nav-heading">PENGELOLAAN DATA</p>')
         for file,label,symbol,title in [('admin_upload','Unggah & Validasi Data','upload_file','Unggah & validasi'),('admin_history','Riwayat Unggahan','history','Riwayat unggahan'),('admin_users','Manajemen Pengguna','manage_accounts','Manajemen pengguna')]:
